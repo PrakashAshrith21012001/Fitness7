@@ -41,7 +41,7 @@ export function EdHero() {
       <div className="ed-hero-frame">
         <picture>
           <source media="(max-width: 860px)" srcSet={hero.imageMobile} />
-          <img className="ed-hero-img" src={hero.image} alt="Training gear on a hilltop above Dharmapuri at sunset" fetchPriority="high" />
+          <img className="ed-hero-img" src={hero.image} alt="A member doing battle-rope waves at Fitness 7" fetchPriority="high" />
         </picture>
         <div className="ed-hero-shade" />
       </div>
@@ -58,12 +58,12 @@ export function EdHero() {
           {hero.cta}
           <span className="ed-btn-dot" style={{ background: "var(--ed-cream)" }}><Arrow /></span>
         </a>
+        <div className="ed-hero-meta">
+          <span className="stars">★★★★★</span>
+          <span>{reviews.rating.toFixed(1)} · {reviews.count} Google reviews</span>
+        </div>
       </div>
 
-      <div className="ed-hero-meta">
-        <span className="stars">★★★★★</span>
-        <span>{reviews.rating.toFixed(1)} · {reviews.count} Google reviews</span>
-      </div>
 
       <div className="ed-hero-word">
         <F7Mark />
