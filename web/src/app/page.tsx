@@ -1,24 +1,25 @@
-import { Nav } from "@/components/Nav";
-import { Footer } from "@/components/Footer";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/inter";
+import "@/components/editorial/editorial.css";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
-import { BackToTop } from "@/components/BackToTop";
-import { SiteNotice } from "@/components/sections/SiteNotice";
 import { MobileBar } from "@/components/app/MobileBar";
 import { Toaster } from "@/components/site/Toaster";
+import { SiteNotice } from "@/components/sections/SiteNotice";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
-import { Hero } from "@/components/home/Hero";
-import { Marquee } from "@/components/home/Marquee";
-import { Programs } from "@/components/home/Programs";
-import { Timetable } from "@/components/home/Timetable";
-import { Treks } from "@/components/home/Treks";
-import { Numbers } from "@/components/home/Numbers";
-import { Coaching } from "@/components/home/Coaching";
-import { Plans } from "@/components/home/Plans";
-import { FoodTracker } from "@/components/home/FoodTracker";
-import { Voices, Questions } from "@/components/home/Voices";
-import { VisitUs } from "@/components/home/VisitUs";
-import { Closing } from "@/components/home/Closing";
-import { FOODS } from "@f7/content";
+import { EdShell } from "@/components/editorial/EdShell";
+import { EdNav } from "@/components/editorial/EdNav";
+import { EdHero } from "@/components/editorial/EdHero";
+import { EdStory } from "@/components/editorial/EdStory";
+import { EdSignature } from "@/components/editorial/EdSignature";
+import { EdMarquee } from "@/components/editorial/EdMarquee";
+import { EdSteps } from "@/components/editorial/EdSteps";
+import { EdMoments } from "@/components/editorial/EdMoments";
+import { EdMembers } from "@/components/editorial/EdMembers";
+import { EdPlans } from "@/components/editorial/EdPlans";
+import { EdJournal } from "@/components/editorial/EdJournal";
+import { EdClosing } from "@/components/editorial/EdClosing";
+import { EdFooter } from "@/components/editorial/EdFooter";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
 
 export const revalidate = 60;
@@ -29,43 +30,41 @@ function istToday() {
 }
 
 /**
- * v21 — editorial, motion-led, light by default with a dark option. The page answers a visitor in the
- * order they ask: what is this (hero) → what do you train → when → what's
- * special (treks) → proof → who coaches → cost → what members say →
- * questions → where → book. One primary action throughout: a free session.
- * Fixed UI (nav, phone bar, chat, toasts) sits outside the smooth scroller.
+ * v31 — editorial homepage, after the "Velora" reference: one story told as
+ * you scroll. Opening scene → the art of showing up → signature programmes →
+ * three steps → moments → members → plans → journal → closing → footer.
+ * Fixed layers (nav, plan quick-view, selection drawer, cursor, phone bar,
+ * chat) sit outside the smooth scroller so they stay put.
  */
 export default async function Home() {
   const [{ treks }, notices] = await Promise.all([getPublishedTreks(), getActiveAnnouncements("site")]);
   const today = istToday();
-  const upcoming = treks.filter((t) => t.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const nextTrek = treks.filter((t) => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
 
   return (
-    <>
-      <Nav />
-      <SmoothScroll>
-        <main>
-          <Hero />
-          <SiteNotice notices={notices} />
-          <Marquee />
-          <Programs />
-          <Timetable />
-          <Treks treks={upcoming.length ? upcoming : treks} />
-          <Numbers />
-          <Coaching />
-          <FoodTracker foodCount={FOODS.length} />
-          <Plans />
-          <Voices />
-          <Questions />
-          <VisitUs />
-          <Closing />
-        </main>
-        <Footer />
-      </SmoothScroll>
+    <div className="ed">
+      <EdShell>
+        <EdNav />
+        <SmoothScroll>
+          <main>
+            <EdHero />
+            <SiteNotice notices={notices} />
+            <EdStory />
+            <EdSignature />
+            <EdMarquee />
+            <EdSteps />
+            <EdMoments />
+            <EdMembers />
+            <EdPlans />
+            <EdJournal nextTrek={nextTrek} />
+            <EdClosing />
+          </main>
+          <EdFooter />
+        </SmoothScroll>
+      </EdShell>
       <MobileBar />
-      <BackToTop />
       <ChatWidget />
       <Toaster />
-    </>
+    </div>
   );
 }

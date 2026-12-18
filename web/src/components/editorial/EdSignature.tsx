@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { wa } from "@f7/content";
+import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { programmes } from "./content";
+import { Arrow } from "./EdShell";
+
+/**
+ * The reference's "Golden light. Bottled." — one object floating in the
+ * middle, its name huge behind it. On a laptop the section holds still while
+ * you scroll through Strength → Conditioning → Treks, and the background
+ * colour, object and words change with each. The pills jump straight to one.
+ * On phones it is a normal section and the pills do the switching.
+ */
+export function EdSignature() {
+  const root = useRef<HTMLElement>(null);
+  const st = useRef<ScrollTrigger | null>(null);
+  const [i, setI] = useState(0);
+  const [shown, setShown] = useState(0);
+  const [out, setOut] = useState(false);
+  const p = programmes[shown];
+
+  // Fade the words out, swap, fade back in.
+  useEffect(() => {
+    if (i === shown) return;
+    setOut(true);
+    const t = setTimeout(() => {
+      setShown(i);
+      setOut(false);
+    }, 320);
+    return () => clearTimeout(t);
+  }, [i, shown]);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 861px)", () => {
+        st.current = ScrollTrigger.create({
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 1.8}`,
+          pin: true,
+          scrub: true,
+          onUpdate: (self) => setI(Math.min(programmes.length - 1, Math.floor(self.progress * programmes.length * 0.999))),
+        });
+        gsap.fromTo(".ed-sig-object", { y: 40 }, { y: -40, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${window.innerHeight * 1.8}`, scrub: true } });
+        gsap.fromTo(".ed-sig-word", { xPercent: -46 }, { xPercent: -54, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: () => `+=${window.innerHeight * 2.8}`, scrub: true } });
+        return () => {
+          st.current = null;
+        };
+      });
+      gsap.from(".ed-sig-object", { autoAlpha: 0, scale: 0.9, duration: 1.4, scrollTrigger: { trigger: root.current, start: "top 70%" } });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  const pick = (k: number) => {
+    const s = st.current;
+    if (s) {
+      const y = s.start + ((s.end - s.start) * (k + 0.5)) / programmes.length;
+      const smoother = ScrollSmoother.get();
+      if (smoother) smoother.scrollTo(y, true);
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    } else setI(k);
+  };
+
+  return (
+    <section ref={root} id="programmes" className="ed-sig" style={{ backgroundColor: programmes[i].bg, ["--sig-bg" as string]: programmes[i].bg, ["--sig-ink" as string]: programmes[i].ink }} aria-label="Signature programmes">
+      <div className="ed-sig-word" aria-hidden>
+        <span className={`ed-swap${out ? " out" : ""}`} style={{ display: "inline-block" }}>{p.word}</span>
+      </div>
+
+      <div className="ed-sig-inner">
+        <div className="ed-sig-object">
+          {programmes.map((x, k) => (
+            <img key={x.id} src={x.image} alt={k === i ? `${x.pill} programme` : ""} className={k === i ? "" : "off"} loading="lazy" />
+          ))}
+          <span className={`ed-chip ed-swap${out ? " out" : ""}`}><i />{p.tag}</span>
+        </div>
+
+        <div className="ed-sig-copy">
+          <div className={`ed-swap${out ? " out" : ""}`}>
+            <p className="ed-eyebrow" style={{ opacity: 0.8 }}>{p.kicker}</p>
+            <h2 className="ed-serif">{p.title[0]}<br />{p.title[1]}</h2>
+            <p>{p.body}</p>
+          </div>
+          <div className="ed-sig-pills" role="group" aria-label="Choose a programme">
+            {programmes.map((x, k) => (
+              <button key={x.id} type="button" aria-pressed={k === i} onClick={() => pick(k)}>
+                <span>{x.pill}</span>
+              </button>
+            ))}
+          </div>
+          <a className="ed-btn light" href={p.id === "treks" ? "#journal" : wa.class(p.pill)} target={p.id === "treks" ? undefined : "_blank"} rel="noopener noreferrer">
+            {p.id === "treks" ? "See the next trek" : `Try ${p.pill.toLowerCase()} free`}
+            <span className="ed-btn-dot"><Arrow /></span>
+          </a>
+          <p className={`ed-sig-spec ed-swap${out ? " out" : ""}`}>{p.spec}</p>
+        </div>
+      </div>
+
+      <p className="ed-sig-foot">Scroll to explore the programmes · Strength, Conditioning, Treks</p>
+    </section>
+  );
+}
