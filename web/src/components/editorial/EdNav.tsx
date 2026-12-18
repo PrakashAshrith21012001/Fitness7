@@ -35,6 +35,7 @@ export function EdNav() {
     ["Programmes", "#programmes"],
     ["Plans", "#plans"],
     ["Moments", "#moments"],
+    ["App", "#app"],
     ["Visit", "#visit"],
   ] as const;
 
@@ -42,7 +43,7 @@ export function EdNav() {
     <>
       <header className={`ed-nav${hide && !menu ? " hide" : ""}`}>
         <nav className="ed-nav-links left" aria-label="Main">
-          {links.slice(0, 2).map(([l, h]) => (
+          {links.slice(0, 3).map(([l, h]) => (
             <a key={h} href={h}>{l}</a>
           ))}
         </nav>
@@ -56,7 +57,7 @@ export function EdNav() {
         </a>
         <div className="ed-nav-right">
           <nav className="ed-nav-links" aria-label="More">
-            {links.slice(2).map(([l, h]) => (
+            {links.slice(3).map(([l, h]) => (
               <a key={h} href={h}>{l}</a>
             ))}
           </nav>

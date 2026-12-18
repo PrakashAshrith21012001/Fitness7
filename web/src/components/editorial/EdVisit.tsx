@@ -138,7 +138,7 @@ export function EdVisit() {
       <div ref={mapEl} className="ed-visit-map" role="region" aria-label="Map of Dharmapuri showing Fitness 7" />
 
       <div className="ed-visit-card">
-        <p className="ed-eyebrow rise">06 / Find us</p>
+        <p className="ed-eyebrow rise">07 / Find us</p>
         <h2 className="ed-serif rise">Three floors up, <em className="ed-italic">opposite the hospital.</em></h2>
 
         <div className="ed-visit-rows">

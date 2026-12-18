@@ -20,7 +20,9 @@ import { EdPlans } from "@/components/editorial/EdPlans";
 import { EdJournal } from "@/components/editorial/EdJournal";
 import { EdClosing } from "@/components/editorial/EdClosing";
 import { EdVisit } from "@/components/editorial/EdVisit";
+import { EdApp } from "@/components/editorial/EdApp";
 import { EdFooter } from "@/components/editorial/EdFooter";
+import { FOODS } from "@f7/content";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
 
 export const revalidate = 60;
@@ -58,6 +60,7 @@ export default async function Home() {
             <EdMembers />
             <EdPlans />
             <EdJournal nextTrek={nextTrek} />
+            <EdApp nextTrek={nextTrek} foodCount={FOODS.length} />
             <EdVisit />
             <EdClosing />
           </main>
