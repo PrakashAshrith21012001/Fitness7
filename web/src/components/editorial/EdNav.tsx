@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { contact, telLink } from "@f7/content";
 import { useEd } from "./EdShell";
+import { F7Mark } from "./F7Mark";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`ed-wordmark ${className}`}>
-      <b>Fitness 7</b>
+      <F7Mark title="Fitness 7" />
       <small>Dharmapuri</small>
     </span>
   );
