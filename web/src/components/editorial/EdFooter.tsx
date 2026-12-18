@@ -7,7 +7,7 @@ export function EdFooter() {
   const weekday = hours[0];
   const sunday = hours.find((h) => h.day === "Sunday");
   return (
-    <footer id="visit" className="ed-foot">
+    <footer id="contact" className="ed-foot">
       <div className="ed-foot-top">
         <div>
           <Wordmark className="wm" />

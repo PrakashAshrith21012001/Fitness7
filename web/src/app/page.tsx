@@ -19,6 +19,7 @@ import { EdMembers } from "@/components/editorial/EdMembers";
 import { EdPlans } from "@/components/editorial/EdPlans";
 import { EdJournal } from "@/components/editorial/EdJournal";
 import { EdClosing } from "@/components/editorial/EdClosing";
+import { EdVisit } from "@/components/editorial/EdVisit";
 import { EdFooter } from "@/components/editorial/EdFooter";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
 
@@ -57,6 +58,7 @@ export default async function Home() {
             <EdMembers />
             <EdPlans />
             <EdJournal nextTrek={nextTrek} />
+            <EdVisit />
             <EdClosing />
           </main>
           <EdFooter />
