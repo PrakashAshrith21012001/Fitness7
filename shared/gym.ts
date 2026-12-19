@@ -519,6 +519,26 @@ export type Testimonial = {
   since: string;
 };
 
+/**
+ * Real Google reviews the website may quote. Leave empty until each member
+ * has said yes: the homepage shows a review strip only when this has entries.
+ * Copy the text exactly as written on Google (trim with "…" if long), use the
+ * name as it appears there (first name + initial is fine), and keep the date.
+ */
+export type PublishedReview = {
+  name: string;
+  /** Exactly as written on Google; trimming with "…" is fine, rewording is not. */
+  text: string;
+  /** e.g. "Nov 2026", as shown on Google */
+  date: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  /** Set to true only after the member agreed to be quoted on the website. */
+  permission: true;
+};
+
+export const publishedReviews: PublishedReview[] = [];
+
+/** App/demo only — NOT for the website. Placeholder text, never shown as real reviews. */
 /** PLACEHOLDER — replace with real Google reviews (119 available) and get permission before publishing */
 export const testimonials: Testimonial[] = [
   {

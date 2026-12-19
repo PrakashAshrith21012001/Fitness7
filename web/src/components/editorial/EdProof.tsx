@@ -1,13 +1,16 @@
-import { contact, reviews } from "@f7/content";
+import { contact, publishedReviews, reviews } from "@f7/content";
 import { Arrow } from "./EdShell";
 
 /**
  * Social proof, kept honest: the real Google rating and review count, and a
- * link to read the reviews in members' own words. No quotes are written
- * here; real ones go in only with the member's permission.
+ * link to read the reviews in members' own words. Quotes appear only from
+ * `publishedReviews` (real Google reviews the member agreed to share); while
+ * that list is empty, no quotes are shown.
  */
 export function EdProof() {
+  const quotes = publishedReviews.filter((r) => r.permission).slice(0, 3);
   return (
+    <>
     <section id="reviews" className="ed-proof" aria-label="Google reviews">
       <div className="ed-proof-score">
         <b>{reviews.rating.toFixed(1)}</b>
@@ -24,5 +27,17 @@ export function EdProof() {
         </a>
       </div>
     </section>
+    {quotes.length > 0 ? (
+      <section className="ed-quotes" aria-label="Reviews from members">
+        {quotes.map((q) => (
+          <figure key={q.name + q.date}>
+            <span className="stars" aria-label={`${q.rating} out of 5`}>{"★".repeat(q.rating)}</span>
+            <blockquote>{q.text}</blockquote>
+            <figcaption><b>{q.name}</b> · Google review, {q.date}</figcaption>
+          </figure>
+        ))}
+      </section>
+    ) : null}
+    </>
   );
 }
