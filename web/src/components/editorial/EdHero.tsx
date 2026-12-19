@@ -8,10 +8,11 @@ import { Arrow } from "./EdShell";
 import { F7Mark } from "./F7Mark";
 
 /**
- * Opening scene. After the intro, the photo opens from a framed window, the
- * headline rises line by line, and the intro's logo lands as the giant
- * wordmark. Without the intro (second visit), the wordmark climbs out of the
- * bottom edge instead. On scroll the photo drifts and the word keeps rising.
+ * Opening scene, after the Velora reference. When the cream intro fades, the
+ * photo wipes up from the bottom edge and settles, the see-through nav fades
+ * in over it, the headline rises line by line, and the giant cream FITNESS 7
+ * climbs out of the bottom edge, cut off by it like the reference's "velora".
+ * On scroll the photo drifts and the word keeps rising into the cream page.
  * On desktop the photo leans away from the cursor and the button pulls toward it.
  */
 export function EdHero() {
@@ -23,38 +24,32 @@ export function EdHero() {
       const q = gsap.utils.selector(root);
       const intro = document.documentElement.classList.contains("f7-intro");
 
-      // The opening reveal: photo opens from a framed window, headline rises.
-      const reveal = (withWord: boolean) => {
+      // The opening reveal, after the reference: the photo wipes up from the
+      // bottom edge while it settles, the nav fades in over it, the headline
+      // rises line by line, then the giant wordmark climbs out of the bottom.
+      const nav = document.querySelector(".ed-nav");
+      const reveal = () => {
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-        tl.fromTo(q(".ed-hero-frame"), { clipPath: "inset(14% 10% 20% 10% round 26px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.7, ease: "expo.inOut" }, 0)
-          .fromTo(q(".ed-hero-img"), { scale: 1.28 }, { scale: 1, duration: 2.3, ease: "expo.inOut" }, 0)
-          .fromTo(q(".ed-hero-shade"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: "power2.out" }, 0.5)
-          .fromTo(q(".ed-hero-copy .ed-line-mask > span"), { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.11 }, intro ? 0.75 : 1.1)
-          .fromTo(q(".ed-hero-copy .fade"), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.09 }, intro ? 1.0 : 1.35)
-          .fromTo(q(".ed-hero-meta"), { autoAlpha: 0, y: 10 }, { autoAlpha: 0.85, y: 0, duration: 1 }, intro ? 1.25 : 1.6);
-        if (withWord) tl.fromTo(q(".ed-hero-word .f7m-p"), { y: 240 }, { y: 0, duration: 1.6, stagger: 0.06 }, 0.95);
+        tl.fromTo(q(".ed-hero-frame"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: "power4.inOut" }, 0)
+          .fromTo(q(".ed-hero-img"), { scale: 1.18, yPercent: 6 }, { scale: 1, yPercent: 0, duration: 2.2, ease: "expo.out" }, 0.1)
+          .fromTo(q(".ed-hero-shade"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2, ease: "power2.out" }, 0.5)
+          .fromTo(nav, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, 0.75)
+          .fromTo(q(".ed-hero-copy .ed-line-mask > span"), { yPercent: 115 }, { yPercent: 0, duration: 1.2, stagger: 0.1 }, 0.85)
+          .fromTo(q(".ed-hero-copy .fade"), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 1.1)
+          .fromTo(q(".ed-hero-meta"), { autoAlpha: 0 }, { autoAlpha: 0.85, duration: 1 }, 1.35)
+          .fromTo(q(".ed-hero-word .f7m-p"), { y: 260 }, { y: 0, duration: 1.5, stagger: 0.055 }, 1.0);
         return tl;
       };
 
-      if (intro) {
-        // Hold the hero closed under the intro; the intro's logo lands on the wordmark.
-        gsap.set(q(".ed-hero-frame"), { clipPath: "inset(14% 10% 20% 10% round 26px)" });
-        gsap.set(q(".ed-hero-img"), { scale: 1.28 });
-        gsap.set(q(".ed-hero-copy .ed-line-mask > span"), { yPercent: 115 });
-        gsap.set(q(".ed-hero-copy .fade, .ed-hero-meta, .ed-hero-shade"), { autoAlpha: 0 });
-        gsap.set(q(".ed-hero-word"), { autoAlpha: 0 });
-        const onLand = () => reveal(false);
-        const onDone = () => {
-          gsap.set(q(".ed-hero-word"), { autoAlpha: 1 });
-          // a small settle on the lime 7 once the logo is home
-          const seven = q(".ed-hero-word .f7m-p:last-child");
-          gsap.fromTo(seven, { y: -14 }, { y: 0, duration: 0.9, ease: "elastic.out(1, 0.45)" });
-        };
-        window.addEventListener("f7:land", onLand, { once: true });
-        window.addEventListener("f7:intro-done", onDone, { once: true });
-      } else {
-        reveal(true);
-      }
+      // Hold everything closed until the intro hands over (or start now on a return visit).
+      gsap.set(q(".ed-hero-frame"), { clipPath: "inset(100% 0% 0% 0%)" });
+      gsap.set(q(".ed-hero-copy .ed-line-mask > span"), { yPercent: 115 });
+      gsap.set(q(".ed-hero-copy .fade, .ed-hero-meta, .ed-hero-shade"), { autoAlpha: 0 });
+      gsap.set(q(".ed-hero-word .f7m-p"), { y: 260 });
+      gsap.set(q(".ed-hero-word"), { autoAlpha: 1 });
+      if (nav) gsap.set(nav, { autoAlpha: 0 });
+      if (intro) window.addEventListener("f7:land", () => reveal(), { once: true });
+      else reveal();
 
       // Scroll: the photo drifts, the wordmark keeps rising, the copy steps back.
       const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true } as const;

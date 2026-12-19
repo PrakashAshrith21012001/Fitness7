@@ -18,6 +18,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
 export function EdNav() {
   const { openDrawer, selection } = useEd();
   const [hide, setHide] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export function EdNav() {
     const onScroll = () => {
       const y = window.scrollY;
       setHide(y > 140 && y > last);
+      setAtTop(y < 40);
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -41,7 +43,7 @@ export function EdNav() {
 
   return (
     <>
-      <header className={`ed-nav${hide && !menu ? " hide" : ""}`}>
+      <header className={`ed-nav${hide && !menu ? " hide" : ""}${atTop && !menu ? " at-top" : ""}`}>
         <nav className="ed-nav-links left" aria-label="Main">
           {links.slice(0, 3).map(([l, h]) => (
             <a key={h} href={h}>{l}</a>
