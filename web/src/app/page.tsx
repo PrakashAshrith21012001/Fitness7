@@ -16,7 +16,6 @@ import { EdStory } from "@/components/editorial/EdStory";
 import { EdSignature } from "@/components/editorial/EdSignature";
 import { EdMarquee } from "@/components/editorial/EdMarquee";
 import { EdSteps } from "@/components/editorial/EdSteps";
-import { EdMoments } from "@/components/editorial/EdMoments";
 import { EdMembers } from "@/components/editorial/EdMembers";
 import { EdPlans } from "@/components/editorial/EdPlans";
 import { EdClosing } from "@/components/editorial/EdClosing";
@@ -63,7 +62,6 @@ export default async function Home() {
             <EdStory />
             <EdSignature nextTrek={nextTrek} />
             <EdMarquee />
-            <EdMoments nextTrek={nextTrek} />
             {/* 5 how it works */}
             <EdSteps />
             {/* plans, and what every plan includes */}

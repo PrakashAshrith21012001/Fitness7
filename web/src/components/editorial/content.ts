@@ -26,7 +26,7 @@ export const story = {
     { id: "floor", label: "01 · The floor", title: "Iron and intent", sub: "Everything you need, open daily from 5 AM", image: `${ED}/story-floor.jpg`, href: "#visit" },
     { id: "object", label: "The signature", title: "Strength", sub: "A written plan, so you watch the numbers move", image: `${ED}/story-object.jpg`, hero: true, href: "#programmes" },
     { id: "coach", label: "02 · Coaching", title: "Kept honest", sub: "A coach checks your form and keeps you on track", image: `${ED}/story-coach.jpg`, href: "#plans" },
-    { id: "trek", label: "03 · Treks", title: "A climb a month", sub: "A goal outside the gym that keeps you coming back", image: `${ED}/story-trek.jpg`, href: "#moments" },
+    { id: "trek", label: "03 · Treks", title: "A climb a month", sub: "A goal outside the gym that keeps you coming back", image: `${ED}/story-trek.jpg`, href: "#programmes" },
     { id: "recovery", label: "04 · Recovery", title: "The quiet after", sub: "Food and progress tracked in the app", image: `${ED}/story-recovery.jpg`, href: "#app" },
   ],
   footLeft: "Strength · Conditioning · Treks",
