@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { wa } from "@f7/content";
 import { steps } from "./content";
+import { Arrow } from "./EdShell";
 
 /** "A feeling, in three notes" → "A plan, in three steps". The picture follows the step you pick; it moves on by itself until you touch it. */
 export function EdSteps() {
@@ -60,6 +62,10 @@ export function EdSteps() {
             <span className="dot" />
           </button>
         ))}
+        <a className="ed-btn lime ed-steps-cta" href={wa.trial()} target="_blank" rel="noopener noreferrer" data-cursor="Book">
+          Start with step one
+          <span className="ed-btn-dot"><Arrow /></span>
+        </a>
       </div>
     </section>
   );
