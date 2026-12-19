@@ -9,6 +9,7 @@ import { SiteNotice } from "@/components/sections/SiteNotice";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
 import { EdShell } from "@/components/editorial/EdShell";
 import { EdNav } from "@/components/editorial/EdNav";
+import { EdIntro } from "@/components/editorial/EdIntro";
 import { EdHero } from "@/components/editorial/EdHero";
 import { EdStory } from "@/components/editorial/EdStory";
 import { EdSignature } from "@/components/editorial/EdSignature";
@@ -47,6 +48,7 @@ export default async function Home() {
   return (
     <div className="ed">
       <EdShell>
+        <EdIntro />
         <EdNav />
         <SmoothScroll>
           <main>

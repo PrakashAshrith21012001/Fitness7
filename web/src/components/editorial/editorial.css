@@ -491,3 +491,22 @@
   .ed-app-list .l { max-height: 0; }
   .ed-app-list li.on .l { max-height: 100px; }
 }
+
+/* ---------- intro (logo builds, then lands on the hero wordmark) ---------- */
+.ed-intro { position: fixed; inset: 0; z-index: 200; pointer-events: none; visibility: hidden; }
+html.f7-intro .ed-intro { visibility: visible; animation: edIntroFailsafe 0s 7s forwards; }
+html.f7-intro-skip .ed-intro { display: none; }
+@keyframes edIntroFailsafe { to { visibility: hidden; } }
+.ed-intro-panel { position: absolute; inset: 0; background: var(--ed-ink); clip-path: inset(0 0 0 0); overflow: hidden; }
+.ed-intro-glow { position: absolute; left: 50%; top: 50%; width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax; border-radius: 50%; background: radial-gradient(circle, rgb(140 186 61 / .16), transparent 55%); }
+.ed-intro-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.ed-intro-mark { width: min(78vw, 860px); color: var(--ed-cream); filter: drop-shadow(0 10px 30px rgb(0 0 0 / .25)); will-change: transform; }
+.ed-intro-mark .f7m { width: 100%; height: auto; }
+.ed-intro-sub { margin: 0; display: flex; overflow: hidden; color: rgb(243 244 239 / .7); font-size: 11px; font-weight: 600; letter-spacing: .38em; text-transform: uppercase; }
+.ed-intro-sub span { display: inline-block; }
+.ed-intro-bar { width: min(220px, 50vw); height: 2px; background: rgb(243 244 239 / .12); border-radius: 2px; overflow: hidden; }
+.ed-intro-bar i { display: block; height: 100%; background: var(--ed-lime); transform-origin: 0 50%; transform: scaleX(0); }
+/* no flash of the hero copy under the intro before JS sets it up */
+html.f7-intro .ed-hero-word { visibility: hidden; }
+/* the logo stays hidden until the build animation takes over (no flash of the finished mark) */
+html.f7-intro .ed-intro-stage { opacity: 0; }
