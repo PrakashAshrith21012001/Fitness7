@@ -54,7 +54,7 @@ export default async function Home() {
         <SmoothScroll>
           <main>
             {/* 1 hero: the result, without the fear */}
-            <EdHero />
+            <EdHero nextTrek={nextTrek} />
             <SiteNotice notices={notices} />
             {/* 2 social proof */}
             <EdMembers />

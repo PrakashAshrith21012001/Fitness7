@@ -7,8 +7,8 @@ import { F7Mark } from "./F7Mark";
 /**
  * The opening, after the Velora reference: a quiet cream screen with the
  * Fitness 7 mark, a hairline and an italic line. It holds for a breath while
- * the hero photo loads, then fades, and the hero photo wipes up from the
- * bottom edge (the hero does that part, on `f7:land`).
+ * the hero photo loads, then the screen lifts away like a page and the hero
+ * photo wipes up inside its frame (the hero does that part, on `f7:land`).
  *
  * Plays once per visit and is skipped for reduced motion. The inline script
  * decides before first paint (adds `f7-intro` to <html>), so there is no flash
@@ -70,13 +70,12 @@ export function EdIntro() {
         },
       });
       out
-        .to(q(".ed-intro-stage"), { autoAlpha: 0, y: -8, duration: 0.5, ease: "power2.in" })
+        .to(q(".ed-intro-stage"), { autoAlpha: 0, y: -10, duration: 0.45, ease: "power2.in" })
         .add(() => {
           window.dispatchEvent(new CustomEvent("f7:land"));
         })
-        // the cream screen and the hero's cream page are the same colour, so it can just go
-        .set(q(".ed-intro-panel"), { autoAlpha: 0 })
-        .to({}, { duration: 0.05 });
+        // the cream screen lifts away like a page, revealing the dark hero underneath
+        .to(q(".ed-intro-panel"), { yPercent: -100, duration: 1.05, ease: "expo.inOut" }, "<");
     });
 
     return () => {

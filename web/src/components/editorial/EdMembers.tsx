@@ -5,7 +5,9 @@ import { ParallaxImg } from "./Parallax";
 
 /**
  * Social proof, straight after the hero: the real Google rating and review
- * count, what reviews keep mentioning, and a link to read them. No quotes are
+ * count, what reviews keep mentioning, and a link to read them. Laid out like
+ * the hero (firstgrade.in style): copy on the left, the photo in a rounded
+ * frame on the right with small cards of what reviews say. No quotes are
  * written here; real ones go in only with the member's permission.
  */
 export function EdMembers() {
@@ -29,7 +31,12 @@ export function EdMembers() {
         </div>
       </div>
       <div className="ed-members-media">
-        <ParallaxImg src={members.image} alt="A member resting by the window after training" amount={14} />
+        <div className="ed-members-frame">
+          <ParallaxImg src={members.image} alt="A member resting by the window after training" amount={12} />
+        </div>
+        <span className="ed-members-chip m1"><b>★★★★★ {reviews.rating.toFixed(1)}</b><small>{reviews.count} reviews on Google</small></span>
+        <span className="ed-members-chip m2"><b>Well-kept equipment</b><small>Mentioned again and again</small></span>
+        <span className="ed-members-chip m3"><b>Good ventilation &amp; AC</b><small>From members&apos; reviews</small></span>
       </div>
     </section>
   );
