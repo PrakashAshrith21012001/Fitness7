@@ -49,7 +49,7 @@ export function EdHero() {
         <p className="ed-eyebrow fade">{hero.kicker}</p>
         <h1 className="ed-serif">
           {hero.title.map((l) => (
-            <span key={l} className="ed-line-mask"><span>{l}</span></span>
+            <span key={l} className="ed-line-mask"><span>{l}</span>{" "}</span>
           ))}
         </h1>
         <p className="fade">{hero.body}</p>

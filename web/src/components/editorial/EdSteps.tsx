@@ -40,7 +40,7 @@ export function EdSteps() {
         <p className="ed-eyebrow ed-muted">{steps.index}</p>
         <h2 className="ed-serif">
           {steps.title.map((l) => (
-            <span key={l} className="ed-line-mask"><span>{l}</span></span>
+            <span key={l} className="ed-line-mask"><span>{l}</span>{" "}</span>
           ))}
         </h2>
         {steps.items.map((s, k) => (
