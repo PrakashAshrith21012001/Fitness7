@@ -1,7 +1,7 @@
 "use client";
 
-import { plans, wa } from "@f7/content";
-import { Arrow, useEd } from "./EdShell";
+import { plans } from "@f7/content";
+import { useEd } from "./EdShell";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
@@ -12,10 +12,10 @@ export function EdPlans() {
     <section id="plans" className="ed-plans" aria-label="Membership plans">
       <div className="ed-plans-head">
         <div>
-          <p className="ed-eyebrow ed-muted">Membership</p>
+          <p className="ed-eyebrow ed-muted">06 / Membership</p>
           <h2 className="ed-serif">Choose your<br />pace.</h2>
         </div>
-        <p>Try a session free before you pay anything. Then pick a plan at the desk, by cash or UPI.</p>
+        <p>Every plan includes the full floor, all group classes and a free first session. Pay at the desk or by UPI.</p>
       </div>
       <div role="list">
         {plans.map((p, k) => (
@@ -42,17 +42,6 @@ export function EdPlans() {
             </span>
           </div>
         ))}
-      </div>
-      <div className="ed-plans-foot">
-        <ul aria-label="Included with every plan">
-          {["Free first session", "Full floor and all group classes", "Lockers and showers", "The Fitness 7 app"].map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-        <a className="ed-btn lime" href={wa.trial()} target="_blank" rel="noopener noreferrer" data-cursor="Book">
-          Not sure yet? Try a free session
-          <span className="ed-btn-dot"><Arrow /></span>
-        </a>
       </div>
     </section>
   );

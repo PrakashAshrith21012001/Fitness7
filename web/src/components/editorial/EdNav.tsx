@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { contact, telLink, wa } from "@f7/content";
+import { contact, telLink } from "@f7/content";
+import { useEd } from "./EdShell";
 import { F7Mark } from "./F7Mark";
 
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -13,8 +14,9 @@ export function Wordmark({ className = "" }: { className?: string }) {
   );
 }
 
-/** Dark bar with the wordmark in the middle and the free-session button top right, where people look for it. Hides on the way down, returns on the way up. */
+/** Dark bar with the wordmark in the middle, as in the reference. Hides on the way down, returns on the way up. */
 export function EdNav() {
+  const { openDrawer, selection } = useEd();
   const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -31,9 +33,9 @@ export function EdNav() {
 
   const links = [
     ["Programmes", "#programmes"],
-    ["The floor", "#floor"],
     ["Plans", "#plans"],
-    ["FAQ", "#faq"],
+    ["Moments", "#moments"],
+    ["App", "#app"],
     ["Visit", "#visit"],
   ] as const;
 
@@ -59,18 +61,16 @@ export function EdNav() {
               <a key={h} href={h}>{l}</a>
             ))}
           </nav>
-          <a className="ed-nav-cta" href={wa.trial()} target="_blank" rel="noopener noreferrer">
-            Free session
-          </a>
+          <button type="button" className="ed-bag" onClick={openDrawer} aria-label="Your selection">
+            <span className="ed-bag-label">Selection</span>
+            <span className="count">{selection ? 1 : 0}</span>
+          </button>
         </div>
       </header>
       <div className={`ed-menu${menu ? " open" : ""}`} aria-hidden={!menu}>
         {links.map(([l, h]) => (
           <a key={h} href={h} onClick={() => setMenu(false)}>{l}</a>
         ))}
-        <a className="ed-btn lime" href={wa.trial()} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} style={{ marginTop: 10, alignSelf: "flex-start" }}>
-          Book your free session
-        </a>
         <div className="ed-menu-foot">
           <p>Nethaji Bypass, Dharmapuri</p>
           <a href={telLink()} style={{ fontFamily: "inherit", fontSize: 13 }}>{contact.phoneDisplay}</a>

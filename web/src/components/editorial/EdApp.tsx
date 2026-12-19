@@ -2,78 +2,109 @@
 
 import { useEffect, useRef, useState } from "react";
 import { waLink, type Trek } from "@f7/content";
-import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { Arrow } from "./EdShell";
 
 type Props = { nextTrek: Trek | null; foodCount: number };
 
 const EARLY = waLink("Hi Fitness 7! Please add me to the early-access list for the Fitness 7 app.");
 
 /**
- * The member app, shown as part of what a plan buys: four things it does and
- * a phone that flips through them. It sits right after the prices so it adds
- * value to the plans. No scroll pinning. Screens are drawn in code, in the
- * site's colours; their times, meals and names are sample content.
+ * The member app, told as four things it does. On a laptop the section holds
+ * while you scroll and the phone flips through the screens; on a phone the
+ * list is tappable and the screens move on by themselves. The screens are
+ * drawn in code from the app's real features, in the site's colours.
  */
 export function EdApp({ nextTrek, foodCount }: Props) {
   const root = useRef<HTMLElement>(null);
+  const st = useRef<ScrollTrigger | null>(null);
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [touched, setTouched] = useState(false);
   const foods = `${(Math.floor(foodCount / 100) * 100).toLocaleString("en-IN")}+`;
 
   const features = [
-    { k: "Book", title: "Book your slot", line: "See today's classes, take a spot, and check in at the desk with a code." },
-    { k: "Eat", title: "Track your food", line: `${foods} Indian foods. Type "2 idli" or snap your plate.` },
-    { k: "Progress", title: "See your progress", line: "Streaks, weekly goals and the muscles you trained." },
-    { k: "Squad", title: "Treks and your squad", line: "Book the monthly trek and see who's going." },
+    { k: "Book", title: "Book your slot", line: "See today's classes, take a spot and check in at the desk with a tap." },
+    { k: "Eat", title: "Know your plate", line: `${foods} Indian foods. Type "2 idli", or snap your plate, and the day adds up.` },
+    { k: "Progress", title: "Watch the work add up", line: "Streaks, weekly goals and the muscles you trained, week after week." },
+    { k: "Squad", title: "Climb with your squad", line: "Book the monthly trek, see who's going, and keep each other honest." },
   ];
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const q = gsap.utils.selector(root);
-      gsap.fromTo(q(".ed-app-phone"), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 75%" } });
-      gsap.fromTo(q(".ed-app-copy > *"), { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      if (!prefersReducedMotion()) {
+        gsap.fromTo(q(".ed-app-phone"), { y: 80, rotate: 4, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
+        gsap.fromTo(q(".ed-app-copy .rise"), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.07, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => {
+        st.current = ScrollTrigger.create({
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 2.2}`,
+          pin: true,
+          scrub: true,
+          onUpdate: (self) => setI(Math.min(features.length - 1, Math.floor(self.progress * features.length * 0.999))),
+        });
+        return () => {
+          st.current = null;
+        };
+      });
+      return () => mm.revert();
     },
     { scope: root },
   );
 
-  // The phone moves on by itself; hovering or tapping a feature holds it.
+  // Phones: move on every few seconds until someone taps.
   useEffect(() => {
-    if (paused) return;
+    if (touched || st.current) return;
     const t = setInterval(() => setI((x) => (x + 1) % features.length), 4200);
     return () => clearInterval(t);
-  }, [paused, features.length]);
+  }, [touched, features.length]);
+
+  const pick = (k: number) => {
+    const s = st.current;
+    if (s) {
+      const y = s.start + ((s.end - s.start) * (k + 0.5)) / features.length;
+      const smoother = ScrollSmoother.get();
+      if (smoother) smoother.scrollTo(y, true);
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    } else {
+      setTouched(true);
+      setI(k);
+    }
+  };
 
   return (
     <section ref={root} id="app" className="ed-app" aria-label="The Fitness 7 app">
       <div className="ed-app-copy">
-        <p className="ed-eyebrow">Included with every plan</p>
-        <h2 className="ed-serif">The Fitness 7 app, <em className="ed-italic">free for members.</em></h2>
-        <ul className="ed-app-list" onMouseLeave={() => setPaused(false)}>
+        <p className="ed-eyebrow rise">06 / The app</p>
+        <h2 className="ed-serif rise">The gym, <em className="ed-italic">in your pocket.</em></h2>
+        <p className="lead rise">Everything between sessions: your bookings, your food, your progress and the next trek. Free for every member.</p>
+
+        <ol className="ed-app-list" role="tablist" aria-label="What the app does">
           {features.map((f, k) => (
-            <li key={f.k}>
-              <button
-                type="button"
-                className={k === i ? "on" : ""}
-                aria-pressed={k === i}
-                onMouseEnter={() => { setPaused(true); setI(k); }}
-                onFocus={() => { setPaused(true); setI(k); }}
-                onClick={() => { setPaused(true); setI(k); }}
-              >
+            <li key={f.k} className={`rise${k === i ? " on" : ""}`}>
+              <button type="button" role="tab" aria-selected={k === i} onClick={() => pick(k)}>
+                <span className="n">0{k + 1}</span>
                 <span className="t">{f.title}</span>
                 <span className="l">{f.line}</span>
-                <span className="bar" aria-hidden><em key={`${i}-${paused}`} className={k === i && !paused ? "run" : k === i ? "full" : ""} /></span>
               </button>
             </li>
           ))}
-        </ul>
-        <div className="ed-app-cta">
+        </ol>
+
+        <div className="ed-app-cta rise">
           <span className="ed-app-badge"><i aria-hidden /> Android app · coming soon</span>
-          <a className="ed-app-early" href={EARLY} target="_blank" rel="noopener noreferrer">Get early access on WhatsApp</a>
+          <a className="ed-btn light" href={EARLY} target="_blank" rel="noopener noreferrer" data-cursor="Join">
+            Get early access
+            <span className="ed-btn-dot" style={{ background: "var(--ed-lime)" }}><Arrow /></span>
+          </a>
         </div>
       </div>
 
       <div className="ed-app-stage">
+        <div className="ed-app-glow" aria-hidden />
         <div className="ed-app-phone" aria-hidden>
           <div className="notch" />
           <div className="screen">
@@ -82,6 +113,9 @@ export function EdApp({ nextTrek, foodCount }: Props) {
             <ScreenProgress on={i === 2} />
             <ScreenSquad on={i === 3} trek={nextTrek} />
           </div>
+        </div>
+        <div className="ed-app-dots" aria-hidden>
+          {features.map((f, k) => <span key={f.k} className={k === i ? "on" : ""} />)}
         </div>
       </div>
     </section>

@@ -1,16 +1,17 @@
 "use client";
 
 import { useRef } from "react";
-import { contact, plans, reviews, wa } from "@f7/content";
+import { reviews, wa } from "@f7/content";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { hero } from "./content";
 import { Arrow } from "./EdShell";
 import { F7Mark } from "./F7Mark";
 
 /**
- * Opening scene: what the gym is, one clear action (free session), the price
- * floor and the Google rating, over a training photo. The giant wordmark
- * climbs out of the bottom edge.
+ * Opening scene. A cream page opens like a window onto the golden-hour photo,
+ * the headline rises line by line, and the giant Fitness 7 wordmark climbs out
+ * of the bottom edge. On scroll the photo drifts and the word keeps rising,
+ * handing over to the story below.
  */
 export function EdHero() {
   const root = useRef<HTMLElement>(null);
@@ -49,21 +50,18 @@ export function EdHero() {
         <p className="ed-eyebrow fade">{hero.kicker}</p>
         <h1 className="ed-serif">
           {hero.title.map((l) => (
-            <span key={l} className="ed-line-mask"><span>{l}</span>{" "}</span>
+            <span key={l} className="ed-line-mask"><span>{l}</span></span>
           ))}
         </h1>
         <p className="fade">{hero.body}</p>
-        <div className="ed-hero-actions fade">
-          <a className="ed-btn lime" href={wa.trial()} target="_blank" rel="noopener noreferrer" data-cursor="Book">
-            {hero.cta}
-            <span className="ed-btn-dot"><Arrow /></span>
-          </a>
-          <a className="ed-hero-plans" href="#plans">Plans from ₹{Math.min(...plans.map((p) => p.priceINR)).toLocaleString("en-IN")}/month</a>
-        </div>
-        <a className="ed-hero-meta" href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Rated ${reviews.rating.toFixed(1)} out of 5 from ${reviews.count} Google reviews`}>
-          <span className="stars" aria-hidden>★★★★★</span>
-          <span>{reviews.rating.toFixed(1)} on Google · {reviews.count} reviews</span>
+        <a className="ed-btn light fade" href={wa.trial()} target="_blank" rel="noopener noreferrer">
+          {hero.cta}
+          <span className="ed-btn-dot" style={{ background: "var(--ed-cream)" }}><Arrow /></span>
         </a>
+        <div className="ed-hero-meta">
+          <span className="stars">★★★★★</span>
+          <span>{reviews.rating.toFixed(1)} · {reviews.count} Google reviews</span>
+        </div>
       </div>
 
 

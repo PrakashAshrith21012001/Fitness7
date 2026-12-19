@@ -10,15 +10,17 @@ import { SmoothScroll } from "@/components/home/SmoothScroll";
 import { EdShell } from "@/components/editorial/EdShell";
 import { EdNav } from "@/components/editorial/EdNav";
 import { EdHero } from "@/components/editorial/EdHero";
+import { EdStory } from "@/components/editorial/EdStory";
+import { EdSignature } from "@/components/editorial/EdSignature";
+import { EdMarquee } from "@/components/editorial/EdMarquee";
 import { EdSteps } from "@/components/editorial/EdSteps";
+import { EdMoments } from "@/components/editorial/EdMoments";
+import { EdMembers } from "@/components/editorial/EdMembers";
 import { EdPlans } from "@/components/editorial/EdPlans";
+import { EdJournal } from "@/components/editorial/EdJournal";
 import { EdClosing } from "@/components/editorial/EdClosing";
 import { EdVisit } from "@/components/editorial/EdVisit";
 import { EdApp } from "@/components/editorial/EdApp";
-import { EdFloor } from "@/components/editorial/EdFloor";
-import { EdProgrammes } from "@/components/editorial/EdProgrammes";
-import { EdProof } from "@/components/editorial/EdProof";
-import { EdFaq } from "@/components/editorial/EdFaq";
 import { EdFooter } from "@/components/editorial/EdFooter";
 import { FOODS } from "@f7/content";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
@@ -31,13 +33,11 @@ function istToday() {
 }
 
 /**
- * v32 — editorial homepage, ordered the way a visitor decides:
- * what it is (hero, free session) → what it's really like (the real floor) →
- * what you can do (programmes) → how you start (three steps) → who says so
- * (Google rating) → what it costs (plans) → what you also get (the app) →
- * what's stopping you (FAQ) → where it is (map) → last ask (closing).
- * Fixed layers (nav, plan quick-view, cursor, phone bar, chat) sit outside
- * the smooth scroller so they stay put.
+ * v31 — editorial homepage, after the "Velora" reference: one story told as
+ * you scroll. Opening scene → the art of showing up → signature programmes →
+ * three steps → moments → members → plans → journal → closing → footer.
+ * Fixed layers (nav, plan quick-view, selection drawer, cursor, phone bar,
+ * chat) sit outside the smooth scroller so they stay put.
  */
 export default async function Home() {
   const [{ treks }, notices] = await Promise.all([getPublishedTreks(), getActiveAnnouncements("site")]);
@@ -52,13 +52,15 @@ export default async function Home() {
           <main>
             <EdHero />
             <SiteNotice notices={notices} />
-            <EdFloor />
-            <EdProgrammes nextTrek={nextTrek} />
+            <EdStory />
+            <EdSignature />
+            <EdMarquee />
             <EdSteps />
-            <EdProof />
+            <EdMoments />
+            <EdMembers />
             <EdPlans />
+            <EdJournal nextTrek={nextTrek} />
             <EdApp nextTrek={nextTrek} foodCount={FOODS.length} />
-            <EdFaq />
             <EdVisit />
             <EdClosing />
           </main>

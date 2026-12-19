@@ -1,27 +1,32 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { plans, wa } from "@f7/content";
+import { plans, wa, waLink, type Plan } from "@f7/content";
 import { ED } from "./content";
 
 /**
- * The editorial page's shared state: which plan is open in the quick-view, and
- * the round cursor label. Fixed layers (modal, cursor) render here, outside
- * the smooth-scroll content, so `position: fixed` stays fixed. The plan
- * quick-view goes straight to WhatsApp: no cart step in between.
+ * The editorial page's shared state: which plan is open in the quick-view,
+ * what is in "Your selection" (the reference's bag, here the plan someone is
+ * leaning towards) and the round cursor label. Fixed layers (modal, drawer,
+ * cursor) render here, outside the smooth-scroll content, so `position:
+ * fixed` stays fixed.
  */
 
-type Ctx = { openPlan: (id: string) => void };
-const EdCtx = createContext<Ctx>({ openPlan: () => {} });
+type Ctx = {
+  openPlan: (id: string) => void;
+  openDrawer: () => void;
+  selection: Plan | null;
+};
+const EdCtx = createContext<Ctx>({ openPlan: () => {}, openDrawer: () => {}, selection: null });
 export const useEd = () => useContext(EdCtx);
 
 const PLAN_IMAGE: Record<string, string> = {
-  monthly: "/gym/floor-wide.jpg",
-  quarterly: "/gym/floor-wide.jpg",
-  annual: "/gym/free-weights.jpg",
-  "personal-training": `${ED}/coach.jpg`,
+  monthly: `${ED}/story-floor.jpg`,
+  quarterly: `${ED}/program-strength.png`,
+  annual: `${ED}/story-trek.jpg`,
+  "personal-training": `${ED}/story-coach.jpg`,
 };
-export const planImage = (id: string) => PLAN_IMAGE[id] ?? "/gym/floor-wide.jpg";
+export const planImage = (id: string) => PLAN_IMAGE[id] ?? `${ED}/program-strength.png`;
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
@@ -43,11 +48,30 @@ function Close() {
 
 export function EdShell({ children }: { children: ReactNode }) {
   const [planId, setPlanId] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  const [selection, setSelection] = useState<Plan | null>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const plan = plans.find((p) => p.id === planId) ?? null;
 
   const openPlan = useCallback((id: string) => setPlanId(id), []);
-  const closeAll = () => setPlanId(null);
+  const openDrawer = useCallback(() => setDrawer(true), []);
+  const closeAll = () => {
+    setPlanId(null);
+    setDrawer(false);
+  };
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("f7-selection");
+      if (saved) setSelection(plans.find((p) => p.id === saved) ?? null);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      if (selection) localStorage.setItem("f7-selection", selection.id);
+      else localStorage.removeItem("f7-selection");
+    } catch {}
+  }, [selection]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAll();
@@ -83,11 +107,17 @@ export function EdShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const choose = (p: Plan) => {
+    setSelection(p);
+    setPlanId(null);
+    setDrawer(true);
+  };
+
   return (
-    <EdCtx.Provider value={{ openPlan }}>
+    <EdCtx.Provider value={{ openPlan, openDrawer, selection }}>
       {children}
 
-      <div className={`ed-overlay${plan ? " open" : ""}`} onClick={closeAll} aria-hidden />
+      <div className={`ed-overlay${plan || drawer ? " open" : ""}`} onClick={closeAll} aria-hidden />
 
       <div className={`ed-modal${plan ? " open" : ""}`} role="dialog" aria-modal="true" aria-label={plan ? `${plan.name} plan` : undefined} aria-hidden={!plan}>
         {plan ? (
@@ -110,11 +140,10 @@ export function EdShell({ children }: { children: ReactNode }) {
                 </span>
                 <b>{inr(plan.priceINR)}</b>
               </div>
-              <a className="ed-btn lime ed-full" href={wa.plan(plan)} target="_blank" rel="noopener noreferrer">
-                Ask for this plan on WhatsApp
+              <button type="button" className="ed-btn solid ed-full" onClick={() => choose(plan)}>
+                Add to my selection
                 <span className="ed-btn-dot"><Arrow /></span>
-              </a>
-              <a className="ed-modal-alt" href={wa.trial()} target="_blank" rel="noopener noreferrer">Or start with a free session first</a>
+              </button>
               <ul style={{ marginTop: 18 }}>
                 {plan.features.map((f) => (
                   <li key={f}>{f}</li>
@@ -126,6 +155,42 @@ export function EdShell({ children }: { children: ReactNode }) {
         ) : null}
       </div>
 
+      <aside className={`ed-drawer${drawer ? " open" : ""}`} aria-hidden={!drawer} aria-label="Your selection">
+        <button type="button" className="ed-close" onClick={closeAll} aria-label="Close">
+          <Close />
+        </button>
+        <p className="ed-eyebrow ed-muted">Fitness 7</p>
+        <h3>Your selection</h3>
+        {selection ? (
+          <div className="ed-drawer-item">
+            <div className="ph"><img src={planImage(selection.id)} alt="" /></div>
+            <div>
+              <b>{selection.name}</b>
+              <small>{inr(selection.priceINR)} {selection.period}</small>
+              <br />
+              <button type="button" onClick={() => setSelection(null)}>Remove</button>
+            </div>
+          </div>
+        ) : (
+          <p className="empty">Nothing here yet. Open a plan and add it to keep it in mind.</p>
+        )}
+        <div className="ed-drawer-foot">
+          <p>Send your choice to the desk on WhatsApp. We reply within the hour, and your first session is on us.</p>
+          <a
+            className="ed-btn solid ed-full"
+            href={selection ? wa.plan(selection) : wa.trial()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {selection ? "Send on WhatsApp" : "Book a free session"}
+            <span className="ed-btn-dot"><Arrow /></span>
+          </a>
+          <a className="ed-btn ed-full" href={waLink("Hi Fitness 7! I have a question about the plans.")} target="_blank" rel="noopener noreferrer">
+            Ask a question
+            <span className="ed-btn-dot"><Arrow /></span>
+          </a>
+        </div>
+      </aside>
 
       <div ref={cursor} className="ed-cursor" aria-hidden />
     </EdCtx.Provider>
