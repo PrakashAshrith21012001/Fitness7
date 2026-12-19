@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "@/components/editorial/editorial.css";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { MobileBar } from "@/components/app/MobileBar";
+import { BackToTop } from "@/components/BackToTop";
 import { Toaster } from "@/components/site/Toaster";
 import { SiteNotice } from "@/components/sections/SiteNotice";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
@@ -78,6 +79,7 @@ export default async function Home() {
         </SmoothScroll>
       </EdShell>
       <MobileBar />
+      <BackToTop />
       <ChatWidget />
       <Toaster />
     </div>

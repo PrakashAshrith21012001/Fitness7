@@ -35,7 +35,7 @@ export function EdFooter() {
       <div className="ed-foot-word"><F7Mark /></div>
       <div className="ed-foot-base">
         <span>© {new Date().getFullYear()} Fitness 7 Gym Unisex · Dharmapuri</span>
-        <span>Built by Team FirstGrade</span>
+        <span>Built by <span className="credit">Team FirstGrade</span></span>
       </div>
     </footer>
   );

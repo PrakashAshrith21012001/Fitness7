@@ -316,7 +316,10 @@
 .ed-foot-word { margin-top: 56px; }
 .ed-foot-word .f7m { width: 100%; height: auto; }
 .ed-foot-base { display: flex; justify-content: space-between; gap: 20px; font-size: 11px; color: var(--ed-muted); padding: 16px 0 20px; border-top: 1px solid var(--ed-line); position: relative; background: var(--ed-cream-2); }
-@media (max-width: 860px) { .ed-foot-top { grid-template-columns: 1fr 1fr; } .ed-foot-base { flex-direction: column; padding-bottom: 90px; } }
+/* Keep the credit clear of the floating chat and back-to-top buttons. */
+.ed-foot-base { padding-right: 110px; }
+.ed-foot-base .credit { color: var(--ed-ink); font-weight: 600; }
+@media (max-width: 860px) { .ed-foot-top { grid-template-columns: 1fr 1fr; } .ed-foot-base { flex-direction: column; padding-right: 0; padding-bottom: 150px; } }
 
 /* ---------- plan modal + drawer ---------- */
 .ed-overlay { position: fixed; inset: 0; z-index: 80; background: rgb(20 22 20 / .45); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .5s var(--ed-ease); }
