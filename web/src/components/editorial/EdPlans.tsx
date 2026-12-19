@@ -12,7 +12,7 @@ export function EdPlans() {
     <section id="plans" className="ed-plans" aria-label="Membership plans">
       <div className="ed-plans-head">
         <div>
-          <p className="ed-eyebrow ed-muted">06 / Membership</p>
+          <p className="ed-eyebrow ed-muted">Membership</p>
           <h2 className="ed-serif">Choose your<br />pace.</h2>
         </div>
         <p>Every plan includes the full floor, all group classes and a free first session. Pay at the desk or by UPI.</p>

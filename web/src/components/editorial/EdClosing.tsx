@@ -3,7 +3,7 @@ import { closing } from "./content";
 import { Arrow } from "./EdShell";
 import { ParallaxImg } from "./Parallax";
 
-/** "Leave a little of yourself" → "Start where you are." Full-width photo, one action. */
+/** The final ask for anyone still on the fence: the benefit, one action. */
 export function EdClosing() {
   return (
     <section className="ed-closing" aria-label="Book a free session">
@@ -11,6 +11,7 @@ export function EdClosing() {
       <div className="ed-closing-copy">
         <p className="ed-eyebrow" style={{ opacity: 0.8 }}>{closing.kicker}</p>
         <h2 className="ed-serif">{closing.title[0]}<br />{closing.title[1]}</h2>
+        <p className="ed-closing-body">Walk in, train a full session with a coach, decide after. No card, no sign-up.</p>
         <a className="ed-btn light" href={wa.trial()} target="_blank" rel="noopener noreferrer" data-cursor="Book">
           {closing.cta}
           <span className="ed-btn-dot" style={{ background: "var(--ed-cream)" }}><Arrow /></span>

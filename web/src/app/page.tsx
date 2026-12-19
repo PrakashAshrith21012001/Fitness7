@@ -18,10 +18,10 @@ import { EdSteps } from "@/components/editorial/EdSteps";
 import { EdMoments } from "@/components/editorial/EdMoments";
 import { EdMembers } from "@/components/editorial/EdMembers";
 import { EdPlans } from "@/components/editorial/EdPlans";
-import { EdJournal } from "@/components/editorial/EdJournal";
 import { EdClosing } from "@/components/editorial/EdClosing";
 import { EdVisit } from "@/components/editorial/EdVisit";
 import { EdApp } from "@/components/editorial/EdApp";
+import { EdFaq } from "@/components/editorial/EdFaq";
 import { EdFooter } from "@/components/editorial/EdFooter";
 import { FOODS } from "@f7/content";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
@@ -34,11 +34,12 @@ function istToday() {
 }
 
 /**
- * v31 — editorial homepage, after the "Velora" reference: one story told as
- * you scroll. Opening scene → the art of showing up → signature programmes →
- * three steps → moments → members → plans → journal → closing → footer.
- * Fixed layers (nav, plan quick-view, selection drawer, cursor, phone bar,
- * chat) sit outside the smooth scroller so they stay put.
+ * v33 — editorial homepage, ordered as a landing page: hero (the result,
+ * without the fear) → social proof → problem → solution (feature cards,
+ * programmes, a day at Fitness 7) → how it works → plans + app → FAQ →
+ * map → final CTA. Same photos and look as v31.
+ * Fixed layers (intro, nav, plan quick-view, selection drawer, cursor, phone
+ * bar, chat) sit outside the smooth scroller so they stay put.
  */
 export default async function Home() {
   const [{ treks }, notices] = await Promise.all([getPublishedTreks(), getActiveAnnouncements("site")]);
@@ -52,17 +53,24 @@ export default async function Home() {
         <EdNav />
         <SmoothScroll>
           <main>
+            {/* 1 hero: the result, without the fear */}
             <EdHero />
             <SiteNotice notices={notices} />
-            <EdStory />
-            <EdSignature />
-            <EdMarquee />
-            <EdSteps />
-            <EdMoments />
+            {/* 2 social proof */}
             <EdMembers />
+            {/* 3 problem → 4 solution (cards, programmes, a day at Fitness 7) */}
+            <EdStory />
+            <EdSignature nextTrek={nextTrek} />
+            <EdMarquee />
+            <EdMoments nextTrek={nextTrek} />
+            {/* 5 how it works */}
+            <EdSteps />
+            {/* plans, and what every plan includes */}
             <EdPlans />
-            <EdJournal nextTrek={nextTrek} />
             <EdApp nextTrek={nextTrek} foodCount={FOODS.length} />
+            {/* 6 FAQ */}
+            <EdFaq />
+            {/* 7 final CTA */}
             <EdVisit />
             <EdClosing />
           </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { wa } from "@f7/content";
+import { wa, type Trek } from "@f7/content";
 import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { programmes } from "./content";
 import { Arrow } from "./EdShell";
@@ -13,7 +13,7 @@ import { Arrow } from "./EdShell";
  * colour, object and words change with each. The pills jump straight to one.
  * On phones it is a normal section and the pills do the switching.
  */
-export function EdSignature() {
+export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
   const root = useRef<HTMLElement>(null);
   const st = useRef<ScrollTrigger | null>(null);
   const [i, setI] = useState(0);
@@ -94,11 +94,11 @@ export function EdSignature() {
               </button>
             ))}
           </div>
-          <a className="ed-btn light" href={p.id === "treks" ? "#journal" : wa.class(p.pill)} target={p.id === "treks" ? undefined : "_blank"} rel="noopener noreferrer">
-            {p.id === "treks" ? "See the next trek" : `Try ${p.pill.toLowerCase()} free`}
+          <a className="ed-btn light" href={p.id === "treks" ? (nextTrek ? wa.trek(nextTrek) : wa.general()) : wa.class(p.pill)} target="_blank" rel="noopener noreferrer">
+            {p.id === "treks" ? (nextTrek ? "Book the next trek" : "Ask about the next trek") : `Try ${p.pill.toLowerCase()} free`}
             <span className="ed-btn-dot"><Arrow /></span>
           </a>
-          <p className={`ed-sig-spec ed-swap${out ? " out" : ""}`}>{p.spec}</p>
+          <p className={`ed-sig-spec ed-swap${out ? " out" : ""}`}>{p.id === "treks" && nextTrek ? `Next: ${nextTrek.title} · ${nextTrek.month} · ${nextTrek.slotsLeft} slots left` : p.spec}</p>
         </div>
       </div>
 

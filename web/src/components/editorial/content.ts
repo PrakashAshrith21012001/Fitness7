@@ -11,23 +11,23 @@ export const ED = "/ed";
 
 export const hero = {
   kicker: "Fitness 7 Gym Unisex · Dharmapuri",
-  title: ["The quiet strength", "of early mornings."],
-  body: "Strength, conditioning and a hill trek every month, coached by people who know your name. Your first session is on us.",
+  title: ["Get stronger and fitter,", "with a coach beside you."],
+  body: "No guessing, no feeling lost on day one. Strength, conditioning and a hill trek every month. Your first session is free.",
   cta: "Book a free session",
   image: `${ED}/hero.jpg`,
   imageMobile: `${ED}/hero-mobile.jpg`,
 };
 
 export const story = {
-  index: "01 / The art of showing up",
-  lead: "A heavy pull at six. A coach who knows your name. The long climb before sunrise, and the quiet after the last set. Fitness 7 is a little discipline, made into a habit.",
-  note: "An invitation to slow down, train with intent and keep the promise you made to yourself.",
+  index: "Why most people quit",
+  lead: "Most people quit the gym by week six. Not from laziness: nobody shows them what to do, nobody notices when they stop coming, and the plan never fits real life. Months of fees, nothing to show.",
+  note: "Fitness 7 is built the other way round. Here is what that looks like.",
   cards: [
-    { id: "floor", label: "01 · The floor", title: "Iron and intent", sub: "Free weights, racks and room to lift", image: `${ED}/story-floor.jpg` },
-    { id: "object", label: "The signature", title: "Strength", sub: "Coached, programmed, measured", image: `${ED}/story-object.jpg`, hero: true },
-    { id: "coach", label: "02 · Coaching", title: "Kept honest", sub: "Form checked on every rep", image: `${ED}/story-coach.jpg` },
-    { id: "trek", label: "03 · Treks", title: "A climb a month", sub: "The hills around Dharmapuri", image: `${ED}/story-trek.jpg` },
-    { id: "recovery", label: "04 · Recovery", title: "The quiet after", sub: "Mobility, rest and good food", image: `${ED}/story-recovery.jpg` },
+    { id: "floor", label: "01 · The floor", title: "Iron and intent", sub: "Everything you need, open daily from 5 AM", image: `${ED}/story-floor.jpg`, href: "#visit" },
+    { id: "object", label: "The signature", title: "Strength", sub: "A written plan, so you watch the numbers move", image: `${ED}/story-object.jpg`, hero: true, href: "#programmes" },
+    { id: "coach", label: "02 · Coaching", title: "Kept honest", sub: "A coach checks your form and keeps you on track", image: `${ED}/story-coach.jpg`, href: "#plans" },
+    { id: "trek", label: "03 · Treks", title: "A climb a month", sub: "A goal outside the gym that keeps you coming back", image: `${ED}/story-trek.jpg`, href: "#moments" },
+    { id: "recovery", label: "04 · Recovery", title: "The quiet after", sub: "Food and progress tracked in the app", image: `${ED}/story-recovery.jpg`, href: "#app" },
   ],
   footLeft: "Strength · Conditioning · Treks",
   footRight: "Nethaji Bypass, Dharmapuri",
@@ -97,7 +97,7 @@ export const programmes: Programme[] = [
 export const marquee = ["Strength", "Hill treks", "Conditioning", "Personal training", "Ladies' batch", "Yoga & mobility"];
 
 export const steps = {
-  index: "02 / How it begins",
+  index: "How it works",
   title: ["A plan, in", "three steps."],
   items: [
     { n: "01", name: "Free session", line: "Walk in, train a full session with a coach, decide after.", detail: "No card, no sign-up", image: `${ED}/step-1.jpg` },
@@ -107,25 +107,25 @@ export const steps = {
 };
 
 export const moments = {
-  index: "03 / Moments from the floor",
-  title: ["Collected in", "golden light."],
-  body: "Seven small scenes from the gym and the hills. Drag, scroll or use the arrows.",
+  index: "A day at Fitness 7",
+  title: ["Find your", "hour."],
+  body: "Real times from our timetable. Pick the one that fits your day and book it on WhatsApp.",
   items: [
-    { n: "01", title: "First light on the floor", by: "5:00 AM, Nethaji Bypass", image: `${ED}/moment-1.jpg`, arch: false },
-    { n: "02", title: "The lift", by: "Ladies' batch", image: `${ED}/moment-2.jpg`, arch: true },
-    { n: "03", title: "Chalk", by: "Strength block, week six", image: `${ED}/moment-3.jpg`, arch: false },
-    { n: "04", title: "Summit, before sunrise", by: "Monthly trek", image: `${ED}/moment-4.jpg`, arch: false },
-    { n: "05", title: "The class", by: "Conditioning, 7 PM", image: `${ED}/moment-5.jpg`, arch: true },
-    { n: "06", title: "Coach's eye", by: "Personal training", image: `${ED}/moment-6.jpg`, arch: false },
-    { n: "07", title: "After", by: "Steps outside, sunset", image: `${ED}/moment-7.jpg`, arch: false },
+    { n: "5:00 AM", title: "Doors open", by: "Mon – Sat · the floor is yours", image: `${ED}/moment-1.jpg`, arch: false, book: "the early morning floor (5 AM)" },
+    { n: "6:00 AM", title: "Yoga & mobility", by: "Tue / Thu / Sat", image: `${ED}/moment-7.jpg`, arch: true, book: "Yoga & mobility (6 AM)" },
+    { n: "11:00 AM", title: "Ladies-only hours", by: "Mon – Sat · 11 AM – 1 PM", image: `${ED}/moment-2.jpg`, arch: false, book: "the ladies-only hours (11 AM – 1 PM)" },
+    { n: "6:00 PM", title: "Strength block", by: "Mon / Wed / Fri · also 6 AM", image: `${ED}/moment-3.jpg`, arch: false, book: "the Strength block (6 PM)" },
+    { n: "7:00 PM", title: "Conditioning", by: "Tue / Thu · also 6:30 AM", image: `${ED}/moment-5.jpg`, arch: true, book: "Conditioning (7 PM)" },
+    { n: "Any time", title: "Personal training", by: "One coach, by appointment", image: `${ED}/moment-6.jpg`, arch: false, book: "personal training" },
+    { n: "Sunday", title: "The monthly trek", by: "Once a month · 5 AM start", image: `${ED}/moment-4.jpg`, arch: false, book: "trek" },
   ],
 };
 
 export const members = {
-  index: "04 / For people who stay",
-  title: ["For people", "who stay."],
-  quote: "I came for a month and stayed for the people. The coaches remember what I lifted last week, and the treks are the best Sundays of my year.",
-  who: "Member review on Google",
+  index: "What members say",
+  title: ["Rated 5.0 by", "119 members."],
+  body: "Two things come up again and again in our Google reviews: equipment that is looked after, and good ventilation and AC. Read the rest in members' own words.",
+  cta: "Read the reviews on Google",
   image: `${ED}/member.jpg`,
 };
 
@@ -139,7 +139,7 @@ export const journal = {
 
 export const closing = {
   kicker: "Fitness 7 · Dharmapuri",
-  title: ["Start", "where you are."],
+  title: ["Your first session", "is on us."],
   cta: "Book your free session",
   image: `${ED}/closing.jpg`,
 };

@@ -35,9 +35,9 @@ export function EdNav() {
 
   const links = [
     ["Programmes", "#programmes"],
+    ["Timetable", "#moments"],
     ["Plans", "#plans"],
-    ["Moments", "#moments"],
-    ["App", "#app"],
+    ["FAQ", "#faq"],
     ["Visit", "#visit"],
   ] as const;
 

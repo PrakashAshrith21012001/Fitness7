@@ -5,9 +5,10 @@ import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { story } from "./content";
 
 /**
- * "A touch of peach, a whisper of jasmine…" — the paragraph fills in word by
- * word as you scroll, and the five cards rise into a row beneath it, the
- * centre one taller, like the reference's notes.
+ * Problem, then solution. The paragraph names why people quit and fills in
+ * word by word as you scroll; the five cards that rise beneath it are what
+ * Fitness 7 does about it, each with its benefit, and each one takes you to
+ * the part of the page that proves it.
  */
 export function EdStory() {
   const root = useRef<HTMLElement>(null);
@@ -46,7 +47,7 @@ export function EdStory() {
   );
 
   return (
-    <section ref={root} className="ed-story" aria-label="Our story">
+    <section ref={root} className="ed-story" aria-label="Why most people quit, and what we do about it">
       <div className="ed-story-top">
         <p className="ed-eyebrow ed-muted">{story.index}</p>
         <div>
@@ -61,7 +62,7 @@ export function EdStory() {
 
       <div className="ed-cards">
         {story.cards.map((c) => (
-          <a key={c.id} href="#programmes" className={`ed-card${c.hero ? " hero" : ""}`} data-cursor="View">
+          <a key={c.id} href={c.href} className={`ed-card${c.hero ? " hero" : ""}`} data-cursor="Go">
             <img src={c.image} alt="" loading="lazy" />
             <span className="ed-chip"><i />{c.label}</span>
             <span className="cap">

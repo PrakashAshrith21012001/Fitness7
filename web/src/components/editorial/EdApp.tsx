@@ -78,7 +78,7 @@ export function EdApp({ nextTrek, foodCount }: Props) {
   return (
     <section ref={root} id="app" className="ed-app" aria-label="The Fitness 7 app">
       <div className="ed-app-copy">
-        <p className="ed-eyebrow rise">06 / The app</p>
+        <p className="ed-eyebrow rise">Included with every plan</p>
         <h2 className="ed-serif rise">The gym, <em className="ed-italic">in your pocket.</em></h2>
         <p className="lead rise">Everything between sessions: your bookings, your food, your progress and the next trek. Free for every member.</p>
 

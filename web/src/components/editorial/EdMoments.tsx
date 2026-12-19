@@ -2,14 +2,17 @@
 
 import { useRef } from "react";
 import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { wa, waLink, type Trek } from "@f7/content";
 import { moments } from "./content";
 
 /**
- * "Collected in golden light" — the dark gallery. On a laptop the section
- * holds and the row of photos slides sideways as you scroll, each photo
- * drifting inside its frame. On a phone it is a swipeable row.
+ * "A day at Fitness 7": the dark gallery, now a visual timetable. Each photo
+ * is a real time of day from the timetable, with a link that books that slot
+ * on WhatsApp; the Sunday card carries the real next trek. On a laptop the
+ * section holds and the row slides sideways as you scroll; on a phone it is
+ * a swipeable row.
  */
-export function EdMoments() {
+export function EdMoments({ nextTrek }: { nextTrek: Trek | null }) {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const st = useRef<ScrollTrigger | null>(null);
@@ -75,20 +78,29 @@ export function EdMoments() {
   );
 
   return (
-    <section ref={root} id="moments" className="ed-moments" aria-label="Moments from the floor">
+    <section ref={root} id="moments" className="ed-moments" aria-label="A day at Fitness 7">
       <div className="ed-moments-pin">
         <div className="ed-moments-mobile-intro"><Intro mobile /></div>
         <div ref={track} className="ed-moments-track">
           <Intro />
-          {moments.items.map((m) => (
-            <figure key={m.n} className={`ed-moment${m.arch ? " arch" : ""}`} data-cursor="View" style={{ margin: 0 }}>
-              <div className="ph"><img src={m.image} alt={m.title} loading="lazy" /></div>
-              <figcaption className="meta">
-                <span className="n">{m.n}</span>
-                <span><b>{m.title}</b><small>{m.by}</small></span>
-              </figcaption>
-            </figure>
-          ))}
+          {moments.items.map((m) => {
+            const trek = m.book === "trek";
+            const by = trek && nextTrek ? `${nextTrek.title} · ${nextTrek.month} · ${nextTrek.slotsLeft} slots left` : m.by;
+            const href = trek ? (nextTrek ? wa.trek(nextTrek) : wa.general()) : waLink(`Hi Fitness 7! I'd like to try ${m.book}. Is there a slot this week?`);
+            return (
+              <figure key={m.n} className={`ed-moment${m.arch ? " arch" : ""}`} style={{ margin: 0 }}>
+                <div className="ph"><img src={m.image} alt={m.title} loading="lazy" /></div>
+                <figcaption className="meta">
+                  <span className="n">{m.n}</span>
+                  <span>
+                    <b>{m.title}</b>
+                    <small>{by}</small>
+                    <a className="book" href={href} target="_blank" rel="noopener noreferrer">{trek ? "Book a trek slot" : "Book this slot"}</a>
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
       <div className="ed-moments-rule"><i /></div>
