@@ -219,9 +219,11 @@
 .ed-moments-intro p { font-size: 13px; color: rgb(243 244 239 / .7); max-width: 240px; }
 .ed-arrows { display: flex; gap: 8px; margin-top: 26px; }
 .ed-arrows button { width: 38px; height: 38px; border-radius: 99px; border: 1px solid rgb(243 244 239 / .4); background: none; color: var(--ed-cream); cursor: pointer; display: grid; place-items: center; }
-.ed-moment { flex: 0 0 auto; width: clamp(240px, 24vw, 360px); }
-.ed-moment:nth-child(odd) { margin-top: 90px; }
-.ed-moment .ph { overflow: hidden; border-radius: 4px; aspect-ratio: 3 / 4; background: var(--ed-brown-2); }
+/* Sized by the smaller of screen width and height, so the photo, time and
+   booking link always fit on one screen, even on wide monitors. */
+.ed-moment { flex: 0 0 auto; width: min(clamp(220px, 19vw, 300px), calc((100svh - 330px) * .8)); min-width: 200px; }
+.ed-moment:nth-child(odd) { margin-top: 56px; }
+.ed-moment .ph { overflow: hidden; border-radius: 4px; aspect-ratio: 4 / 5; background: var(--ed-brown-2); }
 .ed-moment.arch .ph { border-radius: 999px 999px 4px 4px; }
 .ed-moment img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); will-change: transform; }
 .ed-moment .meta { margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -238,7 +240,7 @@
   .ed-moments-track { overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding-right: var(--ed-pad); scrollbar-width: none; }
   .ed-moments-track::-webkit-scrollbar { display: none; }
   .ed-moments-track .ed-moments-intro { display: none; }
-  .ed-moment { width: 68vw; scroll-snap-align: start; }
+  .ed-moment { width: 62vw; max-width: 280px; min-width: 0; scroll-snap-align: start; }
   .ed-moment:nth-child(odd) { margin-top: 0; }
   .ed-moments-rule { display: none; }
 }
