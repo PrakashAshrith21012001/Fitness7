@@ -1,6 +1,6 @@
 import { addressLine, contact, hours, telLink, wa } from "@f7/content";
 import { Wordmark } from "./EdNav";
-import { F7Mark } from "./F7Mark";
+import { HeatMark } from "./HeatMark";
 
 /** Cream footer with the address, hours and links, and the giant wordmark sitting on the bottom edge. */
 export function EdFooter() {
@@ -32,7 +32,7 @@ export function EdFooter() {
           <a href="/privacy">Privacy</a>
         </div>
       </div>
-      <div className="ed-foot-word"><F7Mark /></div>
+      <HeatMark />
       <div className="ed-foot-base">
         <span>© {new Date().getFullYear()} Fitness 7 Gym Unisex · Dharmapuri</span>
         <span>Built by <span className="credit">Team FirstGrade</span></span>

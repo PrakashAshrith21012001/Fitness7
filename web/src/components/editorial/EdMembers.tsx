@@ -1,7 +1,8 @@
 import { contact, reviews } from "@f7/content";
 import { members } from "./content";
 import { Arrow } from "./EdShell";
-import { ParallaxImg } from "./Parallax";
+import { FxImage } from "./FxImage";
+import { Roll } from "./Roll";
 
 /**
  * Social proof, straight after the hero: the real Google rating and review
@@ -17,8 +18,8 @@ export function EdMembers() {
         <div>
           <p className="ed-eyebrow" style={{ color: "var(--ed-brown)", opacity: 0.7 }}>{members.index}</p>
           <h2 className="ed-serif">
-            Rated {reviews.rating.toFixed(1)} by<br />
-            {reviews.count} members.
+            Rated <Roll value={reviews.rating.toFixed(1)} /> by<br />
+            <Roll value={String(reviews.count)} /> members.
           </h2>
         </div>
         <div>
@@ -32,7 +33,7 @@ export function EdMembers() {
       </div>
       <div className="ed-members-media">
         <div className="ed-members-frame">
-          <ParallaxImg src={members.image} alt="A member resting by the window after training" amount={12} />
+          <FxImage images={[{ src: members.image, alt: "A member resting by the window after training" }]} />
         </div>
         <span className="ed-members-chip m1"><b>★★★★★ {reviews.rating.toFixed(1)}</b><small>{reviews.count} reviews on Google</small></span>
         <span className="ed-members-chip m2"><b>Well-kept equipment</b><small>Mentioned again and again</small></span>

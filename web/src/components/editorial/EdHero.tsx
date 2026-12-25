@@ -6,6 +6,7 @@ import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { hero } from "./content";
 import { Arrow } from "./EdShell";
 import { F7Mark } from "./F7Mark";
+import { FxImage } from "./FxImage";
 
 /**
  * Opening scene, laid out like firstgrade.in: the headline on a clean dark
@@ -30,6 +31,8 @@ export function EdHero({ nextTrek }: { nextTrek: Trek | null }) {
       const nav = document.querySelector(".ed-nav");
 
       const reveal = () => {
+        // the photo resolves out of pixels while its frame opens
+        gsap.delayedCall(0.35, () => window.dispatchEvent(new Event("f7:hero")));
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
         tl.fromTo(q(".ed-hero-frame"), { clipPath: "inset(100% 0% 0% 0% round 22px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", duration: 1.2, ease: "power4.inOut" }, 0.15)
           .fromTo(q(".ed-hero-img"), { scale: 1.22 }, { scale: 1, duration: 2, ease: "expo.out" }, 0.25)
@@ -119,7 +122,7 @@ export function EdHero({ nextTrek }: { nextTrek: Trek | null }) {
               ))}
             </h1>
             <p className="fade">{hero.body}</p>
-            <a className="ed-btn light fade" href={wa.trial()} target="_blank" rel="noopener noreferrer">
+            <a className="ed-btn light beam fade" href={wa.trial()} target="_blank" rel="noopener noreferrer">
               {hero.cta}
               <span className="ed-btn-dot" style={{ background: "var(--ed-lime)" }}><Arrow /></span>
             </a>
@@ -132,7 +135,7 @@ export function EdHero({ nextTrek }: { nextTrek: Trek | null }) {
 
         <div className="ed-hero-media">
           <div className="ed-hero-frame">
-            <img className="ed-hero-img" src={hero.imageMobile} alt="A member doing battle-rope waves at Fitness 7" fetchPriority="high" />
+            <FxImage className="ed-hero-img" images={[{ src: hero.imageMobile, alt: "A member doing battle-rope waves at Fitness 7" }]} focus={[0.6, 0.2]} startOn="f7:hero" priority />
           </div>
           <div className="ed-hero-chips" aria-hidden>
             <span className="ed-hero-chip c1"><i className="dot" /><b>Coach-led</b><small>Strength block · 6 AM &amp; 6 PM</small></span>

@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { wa, type Trek } from "@f7/content";
 import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { programmes } from "./content";
+import { DotMorph } from "./DotMorph";
 import { Arrow } from "./EdShell";
 
 /**
- * The reference's "Golden light. Bottled." — one object floating in the
+ * One object floating in the
  * middle, its name huge behind it. On a laptop the section holds still while
  * you scroll through Strength → Conditioning → Treks, and the background
- * colour, object and words change with each. The pills jump straight to one.
+ * colour and words change with each while the dumbbell breaks into dots that
+ * re-form as a kettlebell, then a mountain. The pills jump straight to one.
  * On phones it is a normal section and the pills do the switching.
  */
 export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
@@ -75,9 +77,8 @@ export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
 
       <div className="ed-sig-inner">
         <div className="ed-sig-object">
-          {programmes.map((x, k) => (
-            <img key={x.id} src={x.image} alt={k === i ? `${x.pill} programme` : ""} className={k === i ? "" : "off"} loading="lazy" />
-          ))}
+          <img src={programmes[0].image} alt="A loaded dumbbell" className={i === 0 ? "" : "off"} loading="lazy" />
+          <DotMorph shape={i} photoSrc={programmes[0].image} />
           <span className={`ed-chip ed-swap${out ? " out" : ""}`}><i />{p.tag}</span>
         </div>
 

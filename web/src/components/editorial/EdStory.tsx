@@ -31,15 +31,35 @@ export function EdStory() {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 861px)", () => {
         const cards = gsap.utils.toArray<HTMLElement>(".ed-card");
+        // The cards start as one stacked deck in the middle and are dealt out as you scroll.
+        const row = root.current!.querySelector<HTMLElement>(".ed-cards")!;
         cards.forEach((c, i) => {
-          const mid = 1; // the signature card
-          const d = i - mid;
+          const d = i - (cards.length - 1) / 2;
           gsap.fromTo(
             c,
-            { y: 260 + Math.abs(d) * 70, rotate: d * 2.2, scale: 0.92 },
-            { y: 0, rotate: 0, scale: 1, ease: "none", scrollTrigger: { trigger: ".ed-cards", start: "top 100%", end: "top 35%", scrub: 0.6 } },
+            { x: () => row.clientWidth / 2 - (c.offsetLeft + c.offsetWidth / 2) + d * 14, y: 190 + Math.abs(d) * 10, rotation: d * 7, scale: 0.82, zIndex: 10 - Math.round(Math.abs(d) * 2) },
+            { x: 0, y: 0, rotation: 0, scale: 1, ease: "power2.out", scrollTrigger: { trigger: row, start: "top 84%", end: "top 24%", scrub: 0.7, invalidateOnRefresh: true } },
           );
         });
+        // Each one tilts toward the cursor, with a moving shine.
+        const off = cards.map((c) => {
+          gsap.set(c, { transformPerspective: 900 });
+          const rx = gsap.quickTo(c, "rotationX", { duration: 0.6, ease: "power3.out" });
+          const ry = gsap.quickTo(c, "rotationY", { duration: 0.6, ease: "power3.out" });
+          const move = (e: PointerEvent) => {
+            const b = c.getBoundingClientRect();
+            const nx = (e.clientX - b.left) / b.width, ny = (e.clientY - b.top) / b.height;
+            ry((nx - 0.5) * 16);
+            rx((0.5 - ny) * 12);
+            c.style.setProperty("--gx", `${nx * 100}%`);
+            c.style.setProperty("--gy", `${ny * 100}%`);
+          };
+          const leave = () => { rx(0); ry(0); };
+          c.addEventListener("pointermove", move);
+          c.addEventListener("pointerleave", leave);
+          return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); };
+        });
+        return () => off.forEach((f) => f());
       });
       return () => mm.revert();
     },
@@ -64,6 +84,7 @@ export function EdStory() {
         {story.cards.map((c) => (
           <a key={c.id} href={c.href} className={`ed-card${c.hero ? " hero" : ""}`} data-cursor="Go">
             <img src={c.image} alt="" loading="lazy" />
+            <i className="shine" aria-hidden />
             <span className="ed-chip"><i />{c.label}</span>
             <span className="cap">
               <b>{c.title}</b>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { steps } from "./content";
+import { FxImage } from "./FxImage";
 
 /** "A feeling, in three notes" → "A plan, in three steps". The picture follows the step you pick; it moves on by itself until you touch it. */
 export function EdSteps() {
@@ -29,9 +30,7 @@ export function EdSteps() {
   return (
     <section ref={root} className="ed-steps" aria-label="How it begins">
       <div className="ed-steps-media">
-        {steps.items.map((s, k) => (
-          <img key={s.n} src={s.image} alt={k === i ? s.name : ""} className={k === i ? "" : "off"} loading="lazy" />
-        ))}
+        <FxImage images={steps.items.map((s) => ({ src: s.image, alt: s.name }))} index={i} />
         <span className="tagline">{steps.items[i].n} · {steps.items[i].detail}</span>
       </div>
       <div>

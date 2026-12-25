@@ -2,6 +2,7 @@
 
 import { plans } from "@f7/content";
 import { useEd } from "./EdShell";
+import { Roll } from "./Roll";
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
@@ -34,7 +35,7 @@ export function EdPlans() {
             <span className="sum">{p.summary}</span>
             <span className="price">
               {p.compareAtINR ? <s>{inr(p.compareAtINR)}</s> : null}
-              {inr(p.priceINR)}
+              <Roll value={inr(p.priceINR)} />
               <small>{p.period}</small>
             </span>
             <span className="go" aria-hidden>
