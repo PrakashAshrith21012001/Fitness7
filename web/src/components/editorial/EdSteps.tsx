@@ -12,16 +12,24 @@ export function EdSteps() {
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);
 
+  // Moves on by itself only while it is on screen, so step one is always seen first.
   useEffect(() => {
-    if (!auto) return;
-    const t = setInterval(() => setI((k) => (k + 1) % steps.items.length), 5200);
-    return () => clearInterval(t);
+    if (!auto || !root.current) return;
+    let t: number | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      window.clearInterval(t);
+      if (e.isIntersecting) t = window.setInterval(() => setI((k) => (k + 1) % steps.items.length), 5600);
+    }, { threshold: 0.35 });
+    io.observe(root.current);
+    return () => {
+      io.disconnect();
+      window.clearInterval(t);
+    };
   }, [auto]);
 
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.from(".ed-steps-media", { clipPath: "inset(12% 12% 12% 12% round 8px)", duration: 1.6, ease: "expo.inOut", scrollTrigger: { trigger: root.current, start: "top 75%" } });
       gsap.from(".ed-steps .ed-line-mask > span", { yPercent: 110, stagger: 0.1, duration: 1.2, scrollTrigger: { trigger: root.current, start: "top 70%" } });
       gsap.from(".ed-step", { autoAlpha: 0, y: 20, stagger: 0.08, duration: 1, scrollTrigger: { trigger: root.current, start: "top 65%" } });
     },

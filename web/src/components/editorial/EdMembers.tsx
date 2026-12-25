@@ -38,7 +38,7 @@ export function EdMembers() {
         </div>
         <div className="ed-members-close">
           <div className="ed-members-frame">
-            <FxImage images={[{ src: `${ED}/real-weights.jpg`, alt: "Rows of racked dumbbells, a bench and the air conditioner at Fitness 7" }]} />
+            <FxImage images={[{ src: `${ED}/real-weights.jpg`, alt: "Rows of racked dumbbells, a bench and the air conditioner at Fitness 7" }]} delay={0.22} />
           </div>
           <span className="ed-pinned" style={{ left: "77%", top: "22%" }}><span><b>Good ventilation &amp; AC</b><small>Often praised in our reviews</small></span></span>
           <span className="ed-pinned" style={{ left: "66%", top: "56%" }}><span><b>Well-kept equipment</b><small>Racked, clean, ready</small></span></span>

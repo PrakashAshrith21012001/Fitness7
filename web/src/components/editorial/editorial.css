@@ -571,6 +571,15 @@ html.f7-intro .ed-intro-stage { opacity: 0; }
 .ed-fx img, .ed-fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ed-fx img { transition: opacity .9s var(--ed-ease); }
 .ed-fx img.off { opacity: 0; }
+.ed-fx.pre img { opacity: 0; transition: none; }
+/* nothing floats round a photo that has not arrived yet */
+.ed-members-frame { transition: box-shadow .7s, border-color .5s; }
+.ed-members-frame:has(.pre) { box-shadow: none; border-color: transparent; }
+.ed-members-real, .ed-pinned { transition: opacity .6s .75s, scale .7s .75s cubic-bezier(.34, 1.56, .64, 1); }
+.ed-members-frame:has(.wait) .ed-members-real, .ed-members-close:has(.wait) .ed-pinned { opacity: 0; scale: .8; transition: none; }
+.ed-steps-media:has(.pre) { background: none; }
+.ed-steps-media .tagline, .ed-steps-media .cr-glass { transition: opacity .5s .7s, transform .4s; }
+.ed-steps-media:has(.wait) .tagline, .ed-steps-media:has(.wait) .cr-glass { opacity: 0; }
 .ed-fx.ed-hero-img { inset: -5% 0 0; height: 110%; }
 .ed-members-frame .ed-fx img { inset: 0; height: 100%; }
 .ed-steps-media .ed-fx img.off { transform: none; }

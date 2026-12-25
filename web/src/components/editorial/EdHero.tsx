@@ -30,8 +30,8 @@ export function EdHero({ nextTrek }: { nextTrek: Trek | null }) {
       const nav = document.querySelector(".ed-nav");
 
       const reveal = () => {
-        // the photo resolves out of pixels while its frame opens
-        gsap.delayedCall(0.35, () => window.dispatchEvent(new Event("f7:hero")));
+        // the photo settles from a close-up while its frame opens
+        gsap.delayedCall(0.2, () => window.dispatchEvent(new Event("f7:hero")));
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
         tl.fromTo(q(".ed-hero-frame"), { clipPath: "inset(100% 0% 0% 0% round 22px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", duration: 1.2, ease: "power4.inOut" }, 0.15)
           .fromTo(q(".ed-hero-img"), { scale: 1.22 }, { scale: 1, duration: 2, ease: "expo.out" }, 0.25)
