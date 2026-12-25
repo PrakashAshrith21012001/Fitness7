@@ -143,3 +143,16 @@ export const closing = {
   cta: "Book your free session",
   image: `${ED}/closing.jpg`,
 };
+
+/**
+ * What someone can pick on the booking screen, from the same timetable the
+ * rest of the site uses (days: 0 = Sunday). CONFIRM the times with the owner.
+ */
+export type Bookable = { id: string; name: string; line: string; image: string; slots: { days: number[]; times: string[] }[] };
+export const bookable: Bookable[] = [
+  { id: "strength", name: "Strength", line: "Barbell and kettlebell work with a coach beside you.", image: `${ED}/moment-3.jpg`, slots: [{ days: [1, 3, 5], times: ["6:00 AM", "6:00 PM"] }] },
+  { id: "conditioning", name: "Conditioning", line: "Forty minutes of ropes, kettlebells and the rower.", image: `${ED}/moment-5.jpg`, slots: [{ days: [2, 4], times: ["6:30 AM", "7:00 PM"] }] },
+  { id: "yoga", name: "Yoga & mobility", line: "Loosen up, breathe, and move better all week.", image: `${ED}/moment-7.jpg`, slots: [{ days: [2, 4, 6], times: ["6:00 AM"] }] },
+  { id: "ladies", name: "Ladies-only hours", line: "The floor, reserved. Mon to Sat, 11 AM to 1 PM.", image: `${ED}/moment-2.jpg`, slots: [{ days: [1, 2, 3, 4, 5, 6], times: ["11:00 AM", "12:00 PM"] }] },
+  { id: "floor", name: "Look around first", line: "See the floor, meet a coach, ask anything.", image: `${ED}/moment-1.jpg`, slots: [{ days: [1, 2, 3, 4, 5, 6], times: ["7:00 AM", "9:00 AM", "5:00 PM", "8:00 PM"] }, { days: [0], times: ["7:00 AM", "9:00 AM"] }] },
+];

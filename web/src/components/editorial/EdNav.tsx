@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { contact, telLink } from "@f7/content";
+import { programmes } from "./content";
+import { IconSwap, PopNumber } from "./craft";
 import { useEd } from "./EdShell";
 import { F7Mark } from "./F7Mark";
 
@@ -11,6 +13,37 @@ export function Wordmark({ className = "" }: { className?: string }) {
       <F7Mark title="Fitness 7" />
       <small>Dharmapuri</small>
     </span>
+  );
+}
+
+/** "Programmes" in the bar: the menu grows out of the word itself. */
+function ProgrammeMenu() {
+  const [open, setOpen] = useState(false);
+  const go = (k: number) => {
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent("f7:programme", { detail: k }));
+  };
+  return (
+    <div
+      className={`ed-dd${open ? " open" : ""}`}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <button type="button" aria-expanded={open} onClick={(e) => (e.detail === 0 ? setOpen((o) => !o) : go(0))}>
+        Programmes
+        <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden><path d="M1 1l4 4 4-4" /></svg>
+      </button>
+      <div className="panel">
+        {programmes.map((p, k) => (
+          <button key={p.id} type="button" tabIndex={open ? 0 : -1} style={{ "--i": k } as CSSProperties} onClick={() => go(k)}>
+            <b>{p.pill}</b>
+            <small>{p.spec}</small>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -44,14 +77,17 @@ export function EdNav() {
     <>
       <header className={`ed-nav${hide && !menu ? " hide" : ""}${atTop && !menu ? " at-top" : ""}`}>
         <nav className="ed-nav-links left" aria-label="Main">
-          {links.slice(0, 2).map(([l, h]) => (
+          <ProgrammeMenu />
+          {links.slice(1, 2).map(([l, h]) => (
             <a key={h} href={h}>{l}</a>
           ))}
         </nav>
         <button type="button" className="ed-burger" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5">
-            {menu ? <path d="M5 5l12 12M17 5L5 17" /> : <path d="M3 8h16M3 14h16" />}
-          </svg>
+          <IconSwap
+            on={menu}
+            a={<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h16M3 14h16" /></svg>}
+            b={<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 5l12 12M17 5L5 17" /></svg>}
+          />
         </button>
         <a href="#top" aria-label="Fitness 7 home" style={{ justifySelf: "center" }}>
           <Wordmark />
@@ -64,7 +100,7 @@ export function EdNav() {
           </nav>
           <button type="button" className="ed-bag" onClick={openDrawer} aria-label="Your selection">
             <span className="ed-bag-label">Selection</span>
-            <span className="count">{selection ? 1 : 0}</span>
+            <span className="count"><PopNumber value={selection ? "1" : "0"} /></span>
           </button>
         </div>
       </header>

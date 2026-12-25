@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { reviews, wa, type Trek } from "@f7/content";
+import { reviews, type Trek } from "@f7/content";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { hero } from "./content";
+import { BookLink } from "./craft";
 import { Arrow } from "./EdShell";
 import { F7Mark } from "./F7Mark";
 import { FxImage } from "./FxImage";
@@ -122,10 +123,10 @@ export function EdHero({ nextTrek }: { nextTrek: Trek | null }) {
               ))}
             </h1>
             <p className="fade">{hero.body}</p>
-            <a className="ed-btn light beam fade" href={wa.trial()} target="_blank" rel="noopener noreferrer">
+            <BookLink className="ed-btn light beam fade">
               {hero.cta}
               <span className="ed-btn-dot" style={{ background: "var(--ed-lime)" }}><Arrow /></span>
-            </a>
+            </BookLink>
             <div className="ed-hero-meta">
               <span className="stars">★★★★★</span>
               <span>{reviews.rating.toFixed(1)} · {reviews.count} Google reviews</span>

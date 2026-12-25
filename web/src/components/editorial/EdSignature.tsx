@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { wa, type Trek } from "@f7/content";
-import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, ScrollSmoother, ScrollTrigger, scrollToTarget, useGSAP } from "@/lib/gsap";
 import { programmes } from "./content";
+import { BookLink } from "./craft";
 import { DotMorph } from "./DotMorph";
 import { Arrow } from "./EdShell";
 
@@ -69,6 +70,18 @@ export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
     } else setI(k);
   };
 
+  // The menu can ask for a programme by number.
+  const pickRef = useRef(pick);
+  useEffect(() => { pickRef.current = pick; });
+  useEffect(() => {
+    const on = (e: Event) => {
+      if (!st.current) scrollToTarget("#programmes");
+      pickRef.current((e as CustomEvent<number>).detail);
+    };
+    window.addEventListener("f7:programme", on);
+    return () => window.removeEventListener("f7:programme", on);
+  }, []);
+
   return (
     <section ref={root} id="programmes" className="ed-sig" style={{ backgroundColor: programmes[i].bg, ["--sig-bg" as string]: programmes[i].bg, ["--sig-ink" as string]: programmes[i].ink }} aria-label="Signature programmes">
       <div className="ed-sig-word" aria-hidden>
@@ -95,15 +108,22 @@ export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
               </button>
             ))}
           </div>
-          <a className="ed-btn light" href={p.id === "treks" ? (nextTrek ? wa.trek(nextTrek) : wa.general()) : wa.class(p.pill)} target="_blank" rel="noopener noreferrer">
-            {p.id === "treks" ? (nextTrek ? "Book the next trek" : "Ask about the next trek") : `Try ${p.pill.toLowerCase()} free`}
-            <span className="ed-btn-dot"><Arrow /></span>
-          </a>
+          {p.id === "treks" ? (
+            <a className="ed-btn light" href={nextTrek ? wa.trek(nextTrek) : wa.general()} target="_blank" rel="noopener noreferrer">
+              {nextTrek ? "Book the next trek" : "Ask about the next trek"}
+              <span className="ed-btn-dot"><Arrow /></span>
+            </a>
+          ) : (
+            <BookLink className="ed-btn light" programme={p.id}>
+              Try {p.pill.toLowerCase()} free
+              <span className="ed-btn-dot"><Arrow /></span>
+            </BookLink>
+          )}
           <p className={`ed-sig-spec ed-swap${out ? " out" : ""}`}>{p.id === "treks" && nextTrek ? `Next: ${nextTrek.title} · ${nextTrek.month} · ${nextTrek.slotsLeft} slots left` : p.spec}</p>
         </div>
       </div>
 
-      <p className="ed-sig-foot">Scroll to explore the programmes · Strength, Conditioning, Treks</p>
+      <p className="ed-sig-foot"><span className="cr-shimmer">Scroll to explore the programmes · Strength, Conditioning, Treks</span></p>
     </section>
   );
 }

@@ -2,6 +2,8 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter";
 import "@/components/editorial/editorial.css";
+import "@/components/editorial/craft.css";
+import { PlusMenu } from "@/components/editorial/PlusMenu";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { MobileBar } from "@/components/app/MobileBar";
 import { BackToTop } from "@/components/BackToTop";
@@ -78,7 +80,8 @@ export default async function Home() {
       </EdShell>
       <MobileBar />
       <BackToTop />
-      <ChatWidget />
+      <PlusMenu />
+      <ChatWidget fab={false} />
       <Toaster />
     </div>
   );

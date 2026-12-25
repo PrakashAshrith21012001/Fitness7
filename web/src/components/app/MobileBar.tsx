@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
-import { telLink, wa } from "@f7/content";
+import { telLink } from "@f7/content";
+import { BookLink } from "@/components/editorial/craft";
 
 /**
  * Phones only: once the hero is behind you, the two things people come for
@@ -26,9 +27,9 @@ export function MobileBar() {
       <a href={telLink()} tabIndex={show ? 0 : -1} aria-label="Call the gym" className="btn-secondary h-12 w-14 shrink-0 px-0">
         <Phone className="size-5" strokeWidth={2} />
       </a>
-      <a href={wa.trial()} target="_blank" rel="noopener noreferrer" tabIndex={show ? 0 : -1} className="btn-primary h-12 flex-1 text-[15px]">
+      <BookLink tabIndex={show ? 0 : -1} className="btn-primary h-12 flex-1 text-[15px]">
         Book a free session
-      </a>
+      </BookLink>
     </div>
   );
 }

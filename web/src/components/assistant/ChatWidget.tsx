@@ -28,7 +28,7 @@ function load(): Msg[] {
  * The floating assistant. Answers come from /api/chat, which reads the same
  * content file the page does — so nothing it says can disagree with the page.
  */
-export function ChatWidget() {
+export function ChatWidget({ fab: showFab = true }: { fab?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([OPENING]);
   const [input, setInput] = useState("");
@@ -39,6 +39,15 @@ export function ChatWidget() {
   const fab = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setMessages(load()), []);
+  // The homepage opens the chat from its "+" menu instead of a button of its own.
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener("f7:chat", on);
+    return () => window.removeEventListener("f7:chat", on);
+  }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("f7:chat-state", { detail: open }));
+  }, [open]);
   useEffect(() => {
     try {
       sessionStorage.setItem(STORAGE, JSON.stringify(messages.slice(-30)));
@@ -205,7 +214,7 @@ export function ChatWidget() {
       </div>
 
       {/* FAB */}
-      <button
+      {showFab || open ? <button
         ref={fab}
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -218,7 +227,7 @@ export function ChatWidget() {
         {unread && !open ? (
           <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-ink bg-white" aria-hidden="true" />
         ) : null}
-      </button>
+      </button> : null}
     </>
   );
 }

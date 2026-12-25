@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LMap, Polyline } from "leaflet";
 import { addressLine, contact, hours, telLink, wa } from "@f7/content";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { CopyButton, TextSwap } from "./craft";
 import { Arrow } from "./EdShell";
 
 const GYM: [number, number] = [contact.geo.lat, contact.geo.lng];
@@ -29,6 +30,7 @@ export function EdVisit() {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const lineRef = useRef<Polyline | null>(null);
+  const [ready, setReady] = useState(false);
   const [far, setFar] = useState<{ state: "idle" | "busy" | "done" | "error"; text?: string }>({ state: "idle" });
 
   useEffect(() => {
@@ -48,10 +50,12 @@ export function EdVisit() {
         attributionControl: false,
       });
       mapRef.current = map;
+      // Whatever happens with the map tiles, never leave the placeholder up.
+      window.setTimeout(() => !cancelled && setReady(true), 6000);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).addTo(map);
+      }).on("load", () => !cancelled && setReady(true)).addTo(map);
       L.control.zoom({ position: "bottomright" }).addTo(map);
       L.control.attribution({ prefix: false, position: "bottomright" }).addTo(map);
 
@@ -135,7 +139,14 @@ export function EdVisit() {
 
   return (
     <section ref={root} id="visit" className="ed-visit" aria-label="Find Fitness 7">
-      <div ref={mapEl} className="ed-visit-map" role="region" aria-label="Map of Dharmapuri showing Fitness 7" />
+      <div ref={mapEl} className={`ed-visit-map${ready ? "" : " wait"}`} role="region" aria-label="Map of Dharmapuri showing Fitness 7" />
+      <div className={`ed-visit-skel cr-organic${ready ? " gone" : ""}`} aria-hidden>
+        <i style={{ left: "52%", top: 0, width: 18, height: "100%", rotate: "14deg" }} />
+        <i style={{ left: "38%", top: "38%", width: "70%", height: 12, rotate: "-9deg" }} />
+        <i style={{ left: "66%", top: "14%", width: "15%", height: "15%" }} />
+        <i style={{ left: "72%", top: "56%", width: "19%", height: "20%" }} />
+        <i style={{ left: "44%", top: "66%", width: "11%", height: "17%" }} />
+      </div>
 
       <div className="ed-visit-card">
         <p className="ed-eyebrow rise">Find us</p>
@@ -144,7 +155,10 @@ export function EdVisit() {
         <div className="ed-visit-rows">
           <div className="rise">
             <span>Address</span>
-            <p>{addressLine}</p>
+            <div>
+              <p>{addressLine}</p>
+              <CopyButton text={`Fitness 7 Gym Unisex, ${addressLine}`} label="Copy address" />
+            </div>
           </div>
           <div className="rise">
             <span>Hours</span>
@@ -166,7 +180,7 @@ export function EdVisit() {
 
         <div className="ed-visit-far rise">
           <button type="button" onClick={howFar} disabled={far.state === "busy"}>
-            {far.state === "busy" ? "Finding you…" : far.state === "done" ? "Check again" : "How far am I?"}
+            <TextSwap text={far.state === "busy" ? "Finding you…" : far.state === "done" ? "Check again" : "How far am I?"} shimmer={far.state === "busy"} />
           </button>
           <p aria-live="polite">{far.text}</p>
         </div>

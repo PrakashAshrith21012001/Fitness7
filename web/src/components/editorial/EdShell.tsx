@@ -2,7 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { plans, wa, waLink, type Plan } from "@f7/content";
+import { toast } from "@/components/site/Toaster";
+import { BookSheet } from "./BookSheet";
 import { ED } from "./content";
+import { BookLink, HoldButton, PopNumber, Tilt } from "./craft";
+import { F7Mark } from "./F7Mark";
 
 /**
  * The editorial page's shared state: which plan is open in the quick-view,
@@ -16,8 +20,10 @@ type Ctx = {
   openPlan: (id: string) => void;
   openDrawer: () => void;
   selection: Plan | null;
+  /** Save a plan, or pass null to clear it. */
+  save: (id: string | null) => void;
 };
-const EdCtx = createContext<Ctx>({ openPlan: () => {}, openDrawer: () => {}, selection: null });
+const EdCtx = createContext<Ctx>({ openPlan: () => {}, openDrawer: () => {}, selection: null, save: () => {} });
 export const useEd = () => useContext(EdCtx);
 
 const PLAN_IMAGE: Record<string, string> = {
@@ -33,7 +39,8 @@ const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 export function Arrow({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className={className} aria-hidden>
-      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="stem" pathLength={1} d="M13 8H3" strokeLinecap="round" />
+      <path d="M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -88,8 +95,8 @@ export function EdShell({ children }: { children: ReactNode }) {
       x = e.clientX;
       y = e.clientY;
       const t = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-cursor]");
-      if (t) {
-        el.textContent = t.dataset.cursor ?? "";
+      if (t?.dataset.cursor) {
+        el.textContent = t.dataset.cursor;
         el.classList.add("on");
       } else el.classList.remove("on");
     };
@@ -107,6 +114,11 @@ export function EdShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const save = useCallback((id: string | null) => {
+    const p = plans.find((x) => x.id === id) ?? null;
+    setSelection(p);
+    toast(p ? `${p.name} saved to your selection` : "Selection cleared");
+  }, []);
   const choose = (p: Plan) => {
     setSelection(p);
     setPlanId(null);
@@ -114,7 +126,7 @@ export function EdShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <EdCtx.Provider value={{ openPlan, openDrawer, selection }}>
+    <EdCtx.Provider value={{ openPlan, openDrawer, selection, save }}>
       {children}
 
       <div className={`ed-overlay${plan || drawer ? " open" : ""}`} onClick={closeAll} aria-hidden />
@@ -138,7 +150,7 @@ export function EdShell({ children }: { children: ReactNode }) {
                   {plan.period}
                   {plan.compareAtINR ? <s style={{ marginLeft: 8 }}>{inr(plan.compareAtINR)}</s> : null}
                 </span>
-                <b>{inr(plan.priceINR)}</b>
+                <b><PopNumber value={inr(plan.priceINR)} /></b>
               </div>
               <button type="button" className="ed-btn solid ed-full" onClick={() => choose(plan)}>
                 Add to my selection
@@ -162,35 +174,42 @@ export function EdShell({ children }: { children: ReactNode }) {
         <p className="ed-eyebrow ed-muted">Fitness 7</p>
         <h3>Your selection</h3>
         {selection ? (
-          <div className="ed-drawer-item">
-            <div className="ph"><img src={planImage(selection.id)} alt="" /></div>
-            <div>
-              <b>{selection.name}</b>
-              <small>{inr(selection.priceINR)} {selection.period}</small>
-              <br />
-              <button type="button" onClick={() => setSelection(null)}>Remove</button>
-            </div>
+          <div style={{ display: "grid", gap: 14 }}>
+            <Tilt>
+              <div className="cr-pass cr-organic">
+                <F7Mark />
+                <div className="row">
+                  <span><small>Your pick</small><b>{selection.name}</b></span>
+                  <span style={{ textAlign: "right" }}><span className="amt"><PopNumber value={inr(selection.priceINR)} /></span><br /><small>{selection.period}</small></span>
+                </div>
+              </div>
+            </Tilt>
+            <HoldButton label="Hold to remove" holding="Keep holding…" onDone={() => save(null)} />
           </div>
         ) : (
           <p className="empty">Nothing here yet. Open a plan and add it to keep it in mind.</p>
         )}
         <div className="ed-drawer-foot">
           <p>Send your choice to the desk on WhatsApp. We reply within the hour, and your first session is on us.</p>
-          <a
-            className="ed-btn solid ed-full"
-            href={selection ? wa.plan(selection) : wa.trial()}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {selection ? "Send on WhatsApp" : "Book a free session"}
-            <span className="ed-btn-dot"><Arrow /></span>
-          </a>
+          {selection ? (
+            <a className="ed-btn solid ed-full" href={wa.plan(selection)} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+              <span className="ed-btn-dot"><Arrow /></span>
+            </a>
+          ) : (
+            <BookLink className="ed-btn solid ed-full" onClick={closeAll}>
+              Book a free session
+              <span className="ed-btn-dot"><Arrow /></span>
+            </BookLink>
+          )}
           <a className="ed-btn ed-full" href={waLink("Hi Fitness 7! I have a question about the plans.")} target="_blank" rel="noopener noreferrer">
             Ask a question
             <span className="ed-btn-dot"><Arrow /></span>
           </a>
         </div>
       </aside>
+
+      <BookSheet />
 
       <div ref={cursor} className="ed-cursor" aria-hidden />
     </EdCtx.Provider>
