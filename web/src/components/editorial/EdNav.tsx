@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { usePathname } from "next/navigation";
 import { contact, telLink } from "@f7/content";
 import { programmes } from "./content";
 import { IconSwap, PopNumber } from "./craft";
@@ -17,11 +18,12 @@ export function Wordmark({ className = "" }: { className?: string }) {
 }
 
 /** "Programmes" in the bar: the menu grows out of the word itself. */
-function ProgrammeMenu() {
+function ProgrammeMenu({ here }: { here: boolean }) {
   const [open, setOpen] = useState(false);
   const go = (k: number) => {
     setOpen(false);
-    window.dispatchEvent(new CustomEvent("f7:programme", { detail: k }));
+    if (here) window.dispatchEvent(new CustomEvent("f7:programme", { detail: k }));
+    else window.location.assign(`/programmes#${programmes[k].id}`);
   };
   return (
     <div
@@ -50,6 +52,7 @@ function ProgrammeMenu() {
 /** Dark bar with the wordmark in the middle, as in the reference. Hides on the way down, returns on the way up. */
 export function EdNav() {
   const { openDrawer, selection } = useEd();
+  const home = usePathname() === "/";
   const [hide, setHide] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [menu, setMenu] = useState(false);
@@ -66,18 +69,20 @@ export function EdNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Section links work from the programmes page too.
+  const at = home ? "" : "/";
   const links = [
-    ["Programmes", "#programmes"],
-    ["Plans", "#plans"],
-    ["FAQ", "#faq"],
-    ["Visit", "#visit"],
+    ["Programmes", "/programmes"],
+    ["Plans", `${at}#plans`],
+    ["FAQ", `${at}#faq`],
+    ["Visit", `${at}#visit`],
   ] as const;
 
   return (
     <>
       <header className={`ed-nav${hide && !menu ? " hide" : ""}${atTop && !menu ? " at-top" : ""}`}>
         <nav className="ed-nav-links left" aria-label="Main">
-          <ProgrammeMenu />
+          <ProgrammeMenu here={!home} />
           {links.slice(1, 2).map(([l, h]) => (
             <a key={h} href={h}>{l}</a>
           ))}
@@ -89,7 +94,7 @@ export function EdNav() {
             b={<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 5l12 12M17 5L5 17" /></svg>}
           />
         </button>
-        <a href="#top" aria-label="Fitness 7 home" style={{ justifySelf: "center" }}>
+        <a href={home ? "#top" : "/"} aria-label="Fitness 7 home" style={{ justifySelf: "center" }}>
           <Wordmark />
         </a>
         <div className="ed-nav-right">

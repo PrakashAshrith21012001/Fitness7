@@ -29,6 +29,7 @@ export function EdFooter() {
           <a href={telLink()}>{contact.phoneDisplay}</a>
           <a href={wa.general()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="/programmes">Programmes</a>
           <a href="/privacy">Privacy</a>
         </div>
       </div>

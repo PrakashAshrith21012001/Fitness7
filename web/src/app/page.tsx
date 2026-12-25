@@ -14,8 +14,6 @@ import { EdShell } from "@/components/editorial/EdShell";
 import { EdNav } from "@/components/editorial/EdNav";
 import { EdIntro } from "@/components/editorial/EdIntro";
 import { EdHero } from "@/components/editorial/EdHero";
-import { EdStory } from "@/components/editorial/EdStory";
-import { EdSignature } from "@/components/editorial/EdSignature";
 import { EdMarquee } from "@/components/editorial/EdMarquee";
 import { EdSteps } from "@/components/editorial/EdSteps";
 import { EdMembers } from "@/components/editorial/EdMembers";
@@ -36,10 +34,9 @@ function istToday() {
 }
 
 /**
- * v33 — editorial homepage, ordered as a landing page: hero (the result,
- * without the fear) → social proof → problem → solution (feature cards,
- * programmes, a day at Fitness 7) → how it works → plans + app → FAQ →
- * map → final CTA. Same photos and look as v31.
+ * v36 — a short homepage: hero → proof (the real floor and the Google rating)
+ * → how it works → plans + app → FAQ → map → final CTA. What we train, in
+ * detail, lives on /programmes.
  * Fixed layers (intro, nav, plan quick-view, selection drawer, cursor, phone
  * bar, chat) sit outside the smooth scroller so they stay put.
  */
@@ -60,18 +57,15 @@ export default async function Home() {
             <SiteNotice notices={notices} />
             {/* 2 social proof */}
             <EdMembers />
-            {/* 3 problem → 4 solution (cards, programmes, a day at Fitness 7) */}
-            <EdStory />
-            <EdSignature nextTrek={nextTrek} />
             <EdMarquee />
-            {/* 5 how it works */}
+            {/* 3 how it works */}
             <EdSteps />
             {/* plans, and what every plan includes */}
             <EdPlans />
             <EdApp nextTrek={nextTrek} foodCount={FOODS.length} />
-            {/* 6 FAQ */}
+            {/* 4 FAQ */}
             <EdFaq />
-            {/* 7 final CTA */}
+            {/* 5 final CTA */}
             <EdVisit />
             <EdClosing />
           </main>

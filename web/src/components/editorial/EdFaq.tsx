@@ -15,7 +15,7 @@ export function EdFaq() {
         <p>Something we haven&apos;t covered? Ask the desk on WhatsApp.</p>
         <a className="ed-faq-ask" href={waLink("Hi Fitness 7! I have a question before I join.")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
         <div>
-          <CardStack images={[`${ED}/journal-trek.jpg`, `${ED}/moment-4.jpg`, `${ED}/story-trek.jpg`]} href="#programmes" caption="And once a month, we leave the building. See the treks" />
+          <CardStack images={[`${ED}/journal-trek.jpg`, `${ED}/moment-4.jpg`, `${ED}/story-trek.jpg`]} href="/programmes#treks" caption="And once a month, we leave the building. See the treks" />
         </div>
       </div>
       <div className="ed-faq-list">

@@ -28,6 +28,7 @@ export function EdPlans() {
         <div>
           <p>Every plan includes the full floor, all group classes and a free first session. Pay at the desk or by UPI.</p>
           <PhotoGroup items={bookable.map((b) => ({ id: b.id, label: b.name, image: b.image }))} more="All in every plan" />
+          <a className="ed-plans-more" href="/programmes">See all programmes</a>
         </div>
       </div>
       <div className="ed-plans-tools">

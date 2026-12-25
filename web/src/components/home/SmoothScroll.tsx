@@ -39,8 +39,20 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     document.addEventListener("click", onClick);
     setupReveals();
     // Fonts change line breaks; re-measure once they're in.
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // Then honour a #section link that came from another page: sections that
+    // hold still while you scroll make the page longer than the browser thought.
+    let landed: number | undefined;
+    document.fonts?.ready.then(() => {
+      ScrollTrigger.refresh();
+      const id = location.hash.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      if (el) landed = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+        smoother.scrollTo(el, false, "top 57px");
+      }, 350);
+    });
     return () => {
+      window.clearTimeout(landed);
       document.removeEventListener("click", onClick);
       smoother.kill();
     };

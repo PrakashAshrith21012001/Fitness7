@@ -1,14 +1,14 @@
 import { contact, reviews } from "@f7/content";
-import { members } from "./content";
+import { ED, members } from "./content";
 import { Arrow } from "./EdShell";
 import { FxImage } from "./FxImage";
 import { Roll } from "./Roll";
 
 /**
  * Social proof, straight after the hero: the real Google rating and review
- * count, what reviews keep mentioning, and a link to read them. Laid out like
- * the hero (firstgrade.in style): copy on the left, the photo in a rounded
- * frame on the right with small cards of what reviews say. No quotes are
+ * count, what reviews keep mentioning, and a link to read them. The photos are
+ * the gym itself, not stock or generated pictures, and the two things reviews
+ * mention most are pinned to where you can see them. No quotes are
  * written here; real ones go in only with the member's permission.
  */
 export function EdMembers() {
@@ -32,12 +32,17 @@ export function EdMembers() {
         </div>
       </div>
       <div className="ed-members-media">
-        <div className="ed-members-frame">
-          <FxImage images={[{ src: members.image, alt: "A member resting by the window after training" }]} />
+        <div className="ed-members-frame floor">
+          <FxImage images={[{ src: `${ED}/real-floor.jpg`, alt: "The training floor at Fitness 7 in Dharmapuri: machines, green turf and LED ceiling lights" }]} />
+          <span className="ed-members-real"><i />Our real floor, TS Square</span>
         </div>
-        <span className="ed-members-chip m1"><b>★★★★★ {reviews.rating.toFixed(1)}</b><small>{reviews.count} reviews on Google</small></span>
-        <span className="ed-members-chip m2"><b>Well-kept equipment</b><small>Mentioned again and again</small></span>
-        <span className="ed-members-chip m3"><b>Good ventilation &amp; AC</b><small>From members&apos; reviews</small></span>
+        <div className="ed-members-close">
+          <div className="ed-members-frame">
+            <FxImage images={[{ src: `${ED}/real-weights.jpg`, alt: "Rows of racked dumbbells, a bench and the air conditioner at Fitness 7" }]} />
+          </div>
+          <span className="ed-pinned" style={{ left: "77%", top: "22%" }}><span><b>Good ventilation &amp; AC</b><small>Often praised in our reviews</small></span></span>
+          <span className="ed-pinned" style={{ left: "66%", top: "56%" }}><span><b>Well-kept equipment</b><small>Racked, clean, ready</small></span></span>
+        </div>
       </div>
     </section>
   );

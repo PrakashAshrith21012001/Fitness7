@@ -278,3 +278,10 @@
   .ed-plan .name em { margin-left: 8px; padding: 4px 7px; letter-spacing: .08em; }
   .cr-heart { margin-left: 2px; }
 }
+
+/* programmes page heading, and the way there from the plans */
+.ed-page-head { background: #1c201d; color: var(--ed-cream); padding: 150px var(--ed-pad) 40px; }
+.ed-page-head .ed-eyebrow { color: var(--ed-lime); }
+.ed-page-head h1 { font-size: clamp(48px, 7vw, 112px); margin: 16px 0 20px; }
+.ed-page-head > p:last-child { max-width: 460px; margin: 0; font-size: 15.5px; color: rgb(243 244 239 / .8); }
+.ed .ed-plans-more { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 700; border-bottom: 1.5px solid var(--ed-lime); padding-bottom: 2px; }

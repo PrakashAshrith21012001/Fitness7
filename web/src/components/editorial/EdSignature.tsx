@@ -79,7 +79,16 @@ export function EdSignature({ nextTrek }: { nextTrek: Trek | null }) {
       pickRef.current((e as CustomEvent<number>).detail);
     };
     window.addEventListener("f7:programme", on);
-    return () => window.removeEventListener("f7:programme", on);
+    // Arriving from another page at /programmes#treks and the like.
+    const k = programmes.findIndex((x) => `#${x.id}` === window.location.hash);
+    const t = k >= 0 ? window.setTimeout(() => {
+      if (!st.current) scrollToTarget("#programmes");
+      pickRef.current(k);
+    }, 700) : undefined;
+    return () => {
+      window.removeEventListener("f7:programme", on);
+      window.clearTimeout(t);
+    };
   }, []);
 
   return (
