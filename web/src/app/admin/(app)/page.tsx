@@ -3,16 +3,20 @@ import { longDate, shortDate } from "@f7/content";
 import { overview } from "@/server/admin-data";
 import { followUpsDue } from "@/server/crm";
 import { atRisk, duesBoard, plansRunning, renewalStats } from "@/server/billing";
-import { inr } from "@/lib/billing";
+import { inr, phoneDisplay } from "@/lib/billing";
 import { supabaseConfigured } from "@/server/supabase";
-import { Badge, Card, Empty, Stat } from "@/components/admin/ui";
+import { can, currentStaff } from "@/server/admin-auth";
+import { Badge, Card, Empty, Flash, Stat } from "@/components/admin/ui";
 
 type Row = Record<string, unknown>;
 const m = (r: Row) => (r.members as { name?: string; phone?: string; plan_name?: string } | null) ?? {};
 const time = (iso: unknown) => new Date(String(iso)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 /** /admin — the day at a glance, with a link into everything. */
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const { staff } = await currentStaff();
+  const editor = can(staff, "admin");
   const [o, s, dues, risk, running, follow] = await Promise.all([overview(), renewalStats(), duesBoard(), atRisk(), plansRunning(), followUpsDue()]);
   const toSend = dues.members.filter((m) => m.remindable).length;
   const rate = s.due ? Math.round((s.renewed / s.due) * 100) : null;
@@ -23,10 +27,12 @@ export default async function AdminHome() {
         <h1 className="font-display text-3xl font-bold mt-1">{longDate(o.today)}</h1>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/admin/attendance-screen" className="btn-green min-h-[44px] px-5">Open check-in QR</Link>
-          <Link href="/admin/members/new" className="inline-flex min-h-[44px] items-center rounded-full border border-line px-5 text-sm font-bold">Add member</Link>
+          {editor ? <Link href="/admin/members/new" className="inline-flex min-h-[44px] items-center rounded-full border border-line px-5 text-sm font-bold">Add member</Link> : null}
         </div>
         {!supabaseConfigured ? <p className="text-sm tone-amber mt-2">Supabase isn't configured on this server — nothing to show yet.</p> : null}
       </header>
+
+      {error ? <div className="mt-4"><Flash error={error === "role" ? "Your login can't open that page. Ask the owner if you need it." : error} /></div> : null}
 
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Checked in" value={o.checkins.length} sub="today" />
@@ -43,7 +49,7 @@ export default async function AdminHome() {
                 <li key={i} className="flex items-center justify-between py-2.5">
                   <div>
                     <p className="font-semibold">{m(r).name || "—"}</p>
-                    <p className="text-muted text-xs">{m(r).phone ?? ""}{m(r).plan_name ? ` · ${m(r).plan_name}` : ""}</p>
+                    <p className="text-muted text-xs">{phoneDisplay(m(r).phone)}{m(r).plan_name ? ` · ${m(r).plan_name}` : ""}</p>
                   </div>
                   <span className="text-muted text-sm tabular-nums">{time(r.created_at)}</span>
                 </li>
@@ -73,7 +79,7 @@ export default async function AdminHome() {
                 <li key={i} className="flex items-center justify-between py-2.5">
                   <Link href={`/admin/members/${String(r.id)}`} className="min-w-0">
                     <p className="font-semibold truncate">{String(r.name || "—")}</p>
-                    <p className="text-muted text-xs">{String(r.phone ?? "")}{r.plan_name ? ` · ${String(r.plan_name)}` : ""}</p>
+                    <p className="text-muted text-xs">{phoneDisplay(r.phone as string | null)}{r.plan_name ? ` · ${String(r.plan_name)}` : ""}</p>
                   </Link>
                   <span className="text-sm tabular-nums">{shortDate(String(r.renews_on))}</span>
                 </li>
@@ -84,7 +90,7 @@ export default async function AdminHome() {
           )}
         </Card>
 
-        <Card title="Upcoming treks" action={<Link href="/admin/treks/new" className="text-sm text-lime underline">Post a trek</Link>}>
+        <Card title="Upcoming treks" action={editor ? <Link href="/admin/treks/new" className="text-sm text-lime underline">Post a trek</Link> : undefined}>
           {o.upcoming.length ? (
             <ul className="divide-y divide-line">
               {o.upcoming.map((t) => (
@@ -101,7 +107,7 @@ export default async function AdminHome() {
               ))}
             </ul>
           ) : (
-            <Empty>No treks posted yet — the site is showing the built-in list. <Link href="/admin/treks/new" className="text-lime underline">Post the first one.</Link></Empty>
+            <Empty>No treks posted yet — the site is showing the built-in list. {editor ? <Link href="/admin/treks/new" className="text-lime underline">Post the first one.</Link> : null}</Empty>
           )}
         </Card>
 
@@ -114,7 +120,7 @@ export default async function AdminHome() {
           <p className="text-muted text-xs mt-3">Only logs that needed the model are counted; most text logs are answered from the food table for free.</p>
         </Card>
 
-        <Card title="Live announcements" action={<Link href="/admin/announcements" className="text-sm text-lime underline">Manage</Link>} className="lg:col-span-2">
+        <Card title="Live announcements" action={editor ? <Link href="/admin/announcements" className="text-sm text-lime underline">Manage</Link> : undefined} className="lg:col-span-2">
           {o.announcements.length ? (
             <ul className="divide-y divide-line">
               {o.announcements.map((an) => (

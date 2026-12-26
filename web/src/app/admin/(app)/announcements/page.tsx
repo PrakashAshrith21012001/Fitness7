@@ -3,11 +3,14 @@ import { shortDate } from "@f7/content";
 import { can, currentStaff } from "@/server/admin-auth";
 import { istToday, listAnnouncements, plusDays } from "@/server/admin-data";
 import { deleteAnnouncementAction, saveAnnouncementAction } from "@/app/admin/actions";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Badge, Button, Card, Empty, Field, Flash, inputCls } from "@/components/admin/ui";
+
+export const metadata = { title: "Announcements" };
 
 export default async function AnnouncementsAdmin({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { staff } = await currentStaff();
-  if (!can(staff, "admin")) redirect("/admin/login?error=role");
+  if (!can(staff, "admin")) redirect("/admin?error=role");
   const { ok, error } = await searchParams;
   const rows = await listAnnouncements();
   const today = istToday();
@@ -34,7 +37,7 @@ export default async function AnnouncementsAdmin({ searchParams }: { searchParam
                       <p className="text-sm text-muted">{an.body}</p>
                       <p className="text-xs text-muted mt-0.5">{shortDate(an.starts_on)} → {shortDate(an.ends_on)}{an.link_url ? ` · ${an.link_url}` : ""}</p>
                     </div>
-                    <form action={deleteAnnouncementAction}><input type="hidden" name="id" value={an.id} /><button className="text-xs text-muted underline">remove</button></form>
+                    <form action={deleteAnnouncementAction}><input type="hidden" name="id" value={an.id} /><SubmitButton confirm="Yes, remove" className="min-h-[44px] px-2 text-sm text-muted underline">Remove</SubmitButton></form>
                   </li>
                 );
               })}
@@ -46,7 +49,7 @@ export default async function AnnouncementsAdmin({ searchParams }: { searchParam
 
         <Card title="New announcement">
           <form action={saveAnnouncementAction} className="space-y-3">
-            <Field label="Title"><input name="title" required maxLength={80} placeholder="Closed on Pongal, 15 Jan" className={inputCls} /></Field>
+            <Field label="Title"><input name="title" required minLength={3} maxLength={80} placeholder="Closed on Pongal, 15 Jan" className={inputCls} /></Field>
             <Field label="Text"><textarea name="body" rows={3} maxLength={600} placeholder="Back at 5 AM on the 16th. Happy Pongal!" className={inputCls} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="From"><input name="starts_on" type="date" defaultValue={today} className={inputCls} /></Field>

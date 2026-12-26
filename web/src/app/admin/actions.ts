@@ -29,7 +29,8 @@ function back(path: string, q: Record<string, string>): never {
 
 async function requireRole(min: StaffRole): Promise<Staff> {
   const { staff } = await currentStaff();
-  if (!can(staff, min)) redirect("/admin/login?error=role");
+  if (!staff) redirect("/admin/login?error=expired");
+  if (!can(staff, min)) redirect("/admin?error=role");
   return staff!;
 }
 
@@ -55,7 +56,6 @@ export async function logoutAction() {
   const jar = await cookies();
   for (const k of [AT_COOKIE, RT_COOKIE]) jar.set(k, "", { ...cookieOpts("/"), maxAge: 0 });
   jar.set(OWNER_COOKIE, "", { ...cookieOpts("/"), maxAge: 0 });
-  jar.set(OWNER_COOKIE, "", { ...cookieOpts("/owner"), maxAge: 0 });
   redirect("/admin/login");
 }
 
@@ -70,7 +70,14 @@ export async function saveTrekAction(fd: FormData) {
   if (title.length < 3) back(str(fd, "return") || "/admin/treks/new", { error: "Give the trek a title." });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) back(str(fd, "return") || "/admin/treks/new", { error: "Pick a date." });
   const existing = str(fd, "id", 80);
-  const id = existing || trekSlug(title, date);
+  let id = existing || trekSlug(title, date);
+  if (!existing) {
+    // the same trek twice in a month makes the same address; it used to overwrite the first one
+    const { data: taken } = await a.from("treks").select("id").like("id", `${id}%`);
+    const ids = new Set(((taken ?? []) as { id: string }[]).map((t) => t.id));
+    const base = id;
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+  }
   const row = {
     id,
     title,
@@ -95,6 +102,8 @@ export async function saveTrekAction(fd: FormData) {
   const { error } = await a.from("treks").upsert(row, { onConflict: "id" });
   if (error) back(str(fd, "return") || "/admin/treks/new", { error: error.message });
   revalidatePath("/");
+  revalidatePath("/programmes");
+  revalidatePath("/api/treks");
   revalidatePath("/admin/treks");
   revalidatePath(`/admin/treks/${id}`);
   redirect(`/admin/treks/${id}?ok=${encodeURIComponent(row.status === "published" ? "Saved and published — it's on the site now." : "Saved as " + row.status + ".")}`);
@@ -108,6 +117,8 @@ export async function setTrekStatusAction(fd: FormData) {
   if (!a || !id || !["draft", "published", "cancelled"].includes(status)) back(`/admin/treks/${id}`, { error: "Bad request." });
   const { error } = await a.from("treks").update({ status }).eq("id", id);
   revalidatePath("/");
+  revalidatePath("/programmes");
+  revalidatePath("/api/treks");
   revalidatePath("/admin/treks");
   revalidatePath(`/admin/treks/${id}`);
   back(`/admin/treks/${id}`, error ? { error: error.message } : { ok: `Now ${status}.` });
@@ -122,6 +133,8 @@ export async function deleteTrekAction(fd: FormData) {
   if ((count ?? 0) > 0) back(`/admin/treks/${id}`, { error: `${count} members hold a slot — cancel the trek instead of deleting it.` });
   await a.from("treks").delete().eq("id", id);
   revalidatePath("/");
+  revalidatePath("/programmes");
+  revalidatePath("/api/treks");
   revalidatePath("/admin/treks");
   redirect("/admin/treks?ok=Deleted.");
 }
@@ -149,6 +162,7 @@ export async function setMemberPlanAction(fd: FormData) {
   const planId = str(fd, "plan_id", 40);
   const planName = plans.find((p) => p.id === planId)?.name ?? planId;
   const renews = str(fd, "renews_on", 10);
+  if (planId && !/^\d{4}-\d{2}-\d{2}$/.test(renews)) back(`/admin/members/${id}`, { error: "Pick the date the plan is valid till." });
   const patch = planId
     ? { plan_id: planId, plan_name: planName, renews_on: /^\d{4}-\d{2}-\d{2}$/.test(renews) ? renews : null }
     : { plan_id: null, plan_name: null, renews_on: null };
@@ -186,6 +200,11 @@ export async function saveAnnouncementAction(fd: FormData) {
   const a = admin();
   const title = str(fd, "title", 80);
   if (!a || title.length < 3) back("/admin/announcements", { error: "Give it a title." });
+  const from = str(fd, "starts_on", 10);
+  const until = str(fd, "ends_on", 10);
+  if (from && until && until < from) back("/admin/announcements", { error: "The end date is before the start date." });
+  const link = str(fd, "link_url", 300);
+  if (link && !/^https?:\/\//i.test(link)) back("/admin/announcements", { error: "The link should start with https://" });
   const row = {
     ...(str(fd, "id", 80) ? { id: str(fd, "id", 80) } : {}),
     title,

@@ -6,6 +6,7 @@ import { getMemberProfile, istToday, plusDays } from "@/server/admin-data";
 import { admin } from "@/server/supabase";
 import { addNoteAction, deleteNoteAction, setMemberPlanAction } from "@/app/admin/actions";
 import { Badge, Button, Card, Empty, Field, Flash, Stat, inputCls } from "@/components/admin/ui";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { memberBilling, paymentById } from "@/server/billing";
 import { recordPaymentAction, voidPaymentAction } from "@/app/admin/billing-actions";
 import { PaymentFields, PaymentSubmit } from "@/components/admin/PaymentForm";
@@ -14,6 +15,8 @@ import { dayMonth, dayMonthYear, inr, methodLabel, normalizePhone, phoneDisplay,
 
 const GOALS: Record<string, string> = { strength: "Get stronger", "fat-loss": "Lose fat", trek: "Train for treks", general: "Stay fit" };
 const SLOTS: Record<string, string> = { early: "5–8 AM", morning: "8–12", ladies: "Ladies' hour", evening: "4–10 PM" };
+
+export const metadata = { title: "Member" };
 
 export default async function MemberProfile({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string; paid?: string }> }) {
   const { id } = await params;
@@ -162,7 +165,7 @@ export default async function MemberProfile({ params, searchParams }: { params: 
                             <form action={voidPaymentAction} className="mt-1">
                               <input type="hidden" name="payment_id" value={pay.id} />
                               <input type="hidden" name="return" value={`/admin/members/${m.id}`} />
-                              <button type="submit" className="rounded-full border border-red-400/40 px-3 py-1 font-bold tone-red">Yes, void</button>
+                              <SubmitButton className="rounded-full border border-red-400/40 px-3 py-1 font-bold tone-red">Yes, void</SubmitButton>
                             </form>
                           </details>
                         ) : null}
@@ -280,7 +283,7 @@ export default async function MemberProfile({ params, searchParams }: { params: 
                     <p className="text-xs text-muted">{n.author_name || "staff"} · {shortDate(n.created_at.slice(0, 10))}</p>
                   </div>
                   {editor ? (
-                    <form action={deleteNoteAction}><input type="hidden" name="member_id" value={m.id} /><input type="hidden" name="note_id" value={n.id} /><button className="text-xs text-muted underline">remove</button></form>
+                    <form action={deleteNoteAction}><input type="hidden" name="member_id" value={m.id} /><input type="hidden" name="note_id" value={n.id} /><SubmitButton confirm="Yes, remove" className="min-h-[44px] px-2 text-sm text-muted underline">Remove</SubmitButton></form>
                   ) : null}
                 </li>
               ))}

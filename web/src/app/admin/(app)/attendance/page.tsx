@@ -5,6 +5,7 @@ import { istToday, plusDays } from "@/server/admin-data";
 import { dayList, findForDesk, posterVersion, SOURCE_LABEL } from "@/server/attendance";
 import { markPresentAction, posterAction, undoPresentAction } from "@/app/admin/attendance-actions";
 import { dayMonth, dayMonthYear, isIso, phoneDisplay, stageOf } from "@/lib/billing";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Badge, Button, Card, Empty, Flash, inputCls, Stat } from "@/components/admin/ui";
 import { MigrationNotice } from "@/components/admin/MigrationNotice";
 import { cn } from "@/lib/cn";
@@ -56,8 +57,8 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
               <p className="mt-1 text-sm text-muted">A printed code stays the same, so someone could photograph it and check in from outside. Making a new poster stops the old one.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {poster.version ? <Link href="/admin/attendance-poster" className={pill}>Print poster {poster.version}</Link> : null}
-                <form action={posterAction}><input type="hidden" name="on" value="1" /><Button type="submit" variant="outline" disabled={!poster.ready}>{poster.version ? "Make a new one" : "Make a poster"}</Button></form>
-                {poster.version ? <form action={posterAction}><input type="hidden" name="on" value="0" /><Button type="submit" variant="ghost">Turn it off</Button></form> : null}
+                <form action={posterAction}><input type="hidden" name="on" value="1" /><Button type="submit" variant="outline" confirm={poster.version ? "Yes, stop the old one" : undefined} disabled={!poster.ready}>{poster.version ? "Make a new one" : "Make a poster"}</Button></form>
+                {poster.version ? <form action={posterAction}><input type="hidden" name="on" value="0" /><Button type="submit" variant="ghost" confirm="Yes, turn it off">Turn it off</Button></form> : null}
               </div>
             </div>
           ) : null}
@@ -88,7 +89,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-3 text-sm text-muted">No member matches that. <Link href="/admin/members/new" className="text-lime underline">Add them</Link></p>
+            ) : <p className="mt-3 text-sm text-muted">No member matches that. {can(staff, "admin") ? <Link href="/admin/members/new" className="text-lime underline">Add them</Link> : "Ask an admin to add them."}</p>
           ) : null}
         </Card>
       </div>
@@ -110,7 +111,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                   <p className="text-xs text-muted">{SOURCE_LABEL[r.source]}{r.marked_by ? ` by ${r.marked_by}` : ""}</p>
                 </div>
                 <PlanBadge plan={r.plan_name} end={r.renews_on} today={today} />
-                {isToday ? <form action={undoPresentAction}><input type="hidden" name="member_id" value={r.member_id} /><button type="submit" className="min-h-[44px] px-2 text-sm text-muted underline" aria-label={`Remove ${r.name}'s check-in`}>Undo</button></form> : null}
+                {isToday ? <form action={undoPresentAction}><input type="hidden" name="member_id" value={r.member_id} /><SubmitButton confirm="Yes, remove" className="min-h-[44px] px-2 text-sm text-muted underline" aria-label={`Remove ${r.name}'s check-in`}>Undo</SubmitButton></form> : null}
               </li>
             ))}
           </ul>

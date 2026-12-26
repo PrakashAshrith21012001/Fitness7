@@ -138,7 +138,7 @@ export const phoneDisplay = (p: string | null | undefined) => {
 
 /* ---------------- WhatsApp messages ---------------- */
 
-type MsgInput = { name: string; plan: string | null; end: string; amount?: number | null; upi?: string | null; payUrl?: string | null };
+type MsgInput = { name: string; plan: string | null; end: string; amount?: number | null; upi?: string | null; payUrl?: string | null; /** whole days until the end date, so the message says the real number */ days?: number };
 
 export function reminderText(step: ReminderStep, m: MsgInput) {
   const hi = `Hi ${first(m.name)}!`;
@@ -149,11 +149,12 @@ export function reminderText(step: ReminderStep, m: MsgInput) {
       ? `Pay by UPI to ${m.upi}, or at the desk.`
       : "Pay at the desk, or reply here for the UPI details.";
   const pay = [m.amount ? `Renewal: ${inr(m.amount)}.` : null, how].filter(Boolean).join(" ");
+  const left = (dflt: number) => { const d = m.days && m.days > 0 ? m.days : dflt; return `${d} day${d === 1 ? "" : "s"}`; };
   switch (step) {
     case "t-7":
-      return `${hi} Your ${plan} is valid till ${dayMonth(m.end)} — 7 days to go. ${pay} Keep the streak going 💪`;
+      return `${hi} Your ${plan} is valid till ${dayMonth(m.end)} — ${left(7)} to go. ${pay} Keep the streak going 💪`;
     case "t-3":
-      return `${hi} Just 3 days left on your ${plan} (till ${dayMonth(m.end)}). ${pay}`;
+      return `${hi} Just ${left(3)} left on your ${plan} (till ${dayMonth(m.end)}). ${pay}`;
     case "due":
       return `${hi} Your ${plan} ends today. Renew to keep training from tomorrow without a break. ${pay}`;
     case "grace":

@@ -1,6 +1,7 @@
 import "server-only";
 import type { AdminMemberSummary, AnnouncementRow, MemberNoteRow, MemberRow, StaffRow, TrekRow } from "@f7/content";
-import { admin } from "./supabase";
+import { admin, allRows } from "./supabase";
+import { likeText, phoneDigits } from "@/lib/search";
 import { reservedCounts } from "./treks";
 import { estimateInr } from "./owner";
 
@@ -15,6 +16,21 @@ export const plusDays = (iso: string, n: number) => {
 
 type Row = Record<string, unknown>;
 
+/**
+ * Making a staff login also makes a blank member row (a database trigger does
+ * it for every new account). These people aren't members, so lists and counts
+ * leave them out, unless they've been given a phone number or a plan.
+ */
+export async function staffOnlyIds(): Promise<Set<string>> {
+  const a = admin();
+  if (!a) return new Set();
+  const { data: s } = await a.from("staff").select("user_id");
+  const ids = ((s ?? []) as { user_id: string }[]).map((x) => x.user_id);
+  if (!ids.length) return new Set();
+  const { data } = await a.from("members").select("id").in("id", ids).is("phone", null).is("plan_id", null);
+  return new Set(((data ?? []) as { id: string }[]).map((x) => x.id));
+}
+
 /* ---------------- overview ---------------- */
 
 export async function overview() {
@@ -24,16 +40,17 @@ export async function overview() {
   const monthStart = today.slice(0, 8) + "01";
   const empty = { today, checkins: [] as Row[], expiring: [] as Row[], newLeads: 0, members: 0, active30: 0, usage: { text: 0, photo: 0, inr: 0 }, upcoming: [] as (TrekRow & { reserved: number })[], announcements: [] as AnnouncementRow[] };
   if (!a) return empty;
-  const [ck, ex, nl, mc, ac, us, tk, an, counts] = await Promise.all([
+  const [ck, ex, nl, mc, ac, us, tk, an, counts, notMembers] = await Promise.all([
     a.from("checkins").select("created_at, members(name, phone, plan_name)").eq("date", today).order("created_at"),
     a.from("members").select("id, name, phone, plan_name, renews_on").gte("renews_on", today).lte("renews_on", weekEnd).order("renews_on"),
     a.from("leads").select("*", { count: "exact", head: true }).eq("status", "new"),
     a.from("members").select("*", { count: "exact", head: true }),
-    a.from("checkins").select("member_id").gte("date", plusDays(today, -30)),
+    allRows<{ member_id: string }>((x, y) => a.from("checkins").select("member_id").gte("date", plusDays(today, -30)).order("date").order("member_id").range(x, y)).catch(() => []),
     a.from("api_usage").select("kind, count, input_tokens, output_tokens").gte("date", monthStart),
     a.from("treks").select("*").gte("date", today).neq("status", "cancelled").order("date").limit(4),
     a.from("announcements").select("*").lte("starts_on", today).gte("ends_on", today).order("starts_on", { ascending: false }),
     reservedCounts(),
+    staffOnlyIds(),
   ]);
   const usage = { text: 0, photo: 0, inr: 0 };
   for (const u of (us.data ?? []) as Row[]) {
@@ -47,8 +64,8 @@ export async function overview() {
     checkins: (ck.data as Row[]) ?? [],
     expiring: (ex.data as Row[]) ?? [],
     newLeads: nl.count ?? 0,
-    members: mc.count ?? 0,
-    active30: new Set(((ac.data ?? []) as { member_id: string }[]).map((r) => r.member_id)).size,
+    members: Math.max(0, (mc.count ?? 0) - notMembers.size),
+    active30: new Set(ac.map((r) => r.member_id)).size,
     usage,
     upcoming: ((tk.data as TrekRow[]) ?? []).map((t) => ({ ...t, reserved: counts[t.id] ?? 0 })),
     announcements: (an.data as AnnouncementRow[]) ?? [],
@@ -80,22 +97,25 @@ export async function getTrek(id: string): Promise<{ trek: TrekRow | null; reser
 
 export type MemberFilter = "all" | "expiring" | "inactive" | "noplan" | "new";
 
+export const MEMBER_LIMIT = 300;
+
 export async function listMembers(q: string, filter: MemberFilter): Promise<AdminMemberSummary[]> {
   const a = admin();
   if (!a) return [];
   const today = istToday();
-  let query = a.from("admin_member_summary").select("*").order("last_checkin", { ascending: false, nullsFirst: false }).limit(300);
-  if (q.trim()) {
-    const s = q.trim().replace(/[%,]/g, "");
-    query = query.or(`name.ilike.%${s}%,phone.ilike.%${s}%,email.ilike.%${s}%`);
-  }
+  const away = plusDays(today, -14);
+  let query = a.from("admin_member_summary").select("*").order("last_checkin", { ascending: false, nullsFirst: false }).order("name").limit(MEMBER_LIMIT);
+  const s = likeText(q);
+  const digits = phoneDigits(q);
+  if (s) query = query.or([`name.ilike.%${s}%`, `email.ilike.%${s}%`, ...(digits ? [`phone.ilike.%${digits}%`] : [])].join(","));
   if (filter === "expiring") query = query.gte("renews_on", today).lte("renews_on", plusDays(today, 7));
   if (filter === "noplan") query = query.is("plan_id", null);
-  if (filter === "new") query = query.gte("joined_on", plusDays(today, -14));
-  const { data } = await query;
-  let rows = ((data as AdminMemberSummary[]) ?? []);
-  if (filter === "inactive") rows = rows.filter((m) => !!m.plan_id && (!m.last_checkin || m.last_checkin < plusDays(today, -14)));
-  return rows;
+  if (filter === "new") query = query.gte("joined_on", away);
+  // a plan that's still running, no visit in 14 days, and not someone who has only just joined
+  if (filter === "inactive") query = query.gte("renews_on", today).lte("joined_on", away).or(`last_checkin.is.null,last_checkin.lt.${away}`);
+  const [{ data, error }, notMembers] = await Promise.all([query, staffOnlyIds()]);
+  if (error) throw error;
+  return ((data as AdminMemberSummary[]) ?? []).filter((m) => !notMembers.has(m.id));
 }
 
 export async function getMemberProfile(id: string) {

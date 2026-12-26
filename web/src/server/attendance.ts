@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "./supabase";
-import { istToday, plusDays } from "./admin-data";
+import { istToday, plusDays, staffOnlyIds } from "./admin-data";
+import { likeText, phoneDigits } from "@/lib/search";
 import { normalizePhone } from "@/lib/billing";
 import { issuePass, posterToken, readMember, readPass, readScan, screenToken, signMember, type ScanSource } from "@/lib/qr";
 
@@ -177,8 +178,10 @@ export async function dayList(date: string): Promise<{ ready: boolean; rows: Day
 
 export async function findForDesk(q: string): Promise<{ id: string; name: string; phone: string | null; plan_name: string | null; renews_on: string | null }[]> {
   const a = admin();
-  const s = q.trim().replace(/[%,()*\\]/g, "");
+  const s = likeText(q);
+  const digits = phoneDigits(q);
   if (!a || s.length < 2) return [];
-  const { data } = await a.from("members").select("id, name, phone, plan_name, renews_on").or(`name.ilike.%${s}%,phone.ilike.%${s}%`).order("name").limit(8);
-  return (data ?? []) as { id: string; name: string; phone: string | null; plan_name: string | null; renews_on: string | null }[];
+  const { data } = await a.from("members").select("id, name, phone, plan_name, renews_on").or([`name.ilike.%${s}%`, ...(digits ? [`phone.ilike.%${digits}%`] : [])].join(",")).order("name").limit(12);
+  const notMembers = await staffOnlyIds();
+  return ((data ?? []) as { id: string; name: string; phone: string | null; plan_name: string | null; renews_on: string | null }[]).filter((m) => !notMembers.has(m.id));
 }

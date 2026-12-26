@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { shortDate, treks as staticTreks } from "@f7/content";
 import { listTreks } from "@/server/admin-data";
-import { Badge, Button, Card, Empty, Flash } from "@/components/admin/ui";
+import { can, currentStaff } from "@/server/admin-auth";
+import { Badge, Card, Empty, Flash } from "@/components/admin/ui";
+
+export const metadata = { title: "Treks" };
 
 export default async function TreksAdmin({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { ok, error } = await searchParams;
-  const rows = await listTreks();
+  const [rows, { staff }] = await Promise.all([listTreks(), currentStaff()]);
   const tone = { published: "lime", draft: "muted", cancelled: "red" } as const;
   return (
     <>
@@ -15,7 +18,7 @@ export default async function TreksAdmin({ searchParams }: { searchParams: Promi
           <h1 className="font-display text-3xl font-bold mt-1">Treks</h1>
           <p className="text-muted text-sm mt-1">Published treks appear on the site and in the app within a minute. Drafts are only here.</p>
         </div>
-        <Link href="/admin/treks/new"><Button>Post a trek</Button></Link>
+        {can(staff, "admin") ? <Link href="/admin/treks/new" className="btn-green min-h-[44px] px-5">Post a trek</Link> : null}
       </header>
       <div className="mt-4"><Flash ok={ok} error={error} /></div>
 

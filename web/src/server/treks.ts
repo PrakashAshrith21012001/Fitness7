@@ -1,6 +1,6 @@
 import "server-only";
 import { treks as staticTreks, trekFromRow, type Trek, type TrekRow, type AnnouncementRow } from "@f7/content";
-import { admin } from "./supabase";
+import { admin, allRows } from "./supabase";
 
 /**
  * Treks and announcements for the public site and the app's /api routes.
@@ -12,9 +12,9 @@ import { admin } from "./supabase";
 export async function reservedCounts(): Promise<Record<string, number>> {
   const a = admin();
   if (!a) return {};
-  const { data } = await a.from("trek_reservations").select("trek_id").neq("status", "cancelled");
+  const data = await allRows<{ trek_id: string }>((x, y) => a.from("trek_reservations").select("trek_id").neq("status", "cancelled").order("trek_id").order("member_id").range(x, y)).catch(() => []);
   const out: Record<string, number> = {};
-  for (const r of (data ?? []) as { trek_id: string }[]) out[r.trek_id] = (out[r.trek_id] ?? 0) + 1;
+  for (const r of data) out[r.trek_id] = (out[r.trek_id] ?? 0) + 1;
   return out;
 }
 

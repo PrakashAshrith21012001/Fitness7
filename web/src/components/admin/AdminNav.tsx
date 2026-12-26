@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { StaffRole } from "@f7/content";
@@ -21,8 +22,14 @@ const RANK: Record<StaffRole, number> = { coach: 1, admin: 2, owner: 3 };
 
 export function AdminNav({ role }: { role: StaffRole }) {
   const path = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // on a phone the menu scrolls sideways: bring the open page's tab into view
+  useEffect(() => {
+    const el = nav.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (el && nav.current) nav.current.scrollTo({ left: el.offsetLeft - nav.current.clientWidth / 2 + el.clientWidth / 2 });
+  }, [path]);
   return (
-    <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:px-3 md:pb-0" aria-label="Admin">
+    <nav ref={nav} className="relative flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:px-3 md:pb-0" aria-label="Admin">
       {ITEMS.filter((i) => RANK[role] >= RANK[i.min]).map((i) => {
         const on = i.href === "/admin" ? path === "/admin" : path.startsWith(i.href);
         return (

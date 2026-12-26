@@ -1,25 +1,12 @@
 import "server-only";
-import { admin } from "./supabase";
+import { admin, allRows } from "./supabase";
 import { istToday, plusDays } from "./admin-data";
+import { staffOnlyIds } from "./admin-data";
 import { missing007, SOURCE_LABEL, type Source } from "./attendance";
 import { sourceLabel } from "./crm";
 import { methodLabel } from "@/lib/billing";
 
 /** Everything on /admin/reports, for any date range. The CSV export reads the same rows, so the two always agree. */
-
-type Page = { data: unknown[] | null; error: { code?: string; message?: string } | null };
-
-/** Supabase returns at most 1,000 rows a call; keep asking until a page comes back short. */
-async function all<T>(page: (from: number, to: number) => PromiseLike<Page>): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < 50; i++) {
-    const { data, error } = await page(i * 1000, i * 1000 + 999);
-    if (error) throw error;
-    out.push(...((data ?? []) as T[]));
-    if ((data ?? []).length < 1000) break;
-  }
-  return out;
-}
 
 export type Visit = { member_id: string; date: string; created_at: string; source?: Source; members: { name: string; phone: string | null; plan_name: string | null } | null };
 export type Payment = { member_id: string; amount_inr: number; method: string; paid_on: string; receipt_no: string; members: { name: string; phone: string | null } | null; memberships: { plan_name: string } | null };
@@ -37,24 +24,25 @@ export async function reportRows(from: string, to: string) {
   if (!a) return empty;
   let ready = true;
   const optional = async <T,>(p: Promise<T[]>): Promise<T[]> => p.catch((e) => { if (missing007(e)) { ready = false; return []; } throw e; });
-  const visitPage = (cols: string) => all<Visit>((x, y) => a.from("checkins").select(cols).gte("date", from).lte("date", to).order("date").order("member_id").range(x, y));
+  const visitPage = (cols: string) => allRows<Visit>((x, y) => a.from("checkins").select(cols).gte("date", from).lte("date", to).order("date").order("member_id").range(x, y));
   const [visits, payments, joiners, leads, ratings, ended, run] = await Promise.all([
     visitPage("member_id, date, created_at, source, members(name, phone, plan_name)").catch((e) => { if (!missing007(e)) throw e; ready = false; return visitPage("member_id, date, created_at, members(name, phone, plan_name)"); }),
-    optional(all<Payment>((x, y) => a.from("payments").select("member_id, amount_inr, method, paid_on, receipt_no, members(name, phone), memberships(plan_name)").eq("voided", false).gte("paid_on", from).lte("paid_on", to).order("paid_on").order("receipt_no").range(x, y))),
-    all<Joiner>((x, y) => a.from("members").select("id, name, phone, joined_on, plan_name, renews_on").gte("joined_on", from).lte("joined_on", to).order("joined_on").order("id").range(x, y)),
-    all<Lead>((x, y) => a.from("leads").select("name, phone, source, status, interest, created_at").gte("created_at", ist(from)).lt("created_at", ist(nextDay(to))).order("created_at").order("id").range(x, y)),
-    optional(all<Rating>((x, y) => a.from("session_feedback").select("member_id, date, stars, effort, note, members(name)").gte("date", from).lte("date", to).order("date", { ascending: false }).order("member_id").range(x, y))),
-    optional(all<{ member_id: string; ends_on: string; starts_on: string }>((x, y) => a.from("memberships").select("member_id, starts_on, ends_on").eq("status", "active").gte("ends_on", from).lte("ends_on", to < istToday() ? to : plusDays(istToday(), -1)).order("ends_on").order("id").range(x, y))),
+    optional(allRows<Payment>((x, y) => a.from("payments").select("member_id, amount_inr, method, paid_on, receipt_no, members(name, phone), memberships(plan_name)").eq("voided", false).gte("paid_on", from).lte("paid_on", to).order("paid_on").order("receipt_no").range(x, y))),
+    allRows<Joiner>((x, y) => a.from("members").select("id, name, phone, joined_on, plan_name, renews_on").gte("joined_on", from).lte("joined_on", to).order("joined_on").order("id").range(x, y)),
+    allRows<Lead>((x, y) => a.from("leads").select("name, phone, source, status, interest, created_at").gte("created_at", ist(from)).lt("created_at", ist(nextDay(to))).order("created_at").order("id").range(x, y)),
+    optional(allRows<Rating>((x, y) => a.from("session_feedback").select("member_id, date, stars, effort, note, members(name)").gte("date", from).lte("date", to).order("date", { ascending: false }).order("member_id").range(x, y))),
+    optional(allRows<{ member_id: string; ends_on: string; starts_on: string }>((x, y) => a.from("memberships").select("member_id, starts_on, ends_on").eq("status", "active").gte("ends_on", from).lte("ends_on", to < istToday() ? to : plusDays(istToday(), -1)).order("ends_on").order("id").range(x, y))),
     a.from("members").select("id", { count: "exact", head: true }).gte("renews_on", istToday()),
   ]);
   let renewed = 0;
   if (ended.length) {
     const ids = [...new Set(ended.map((e) => e.member_id))];
     const later: { member_id: string; starts_on: string }[] = [];
-    for (let i = 0; i < ids.length; i += 100) later.push(...(await all<{ member_id: string; starts_on: string }>((x, y) => a.from("memberships").select("member_id, starts_on").eq("status", "active").in("member_id", ids.slice(i, i + 100)).order("id").range(x, y))));
+    for (let i = 0; i < ids.length; i += 100) later.push(...(await allRows<{ member_id: string; starts_on: string }>((x, y) => a.from("memberships").select("member_id, starts_on").eq("status", "active").in("member_id", ids.slice(i, i + 100)).order("id").range(x, y))));
     renewed = ended.filter((e) => later.some((l) => l.member_id === e.member_id && l.starts_on > e.starts_on)).length;
   }
-  return { ready, visits, payments, joiners, leads, ratings, ended, renewed, running: run.count ?? 0 };
+  const notMembers = await staffOnlyIds();
+  return { ready, visits, payments, joiners: joiners.filter((j) => !notMembers.has(j.id)), leads, ratings, ended, renewed, running: run.count ?? 0 };
 }
 
 export type Bar = { label: string; full: string; value: number };

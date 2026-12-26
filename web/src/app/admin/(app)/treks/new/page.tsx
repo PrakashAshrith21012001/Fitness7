@@ -4,9 +4,11 @@ import { saveTrekAction } from "@/app/admin/actions";
 import { TrekForm } from "@/components/admin/TrekForm";
 import { Flash } from "@/components/admin/ui";
 
+export const metadata = { title: "Post a trek" };
+
 export default async function NewTrek({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { staff } = await currentStaff();
-  if (!can(staff, "admin")) redirect("/admin/login?error=role");
+  if (!can(staff, "admin")) redirect("/admin?error=role");
   const { error } = await searchParams;
   return (
     <>

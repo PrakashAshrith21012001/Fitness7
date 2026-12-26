@@ -5,9 +5,11 @@ import { supabaseConfigured } from "@/server/supabase";
 import { createStaffAction, setStaffActiveAction } from "@/app/admin/actions";
 import { Badge, Button, Card, Empty, Field, Flash, inputCls } from "@/components/admin/ui";
 
+export const metadata = { title: "Staff" };
+
 export default async function StaffAdmin({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { staff } = await currentStaff();
-  if (!can(staff, "owner")) redirect("/admin/login?error=role");
+  if (!can(staff, "owner")) redirect("/admin?error=role");
   const { ok, error } = await searchParams;
   const rows = await listStaff();
 
@@ -17,7 +19,7 @@ export default async function StaffAdmin({ searchParams }: { searchParams: Promi
         <p className="text-xs tracking-[0.18em] uppercase text-lime font-bold">Owner</p>
         <h1 className="font-display text-3xl font-bold mt-1">Staff logins</h1>
         <p className="text-muted text-sm mt-1">
-          <b>Owner</b> does everything including this page · <b>Admin</b> posts treks and announcements, edits plans · <b>Coach</b> sees members, confirms trek slots, updates leads.
+          <b>Owner</b> does everything including this page · <b>Admin</b> takes payments, sees reports, posts treks and announcements · <b>Coach</b> sees members, checks people in, confirms trek slots and follows up enquiries.
         </p>
       </header>
       <div className="mt-4"><Flash ok={ok} error={error} /></div>
@@ -36,7 +38,7 @@ export default async function StaffAdmin({ searchParams }: { searchParams: Promi
                     <form action={setStaffActiveAction}>
                       <input type="hidden" name="user_id" value={s.user_id} />
                       <input type="hidden" name="active" value={s.active ? "0" : "1"} />
-                      <Button type="submit" variant={s.active ? "danger" : "outline"} className="min-h-[36px] px-3 text-sm">{s.active ? "Deactivate" : "Re-activate"}</Button>
+                      <Button type="submit" variant={s.active ? "danger" : "outline"} confirm={s.active ? "Yes, block them" : undefined} className="min-h-[36px] px-3 text-sm">{s.active ? "Deactivate" : "Re-activate"}</Button>
                     </form>
                   ) : null}
                 </li>

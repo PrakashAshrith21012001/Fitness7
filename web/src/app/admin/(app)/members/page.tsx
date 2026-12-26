@@ -1,7 +1,8 @@
 import { phoneDisplay } from "@/lib/billing";
 import Link from "next/link";
 import { shortDate } from "@f7/content";
-import { istToday, listMembers, plusDays, type MemberFilter } from "@/server/admin-data";
+import { can, currentStaff } from "@/server/admin-auth";
+import { istToday, listMembers, MEMBER_LIMIT, plusDays, type MemberFilter } from "@/server/admin-data";
 import { Badge, Card, Empty, inputCls } from "@/components/admin/ui";
 import { cn } from "@/lib/cn";
 
@@ -13,11 +14,13 @@ const FILTERS: { id: MemberFilter; label: string }[] = [
   { id: "new", label: "Joined recently" },
 ];
 
+export const metadata = { title: "Members" };
+
 export default async function MembersAdmin({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
   const sp = await searchParams;
   const q = sp.q ?? "";
   const filter = (FILTERS.some((f) => f.id === sp.filter) ? sp.filter : "all") as MemberFilter;
-  const rows = await listMembers(q, filter);
+  const [rows, { staff }] = await Promise.all([listMembers(q, filter), currentStaff()]);
   const today = istToday();
   const soon = plusDays(today, 7);
 
@@ -28,7 +31,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
           <p className="text-xs tracking-[0.18em] uppercase text-lime font-bold">People</p>
           <h1 className="font-display text-3xl font-bold mt-1">Members</h1>
         </div>
-        <Link href="/admin/members/new" className="btn-green inline-flex min-h-[44px] items-center rounded-full px-5 font-bold text-on-accent">+ Add member</Link>
+        {can(staff, "admin") ? <Link href="/admin/members/new" className="btn-green inline-flex min-h-[44px] items-center rounded-full px-5 font-bold text-on-accent">+ Add member</Link> : null}
       </header>
 
       <form className="mt-5 flex flex-wrap items-center gap-2" action="/admin/members">
@@ -63,7 +66,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
                       <p>{m.checkins_30d} in 30 days</p>
                     </div>
                     <div className="text-right shrink-0">
-                      {m.plan_name ? <Badge tone={lapsed ? "red" : expiring ? "amber" : "lime"}>{m.plan_name}</Badge> : <Badge>no plan</Badge>}
+                      {m.plan_name ? <Badge tone={lapsed ? "red" : !m.renews_on ? "muted" : expiring ? "amber" : "lime"}>{m.plan_name}</Badge> : <Badge>no plan</Badge>}
                       {m.renews_on ? <p className="text-xs text-muted mt-1">{lapsed ? "ended" : "renews"} {shortDate(m.renews_on)}</p> : null}
                     </div>
                   </Link>
@@ -72,9 +75,10 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
             })}
           </ul>
         ) : (
-          <Empty>{q ? "No member matches that." : "No members yet — they appear here after their first sign-in on the app."}</Empty>
+          <Empty>{q ? "No member matches that." : "No members yet — add one here, or they appear after their first sign-in on the app."}</Empty>
         )}
       </Card>
+      {rows.length >= MEMBER_LIMIT - 5 ? <p className="mt-3 text-sm text-muted">Showing the first {MEMBER_LIMIT}. Search by name or phone to find anyone else.</p> : null}
     </>
   );
 }

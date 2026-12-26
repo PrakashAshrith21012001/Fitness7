@@ -30,6 +30,18 @@ export function admin(): SupabaseClient | null {
   return adminClient;
 }
 
+/** Supabase returns at most 1,000 rows a call; keep asking until a page comes back short. */
+export async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { code?: string; message?: string } | null }>): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < 50; i++) {
+    const { data, error } = await page(i * 1000, i * 1000 + 999);
+    if (error) throw error;
+    out.push(...((data ?? []) as T[]));
+    if ((data ?? []).length < 1000) break;
+  }
+  return out;
+}
+
 export type AuthResult = { user: User; token: string } | { user: null; token: null; reason: "no-token" | "invalid" | "unconfigured" };
 
 /** Verify the bearer token the app sends. */

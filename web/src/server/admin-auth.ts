@@ -99,10 +99,19 @@ export async function createStaff(input: { name: string; email: string; password
   // Reuse an existing auth user with this email (e.g. re-adding someone) rather than failing.
   let userId: string | null = null;
   const created = await a.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { name: input.name, staff: true } });
-  if (created.data.user) userId = created.data.user.id;
+  if (created.data.user) {
+    userId = created.data.user.id;
+    // the sign-up trigger just made them a blank member; they're staff, not a member
+    await a.from("members").delete().eq("id", userId);
+  }
   else {
-    const list = await a.auth.admin.listUsers({ page: 1, perPage: 200 });
-    const existing = list.data.users.find((u) => u.email?.toLowerCase() === email);
+    // members are accounts too, so look through every page, not just the first 200
+    let existing: { id: string } | undefined;
+    for (let page = 1; page <= 50 && !existing; page++) {
+      const { data } = await a.auth.admin.listUsers({ page, perPage: 200 });
+      existing = data.users.find((u) => u.email?.toLowerCase() === email);
+      if (data.users.length < 200) break;
+    }
     if (!existing) return { ok: false, error: created.error?.message ?? "Couldn't create the login." };
     userId = existing.id;
     await a.auth.admin.updateUserById(userId, { password: input.password });

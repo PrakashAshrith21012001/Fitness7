@@ -6,6 +6,7 @@ import { istToday } from "@/server/admin-data";
 import { collections } from "@/server/billing";
 import { voidPaymentAction } from "@/app/admin/billing-actions";
 import { dayMonth, inr, methodLabel, PAY_METHODS } from "@/lib/billing";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Badge, Card, Empty, Flash, Stat } from "@/components/admin/ui";
 import { MigrationNotice } from "@/components/admin/MigrationNotice";
 
@@ -40,11 +41,11 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
           <p className="text-xs tracking-[0.18em] uppercase text-lime font-bold">Money in</p>
           <h1 className="font-display text-3xl font-bold mt-1">Collections</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href={`/admin/collections?month=${shift(month, -1)}`} className="inline-flex min-h-[44px] items-center rounded-full border border-line px-4 text-sm font-bold" aria-label="Previous month">←</Link>
           <span className="min-w-36 text-center font-semibold">{label}</span>
           <Link href={`/admin/collections?month=${shift(month, 1)}`} className="inline-flex min-h-[44px] items-center rounded-full border border-line px-4 text-sm font-bold" aria-label="Next month">→</Link>
-          <a href={`/admin/collections/export?month=${month}`} className="inline-flex min-h-[44px] items-center rounded-full border border-line px-4 text-sm font-bold">Download CSV</a>
+          <a href={`/admin/collections/export?month=${month}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-line px-4 text-sm font-bold">Download CSV</a>
         </div>
       </header>
       <div className="mt-4"><Flash ok={sp.ok} error={sp.error} /></div>
@@ -97,7 +98,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
                             <form action={voidPaymentAction} className="mt-2">
                               <input type="hidden" name="payment_id" value={p.id} />
                               <input type="hidden" name="return" value={`/admin/collections?month=${month}`} />
-                              <button type="submit" className="rounded-full border border-red-400/40 px-3 py-1.5 text-xs font-bold tone-red">Yes, void it</button>
+                              <SubmitButton className="rounded-full border border-red-400/40 px-3 py-1.5 text-xs font-bold tone-red">Yes, void it</SubmitButton>
                             </form>
                           </details>
                         ) : null}

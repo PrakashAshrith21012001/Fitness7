@@ -3,7 +3,7 @@ import { can, currentStaff } from "@/server/admin-auth";
 import { admin } from "@/server/supabase";
 import { istToday } from "@/server/admin-data";
 import { gymUpi, logReminder, payLinkFor, paymentById } from "@/server/billing";
-import { daysBetween, nudgeText, planById, receiptText, reminderText, stageOf, stepFor, waUrl, type ReminderStep } from "@/lib/billing";
+import { daysBetween, nudgeText, planById, receiptText, reminderText, stageOf, STEP_PRIORITY, stepFor, waUrl, type ReminderStep } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +54,10 @@ export async function GET(request: Request) {
   const { data: m } = await a.from("members").select("id, name, phone, plan_id, plan_name, renews_on").eq("id", id).maybeSingle();
   if (!m?.phone || !m.renews_on) return back("This member has no phone number or end date yet.");
   const { stage, days } = stageOf(m.renews_on, istToday());
-  const step = (url.searchParams.get("step") as ReminderStep | null) ?? stepFor(stage, days);
+  const asked = url.searchParams.get("step") as ReminderStep | null;
+  const step = asked && STEP_PRIORITY.includes(asked) ? asked : stepFor(stage, days);
   if (!step) return back(`${m.name || "This member"} isn't due yet.`);
-  const text = reminderText(step, { name: m.name, plan: m.plan_name, end: m.renews_on, amount: planById(m.plan_id ?? "")?.priceINR ?? null, upi: gymUpi(), payUrl: ["t-7", "t-3", "due", "grace"].includes(step) ? payLinkFor(m.id, m.renews_on) : null });
+  const text = reminderText(step, { name: m.name, plan: m.plan_name, end: m.renews_on, days, amount: planById(m.plan_id ?? "")?.priceINR ?? null, upi: gymUpi(), payUrl: ["t-7", "t-3", "due", "grace"].includes(step) ? payLinkFor(m.id, m.renews_on) : null });
   await logReminder(m.id, step, m.renews_on, who);
   return NextResponse.redirect(waUrl(m.phone, text));
 }

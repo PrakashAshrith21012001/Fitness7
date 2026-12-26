@@ -2,6 +2,7 @@ import "server-only";
 import type { LeadStatus } from "@f7/content";
 import { admin } from "./supabase";
 import { istToday } from "./admin-data";
+import { normalizePhone } from "@/lib/billing";
 import { missing007 } from "./attendance";
 
 /** Enquiries → members: status, the next follow-up date, and a history of every contact. */
@@ -71,4 +72,12 @@ export async function updateLead(id: string, p: { status: string; followUpOn: st
 
 export async function addLeadEvent(leadId: string, kind: string, body: string, by: string) {
   await admin()?.from("lead_events").insert({ lead_id: leadId, kind, body, by_name: by });
+}
+
+/** Someone who enquired has now been added as a member: close their open enquiries, however the number was typed. */
+export async function markJoined(phone91: string, by: string) {
+  const a = admin();
+  if (!a) return;
+  const { data } = await a.from("leads").select("id, phone, status").in("status", ["new", "contacted"]).order("created_at", { ascending: false }).limit(1000);
+  for (const l of (data ?? []) as { id: string; phone: string }[]) if (normalizePhone(l.phone) === phone91) await updateLead(l.id, { status: "joined", followUpOn: null, by });
 }

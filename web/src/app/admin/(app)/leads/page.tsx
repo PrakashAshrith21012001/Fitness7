@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import type { LeadStatus } from "@f7/content";
 import { istToday, plusDays } from "@/server/admin-data";
+import { can, currentStaff } from "@/server/admin-auth";
 import { crmLeads, LEAD_SOURCES, sourceLabel, STATUS_LABEL, type CrmLead } from "@/server/crm";
 import { addLeadAction, saveLeadAction } from "@/app/admin/attendance-actions";
 import { dayMonth, normalizePhone, phoneDisplay } from "@/lib/billing";
@@ -19,7 +20,8 @@ type View = "due" | "all" | LeadStatus;
 /** /admin/leads — everyone who asked about joining, and who to call today. */
 export default async function LeadsAdmin({ searchParams }: { searchParams: Promise<{ status?: string; ok?: string; error?: string }> }) {
   const sp = await searchParams;
-  const { ready, leads } = await crmLeads();
+  const [{ ready, leads }, { staff }] = await Promise.all([crmLeads(), currentStaff()]);
+  const editor = can(staff, "admin");
   const today = istToday();
   const due = (l: CrmLead) => l.status === "new" || (l.status === "contacted" && !!l.follow_up_on && l.follow_up_on <= today);
   const views: { id: View; label: string; rows: CrmLead[] }[] = [
@@ -60,13 +62,13 @@ export default async function LeadsAdmin({ searchParams }: { searchParams: Promi
       </nav>
 
       <div className="mt-5 space-y-3">
-        {view.rows.length ? view.rows.map((l) => <LeadCard key={l.id} l={l} ret={ret} today={today} ready={ready} />) : <Card><Empty>{view.id === "due" ? "Nobody to call today." : "Nothing here yet."}</Empty></Card>}
+        {view.rows.length ? view.rows.map((l) => <LeadCard key={l.id} l={l} ret={ret} today={today} ready={ready} editor={editor} />) : <Card><Empty>{view.id === "due" ? "Nobody to call today." : "Nothing here yet."}</Empty></Card>}
       </div>
     </>
   );
 }
 
-function LeadCard({ l, ret, today, ready }: { l: CrmLead; ret: string; today: string; ready: boolean }) {
+function LeadCard({ l, ret, today, ready, editor }: { l: CrmLead; ret: string; today: string; ready: boolean; editor: boolean }) {
   const wa = normalizePhone(l.phone) ?? l.phone.replace(/\D/g, "");
   const late = !!l.follow_up_on && l.follow_up_on < today;
   const act = "inline-flex min-h-[44px] items-center rounded-full border border-line px-4 text-sm font-bold";
@@ -87,7 +89,7 @@ function LeadCard({ l, ret, today, ready }: { l: CrmLead; ret: string; today: st
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={`tel:+${wa}`} className={act}>Call</a>
         <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi ${l.name.split(" ")[0]}, this is Fitness 7. Thanks for getting in touch! When would you like to come in for a free session?`)}`} target="_blank" rel="noreferrer" className={act}>WhatsApp</a>
-        {l.status !== "joined" ? <Link href={`/admin/members/new?name=${encodeURIComponent(l.name)}&phone=${encodeURIComponent(l.phone)}`} className={act}>Make a member</Link> : null}
+        {editor && l.status !== "joined" ? <Link href={`/admin/members/new?name=${encodeURIComponent(l.name)}&phone=${encodeURIComponent(l.phone)}`} className={act}>Make a member</Link> : null}
       </div>
       <details className="mt-3 border-t border-line pt-3" open={l.status === "new"}>
         <summary className="cursor-pointer text-sm font-semibold">Update{l.events.length ? ` and history (${l.events.length})` : ""}</summary>

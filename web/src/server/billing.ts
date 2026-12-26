@@ -236,7 +236,11 @@ export async function voidPayment(id: string) {
   const a = admin();
   if (!a) return { ok: false as const, error: "Supabase isn't configured." };
   const { error } = await a.rpc("void_payment", { p_payment: id });
-  return error ? { ok: false as const, error: error.message } : { ok: true as const };
+  if (error) return { ok: false as const, error: error.message };
+  // Voiding someone's only payment leaves a plan name with no end date, which showed as an active plan.
+  const { data: p } = await a.from("payments").select("member_id").eq("id", id).maybeSingle();
+  if (p) await a.from("members").update({ plan_id: null, plan_name: null }).eq("id", (p as { member_id: string }).member_id).is("renews_on", null);
+  return { ok: true as const };
 }
 
 /**

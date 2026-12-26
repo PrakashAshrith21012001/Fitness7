@@ -6,6 +6,7 @@ import type { StaffRole } from "@f7/content";
 import { can, currentStaff, type Staff } from "@/server/admin-auth";
 import { istToday } from "@/server/admin-data";
 import { addDeskMember, recordPayment, voidPayment } from "@/server/billing";
+import { markJoined } from "@/server/crm";
 import { endFor, isIso, normalizePhone, PAY_METHODS, planById, planMonths } from "@/lib/billing";
 
 /** Renewals & billing writes. Same pattern as actions.ts: role check → validate → write → redirect with ?ok/?error. */
@@ -17,7 +18,8 @@ function back(path: string, q: Record<string, string>): never {
 }
 async function requireRole(min: StaffRole): Promise<Staff> {
   const { staff } = await currentStaff();
-  if (!can(staff, min)) redirect("/admin/login?error=role");
+  if (!staff) redirect("/admin/login?error=expired");
+  if (!can(staff, min)) redirect("/admin?error=role");
   return staff!;
 }
 
@@ -72,6 +74,8 @@ export async function addMemberAction(fd: FormData) {
   if (!phone) back("/admin/members/new", { error: "Enter a 10-digit Indian mobile number." });
   const added = await addDeskMember(name, phone);
   if (!added.ok) back("/admin/members/new", { error: added.error });
+  await markJoined(phone, staff.name);
+  revalidatePath("/admin/leads");
   revalidatePath("/admin/members");
   const ret = `/admin/members/${added.id}`;
   if (!str(fd, "plan_id")) back(ret, { ok: added.existed ? "They were already a member — opened their profile." : "Member added. Record their payment when they pay." });

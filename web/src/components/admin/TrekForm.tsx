@@ -92,7 +92,7 @@ export function TrekForm({ trek, action }: { trek: TrekRow | null; action: (fd: 
         <section className="rounded-2xl border border-line bg-surface p-5 space-y-4">
           <h2 className="font-display text-lg font-bold">The trek</h2>
           <Field label="Title">
-            <input name="title" defaultValue={t?.title ?? ""} required maxLength={80} placeholder="Yercaud Sunrise Climb" className={inputCls} />
+            <input name="title" defaultValue={t?.title ?? ""} required minLength={3} maxLength={80} placeholder="Yercaud Sunrise Climb" className={inputCls} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Place">

@@ -16,7 +16,8 @@ function back(path: string, q: Record<string, string>): never {
 }
 async function requireRole(min: StaffRole) {
   const { staff } = await currentStaff();
-  if (!can(staff, min)) redirect("/admin/login?error=role");
+  if (!staff) redirect("/admin/login?error=expired");
+  if (!can(staff, min)) redirect("/admin?error=role");
   return staff!;
 }
 

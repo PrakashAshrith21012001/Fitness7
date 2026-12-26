@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { SubmitButton } from "./SubmitButton";
 
 /** Small, boring building blocks for /admin — same tokens as the site, nothing new. */
 
@@ -41,14 +42,15 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function Button({ children, variant = "green", className, ...rest }: { children: ReactNode; variant?: "green" | "outline" | "danger" | "ghost"; className?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const base = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 font-bold transition-colors disabled:opacity-50";
+export function Button({ children, variant = "green", className, confirm, ...rest }: { children: ReactNode; variant?: "green" | "outline" | "danger" | "ghost"; className?: string; confirm?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const base = "inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 font-bold transition-colors disabled:opacity-50";
   const v = {
     green: "btn-green text-on-accent",
     outline: "border border-line text-white hover:border-lime/50",
     danger: "border border-red-400/40 tone-red hover:bg-red-400/10",
     ghost: "text-lime hover:underline",
   }[variant];
+  if (rest.type === "submit") return <SubmitButton {...rest} confirm={confirm} className={cn(base, v, className)}>{children}</SubmitButton>;
   return (
     <button className={cn(base, v, className)} {...rest}>
       {children}
