@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { longDate, shortDate } from "@f7/content";
 import { overview } from "@/server/admin-data";
+import { followUpsDue } from "@/server/crm";
 import { atRisk, duesBoard, plansRunning, renewalStats } from "@/server/billing";
 import { inr } from "@/lib/billing";
 import { supabaseConfigured } from "@/server/supabase";
@@ -12,7 +13,7 @@ const time = (iso: unknown) => new Date(String(iso)).toLocaleTimeString("en-IN",
 
 /** /admin — the day at a glance, with a link into everything. */
 export default async function AdminHome() {
-  const [o, s, dues, risk, running] = await Promise.all([overview(), renewalStats(), duesBoard(), atRisk(), plansRunning()]);
+  const [o, s, dues, risk, running, follow] = await Promise.all([overview(), renewalStats(), duesBoard(), atRisk(), plansRunning(), followUpsDue()]);
   const toSend = dues.members.filter((m) => m.remindable).length;
   const rate = s.due ? Math.round((s.renewed / s.due) * 100) : null;
   return (
@@ -20,6 +21,10 @@ export default async function AdminHome() {
       <header>
         <p className="text-xs tracking-[0.18em] uppercase text-lime font-bold">Today</p>
         <h1 className="font-display text-3xl font-bold mt-1">{longDate(o.today)}</h1>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/admin/attendance-screen" className="btn-green min-h-[44px] px-5">Open check-in QR</Link>
+          <Link href="/admin/members/new" className="inline-flex min-h-[44px] items-center rounded-full border border-line px-5 text-sm font-bold">Add member</Link>
+        </div>
         {!supabaseConfigured ? <p className="text-sm tone-amber mt-2">Supabase isn't configured on this server — nothing to show yet.</p> : null}
       </header>
 
@@ -27,14 +32,14 @@ export default async function AdminHome() {
         <Stat label="Checked in" value={o.checkins.length} sub="today" />
         <Stat label="Plans running" value={running} sub={`of ${o.members} members · ${o.active30} visited in 30 days`} />
         <Stat label="Collected today" value={inr(s.collectedToday)} sub={`${inr(s.collectedMonth)} this month`} />
-        <Stat label="New leads" value={o.newLeads} sub="not yet contacted" />
+        <Stat label="New enquiries" value={o.newLeads} sub={follow ? `${follow} to follow up today` : "not yet contacted"} />
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <Card title={`Checked in today · ${o.checkins.length}`} action={<Link href="/admin/members" className="text-sm text-lime underline">All members</Link>}>
+        <Card title={`Checked in today · ${o.checkins.length}`} action={<Link href="/admin/attendance" className="text-sm text-lime underline">Open attendance</Link>}>
           {o.checkins.length ? (
             <ul className="divide-y divide-line">
-              {o.checkins.map((r, i) => (
+              {o.checkins.slice(-8).reverse().map((r, i) => (
                 <li key={i} className="flex items-center justify-between py-2.5">
                   <div>
                     <p className="font-semibold">{m(r).name || "—"}</p>

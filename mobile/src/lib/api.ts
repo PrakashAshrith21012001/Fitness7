@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { accessToken } from "./supabase";
 
 /**
@@ -5,7 +6,9 @@ import { accessToken } from "./supabase";
  * EXPO_PUBLIC_API_URL points at the deployed site (Render) — see mobile/.env.
  */
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+const onOurSite = Platform.OS === "web" && typeof window !== "undefined" && window.location.pathname.startsWith("/app");
+/** The browser version is served by the site itself, so it talks to whichever address it was opened on. */
+export const API_URL = onOurSite ? window.location.origin : (process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") ?? "");
 export const apiConfigured = !!API_URL;
 
 export class ApiError extends Error {

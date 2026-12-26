@@ -107,26 +107,9 @@ export function Row({
 }) {
   const colors = useColors();
   const tint = danger ? colors.danger : colors.lime;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityLabel={value ? `${label}: ${value}` : label}
-      style={({ pressed }) => [
-        {
-          minHeight: 56,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 14,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          borderTopWidth: first ? 0 : 1,
-          borderTopColor: colors.line,
-        },
-        pressed && onPress && { backgroundColor: colors.surface2 },
-      ]}
-    >
+  const box: ViewStyle = { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line };
+  const body = (
+    <>
       {icon ? <Ionicons name={icon} size={20} color={tint} /> : null}
       <View style={{ flex: 1 }}>
         <Body size="title" muted={false} style={[{ fontWeight: "500" }, danger && { color: colors.danger }]}>
@@ -139,6 +122,13 @@ export function Row({
         ) : null}
       </View>
       {right ?? (onPress ? <Ionicons name="chevron-forward" size={16} color={colors.muted} /> : null)}
+    </>
+  );
+  // A row that only holds a switch is not a button itself, or the switch reads as switched off for good.
+  if (!onPress) return <View style={box}>{body}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={value ? `${label}: ${value}` : label} style={({ pressed }) => [box, pressed && { backgroundColor: colors.surface2 }]}>
+      {body}
     </Pressable>
   );
 }

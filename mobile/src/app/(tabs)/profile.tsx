@@ -166,7 +166,7 @@ export default function Profile() {
       </View>
 
       <Group title="Your training">
-        <Row first icon="location-outline" label="Check in" value="Member code + today's visit" onPress={() => router.push("/checkin")} />
+        <Row first icon="location-outline" label="Check in" value="Scan the QR at the desk" onPress={() => router.push("/checkin")} />
         <Row icon="trending-up-outline" label="Progress" value="Attendance and body weight" onPress={() => router.push("/progress")} />
       </Group>
 
@@ -176,7 +176,8 @@ export default function Profile() {
       </Group>
 
       <Group title="Help">
-        <Row first icon="chatbubble-ellipses-outline" label="Ask F7" value="Hours, prices, treks — instant answers" onPress={() => router.push("/chat")} />
+        <Row first icon="help-circle-outline" label="Help" value="Answers about check-in, fees and training" onPress={() => router.push("/help")} />
+        <Row icon="chatbubble-ellipses-outline" label="Ask F7" value="Hours, prices, treks — instant answers" onPress={() => router.push("/chat")} />
         <Row icon="logo-whatsapp" label="WhatsApp the gym" value="A person replies during opening hours" onPress={() => Linking.openURL(wa.general()).catch(() => {})} />
         <Row icon="location-outline" label="Visit" value="Directions, hours, coaches" onPress={() => router.push("/visit")} />
       </Group>

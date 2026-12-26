@@ -14,6 +14,7 @@ import { DevicesSheet, GoalSheet, TrackHealthCard, WeeksActiveSheet } from "@/co
 import { PressScale } from "@/components/motion";
 import { GAP, SCREEN_W, referText, shareText } from "@/components/FitnessShared";
 import { TodayTile } from "@/components/TodayTile";
+import { ActionSheet, HoldMenu, type Action } from "@/components/parts";
 import { MuscleMap } from "@/components/MuscleMap";
 import { classPhoto, photo } from "@/lib/photos";
 
@@ -55,6 +56,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
     router.push(href as never);
   };
   const [sheetOpen, setSheetOpen] = useState<null | "weeks" | "goal" | "devices">(null);
+  const [picked, setPicked] = useState<Booking | null>(null);
   const { member } = useSession();
   const { upcoming, past, cancel, workoutsTotal, weeksActive, thisWeek, musclesFor, attendedIn, memories } = useBookings();
   const [offset, setOffset] = useState(0);
@@ -95,6 +97,13 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
     const head = date === t0 ? "TODAY" : date === addDays(t0, 1) ? "TOMORROW" : `${d.getDate()} ${MON[d.getMonth()].slice(0, 1)}${MON[d.getMonth()].slice(1).toLowerCase()}, ${DAYS[d.getDay()]}`;
     return `${head} • ${to12(time)}`;
   };
+
+  const actionsFor = (b: Booking): Action[] => [
+    ...(b.date === t0 ? [{ label: "Scan to check in", icon: "qr-code-outline" as const, onPress: () => go("/scan") }] : []),
+    { label: "Open class", icon: "barbell-outline", onPress: () => go(`/booking/${b.id}`) },
+    { label: "Invite a friend", icon: "share-social-outline", onPress: () => shareText(`Join me for ${className(b.classId)} at ${brand.name} on ${dm(b.date)} at ${to12(b.time)}. ${referText(member?.name)}`) },
+    { label: "Cancel class", icon: "close-circle-outline", danger: true, onPress: () => void cancel(b.id) },
+  ];
 
   const weekTitle = offset === 0 ? "This Week" : offset === -1 ? "Previous Week" : "Week";
   const myCount = thisWeek.done;
@@ -174,7 +183,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           <View key={date}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
               <H size={16}>{groupLabel(date, list[0].time)}</H>
-              <Pressable onPress={() => go(`/booking/${list[0].id}`)} accessibilityRole="button" accessibilityLabel="Options" hitSlop={10}>
+              <Pressable onPress={() => setPicked(list[0])} accessibilityRole="button" accessibilityLabel="Class options" hitSlop={14}>
                 <Ionicons name="ellipsis-horizontal" size={18} color={colors.white} />
               </Pressable>
             </View>
@@ -182,8 +191,10 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
               {list.map((b) => {
                 const w = workoutFor(b.classId, new Date(b.date + "T12:00:00").getDay());
                 return (
-                  <Pane key={b.id} padding={0} style={{ overflow: "hidden" }}>
-                    <Pressable onPress={() => go(`/booking/${b.id}`)} accessibilityRole="button" accessibilityLabel={`${className(b.classId)} ${w.focus}, ${to12(b.time)}`} style={{ flexDirection: "row", gap: 14, padding: 12 }}>
+                  <HoldMenu key={b.id} actions={actionsFor(b)} label={`Options for ${className(b.classId)}`}>
+                  {(open) => (
+                  <Pane padding={0} style={{ overflow: "hidden" }}>
+                    <Pressable onPress={() => go(`/booking/${b.id}`)} onLongPress={open} delayLongPress={320} accessibilityHint="Press and hold for options" accessibilityRole="button" accessibilityLabel={`${className(b.classId)} ${w.focus}, ${to12(b.time)}`} style={{ flexDirection: "row", gap: 14, padding: 12 }}>
                       <View style={{ width: 64, height: 64, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2 }}>
                         <Image source={classPhoto(b.classId)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
                       </View>
@@ -204,6 +215,8 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
                       </Pressable>
                     </View>
                   </Pane>
+                  )}
+                  </HoldMenu>
                 );
               })}
             </View>
@@ -345,6 +358,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
         </Pane>
       </View>
 
+      <ActionSheet open={!!picked} title={picked ? `${className(picked.classId)}, ${groupLabel(picked.date, picked.time).toLowerCase().replace(" • ", " at ")}` : ""} actions={picked ? actionsFor(picked) : []} onClose={() => setPicked(null)} />
       <WeeksActiveSheet open={sheetOpen === "weeks"} onClose={() => setSheetOpen(null)} />
       <GoalSheet open={sheetOpen === "goal"} onClose={() => setSheetOpen(null)} />
       <DevicesSheet open={sheetOpen === "devices"} onClose={() => setSheetOpen(null)} />

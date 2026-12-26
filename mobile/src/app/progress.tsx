@@ -1,17 +1,22 @@
 import { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { fmtKcal, shortDate, wa } from "@f7/content";
-import { radius, type } from "@/theme";
-import { useColors } from "@/theme/ThemeProvider";
+import { radius } from "@/theme";
+import { useColors, useTheme } from "@/theme/ThemeProvider";
 import { useSession, today } from "@/state/session";
 import { useFood } from "@/state/food";
 import { useDay } from "@/state/day";
 import { targetFor } from "@/components/TargetCard";
 import { Body, Card, Display, Eyebrow, LimeButton } from "@/components/ui";
 import { Screen } from "@/components/Screen";
+import { Sheet } from "@/components/Sheet";
+import { WheelPicker } from "@/components/parts";
 import { WeekStrip } from "@/components/WeekStrip";
+
+const KG = Array.from({ length: 171 }, (_, i) => i + 30);
+const TENTHS = Array.from({ length: 10 }, (_, i) => i);
 
 /**
  * Progress. Two numbers a member actually cares about — how often they came,
@@ -20,10 +25,13 @@ import { WeekStrip } from "@/components/WeekStrip";
  */
 export default function Progress() {
   const colors = useColors();
+  const { theme } = useTheme();
   const { member, logWeight } = useSession();
   const { totals } = useFood();
   const { waterMl, waterGoal, glassMl, burned, activeMinutes } = useDay();
-  const [kg, setKg] = useState("");
+  const [wheel, setWheel] = useState(false);
+  const [whole, setWhole] = useState(65);
+  const [tenth, setTenth] = useState(0);
   if (!member) return null;
 
   // Last 7 days of energy, oldest first
@@ -55,15 +63,13 @@ export default function Progress() {
     return (Date.now() - dt.getTime()) / 86400000 <= 30;
   }).length;
 
-  const valid = /^\d{2,3}(\.\d)?$/.test(kg) && Number(kg) >= 30 && Number(kg) <= 250;
-  const outOfRange = kg.length >= 2 && !valid && !kg.endsWith(".");
-  // A 5 kg swing since the last weigh-in is almost always a typo — say so, don't block.
-  const jump = valid && latest ? Math.abs(Number(kg) - latest.kg) : 0;
+  const kg = whole + tenth / 10;
+  // A 5 kg swing since the last weigh-in is almost always a slip. Say so, don't block.
+  const jump = latest ? Math.abs(kg - latest.kg) : 0;
   const save = async () => {
-    if (!valid) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    await logWeight(Number(kg));
-    setKg("");
+    await logWeight(Math.round(kg * 10) / 10);
+    setWheel(false);
   };
 
   return (
@@ -162,53 +168,7 @@ export default function Progress() {
           </Body>
         )}
 
-        <View style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: "row",
-              alignItems: "center",
-              minHeight: 50,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: colors.line,
-              backgroundColor: colors.surface2,
-              paddingHorizontal: 14,
-            }}
-          >
-            <TextInput
-              value={kg}
-              onChangeText={(v) => { const [i, ...r] = v.replace(/,/g, ".").replace(/[^\d.]/g, "").split("."); setKg((r.length ? `${i}.${r.join("").slice(0, 1)}` : i).slice(0, 5)); }}
-              keyboardType="decimal-pad"
-              placeholder={latest ? String(latest.kg) : "72.5"}
-              placeholderTextColor={colors.muted}
-              accessibilityLabel="Weight in kilograms"
-              returnKeyType="done"
-              onSubmitEditing={save}
-              style={{ flex: 1, color: colors.white, ...type.title, paddingVertical: 12 }}
-            />
-            <Body size="small">kg</Body>
-          </View>
-          <Pressable
-            onPress={save}
-            disabled={!valid}
-            accessibilityRole="button"
-            accessibilityLabel="Save weight"
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: radius.md,
-              backgroundColor: colors.green,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: valid ? 1 : 0.45,
-            }}
-          >
-            <Ionicons name="checkmark" size={24} color={colors.onAccent} />
-          </Pressable>
-        </View>
-        {outOfRange ? <Body size="micro" style={{ marginTop: 8, color: colors.danger }}>Enter a weight between 30 and 250 kg, e.g. 72.5</Body> : null}
-        {jump >= 5 ? <Body size="micro" style={{ marginTop: 8, color: colors.danger }}>That's {jump.toFixed(1)} kg from your last weigh-in — double-check before saving.</Body> : null}
+        <LimeButton label="Log today's weight" icon="scale-outline" onPress={() => { const k = latest?.kg ?? 65; setWhole(Math.floor(k)); setTenth(Math.round((k % 1) * 10) % 10); setWheel(true); }} style={{ marginTop: 18 }} />
         {member.weights.some((w) => w.date === today()) ? (
           <Body size="micro" style={{ marginTop: 8 }}>
             Logged today · Saving again replaces it
@@ -294,6 +254,19 @@ export default function Progress() {
       </Card>
 
       <LimeButton label="Ask a coach about your numbers" icon="logo-whatsapp" variant="outline" href={wa.general()} style={{ marginTop: 16 }} />
+      <Sheet open={wheel} onClose={() => setWheel(false)} bg={theme === "dark" ? "#141a33" : "#ffffff"}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+          <Display size="h2">Today's weight</Display>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 }}>
+            <WheelPicker label="Kilograms" items={KG} value={whole} onChange={setWhole} />
+            <Display size="h1">.</Display>
+            <WheelPicker label="Tenths of a kilogram" items={TENTHS} value={tenth} onChange={setTenth} width={72} />
+            <Body size="title">kg</Body>
+          </View>
+          <Body size="small" style={{ minHeight: 20, marginTop: 12, textAlign: "center", color: colors.gold }}>{jump >= 5 ? `That's ${jump.toFixed(1)} kg from your last entry. Is it right?` : ""}</Body>
+          <LimeButton label={`Save ${kg.toFixed(1)} kg`} onPress={save} style={{ marginTop: 8 }} />
+        </View>
+      </Sheet>
     </Screen>
   );
 }

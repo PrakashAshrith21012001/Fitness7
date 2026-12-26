@@ -121,7 +121,8 @@ type Ctx = {
   cancelPending: () => void;
   signOut: () => Promise<void>;
   update: (patch: Partial<Member>) => Promise<void>;
-  checkIn: () => Promise<boolean>;
+  /** Remember today's visit on this phone after the server accepted the scan. */
+  recordCheckIn: () => Promise<void>;
   logWeight: (kg: number) => Promise<void>;
   toggleFollow: (classId: string) => Promise<void>;
   toggleReserve: (trekId: string) => Promise<void>;
@@ -291,7 +292,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const ops: Op[] = [];
         const rp = toRowPatch(profile);
         if (rp) ops.push(rp);
-        local.checkins.filter((d) => !server.checkins.includes(d)).forEach((date) => ops.push({ kind: "checkin.add", date }));
         local.weights.filter((w) => !server.weights.some((s) => s.date === w.date)).forEach((w) => ops.push({ kind: "weight.upsert", date: w.date, kg: w.kg }));
         local.followed.filter((id) => !server.followed.includes(id)).forEach((classId) => ops.push({ kind: "follow.set", classId, on: true }));
         local.reserved.filter((id) => !server.reserved.includes(id)).forEach((trekId) => ops.push({ kind: "reserve.set", trekId, on: true }));
@@ -428,17 +428,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [persist, push],
   );
 
-  const checkIn = useCallback(async () => {
+  const recordCheckIn = useCallback(async () => {
     const m = memberRef.current;
-    if (!m) return false;
     const t = today();
-    if (m.checkins.includes(t)) return false;
+    if (!m || m.checkins.includes(t)) return;
     const checkins = [...m.checkins, t];
-    const next = { ...m, checkins, streakWeeks: streakFrom(checkins) };
-    await persist(next);
-    push(next, { kind: "checkin.add", date: t });
-    return true;
-  }, [persist, push]);
+    await persist({ ...m, checkins, streakWeeks: streakFrom(checkins) });
+  }, [persist]);
 
   const logWeight = useCallback(
     async (kg: number) => {
@@ -478,8 +474,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<Ctx>(
-    () => ({ ready, member, signIn, pendingPhone, verifyCode, cancelPending, signOut, update, checkIn, logWeight, toggleFollow, toggleReserve }),
-    [ready, member, signIn, pendingPhone, verifyCode, cancelPending, signOut, update, checkIn, logWeight, toggleFollow, toggleReserve],
+    () => ({ ready, member, signIn, pendingPhone, verifyCode, cancelPending, signOut, update, recordCheckIn, logWeight, toggleFollow, toggleReserve }),
+    [ready, member, signIn, pendingPhone, verifyCode, cancelPending, signOut, update, recordCheckIn, logWeight, toggleFollow, toggleReserve],
   );
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

@@ -14,3 +14,6 @@ mobile/expo-env.d.ts
 .staging/
 Gym.zip
 Gym/
+
+# the exported browser app must keep its icon fonts, which sit in folders called "build"
+!web/public/app/**/build/

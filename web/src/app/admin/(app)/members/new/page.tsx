@@ -14,8 +14,8 @@ export const metadata: Metadata = { title: "Add member" };
  * required; if they pay now, the first plan and receipt are created too. When
  * they later install the app and sign in with this number, it's the same account.
  */
-export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function NewMemberPage({ searchParams }: { searchParams: Promise<{ error?: string; name?: string; phone?: string }> }) {
+  const { error, name, phone } = await searchParams;
   const { staff } = await currentStaff();
   if (!can(staff, "admin")) redirect("/admin/members");
   const today = istToday();
@@ -35,10 +35,10 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
         <Card title="Who">
           <div className="grid gap-3">
             <Field label="Name">
-              <input name="name" required minLength={2} maxLength={60} autoComplete="off" className={inputCls} />
+              <input name="name" required minLength={2} maxLength={60} autoComplete="off" defaultValue={name?.slice(0, 60)} className={inputCls} />
             </Field>
             <Field label="Mobile number" hint="10 digits. Reminders and receipts go to this WhatsApp.">
-              <input name="phone" required inputMode="tel" placeholder="98765 43210" className={inputCls} />
+              <input name="phone" required inputMode="tel" placeholder="98765 43210" defaultValue={phone?.slice(0, 20)} className={inputCls} />
             </Field>
           </div>
         </Card>

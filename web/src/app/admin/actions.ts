@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { LeadStatus, StaffRole, TrekStatus } from "@f7/content";
+import type { StaffRole, TrekStatus } from "@f7/content";
 import { plans, trekSlug } from "@f7/content";
 import { admin } from "@/server/supabase";
 import { AT_COOKIE, RT_COOKIE, can, cookieOpts, createStaff, currentStaff, signInStaff, type Staff } from "@/server/admin-auth";
@@ -177,22 +177,6 @@ export async function deleteNoteAction(fd: FormData) {
   if (a && noteId) await a.from("member_notes").delete().eq("id", noteId);
   revalidatePath(`/admin/members/${id}`);
   back(`/admin/members/${id}`, { ok: "Note removed." });
-}
-
-/* ---------------- leads ---------------- */
-
-export async function updateLeadAction(fd: FormData) {
-  await requireRole("coach");
-  const a = admin();
-  const id = str(fd, "id", 80);
-  const status = str(fd, "status") as LeadStatus;
-  const note = str(fd, "note", 500);
-  const ret = str(fd, "return", 120) || "/admin/leads";
-  if (!a || !id || !["new", "contacted", "joined", "lost"].includes(status)) back(ret, { error: "Bad request." });
-  const { error } = await a.from("leads").update({ status, note: note || null, updated_at: new Date().toISOString() }).eq("id", id);
-  revalidatePath("/admin/leads");
-  revalidatePath("/admin");
-  back(ret, error ? { error: error.message } : { ok: "Saved." });
 }
 
 /* ---------------- announcements ---------------- */

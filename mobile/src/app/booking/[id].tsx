@@ -96,13 +96,12 @@ export default function BookingPage() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { byId, setReminder, cancel, markAttendance } = useBookings();
-  const { member, checkIn } = useSession();
+  const { byId, setReminder, cancel } = useBookings();
+  const { member } = useSession();
   const booking = byId(id ?? "");
   const [wodOpen, setWodOpen] = useState(false);
   const [facOpen, setFacOpen] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [marked, setMarked] = useState(false);
 
   const cls = classes.find((c) => c.id === booking?.classId);
   const workout = useMemo(() => (booking ? workoutById(booking.workoutId) : undefined), [booking]);
@@ -121,7 +120,7 @@ export default function BookingPage() {
   const [h, m] = hm(booking.time);
   const cutoff = fmtTime((h - 1 + 24) % 24, m);
   const buddies = squad.filter((s) => booking.buddies.includes(s.id));
-  const attended = booking.status === "attended" || marked;
+  const attended = booking.status === "attended";
   const tag = attended ? { label: "Completed", tone: "green" as const } : booking.status === "cancelled" ? { label: "Cancelled", tone: "muted" as const } : booking.status === "dropped" ? { label: "Dropped", tone: "muted" as const } : { label: "Confirmed", tone: "green" as const };
   const firstName = (member?.name ?? "Member").split(" ")[0];
   const tints = ["#f8d7e8", "#cfe4ff", "#ffe3c9", "#d5f5e3"];
@@ -134,13 +133,6 @@ export default function BookingPage() {
       return;
     }
     await Share.share({ message: text }).catch(() => {});
-  };
-
-  const attend = async () => {
-    await markAttendance(booking.id);
-    await checkIn().catch(() => false);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setMarked(true);
   };
 
   const doCancel = async () => {
@@ -334,11 +326,10 @@ export default function BookingPage() {
         {attended ? (
           <CultButton label="Attended ✓" variant="green" icon="checkmark" onPress={() => router.push("/activities")} />
         ) : booking.status === "confirmed" ? (
-          <CultButton label="Mark attendance" variant="white" onPress={attend} />
+          <CultButton label="Scan to check in" icon="qr-code" variant="white" onPress={() => router.push("/scan")} />
         ) : (
           <CultButton label="Book again" variant="pink" onPress={() => router.push(`/class/${cls.id}`)} />
         )}
-        {marked ? <P style={{ textAlign: "center", marginTop: 8, color: colors.success }}>Attendance marked — see you on the floor.</P> : null}
       </View>
     </View>
   );

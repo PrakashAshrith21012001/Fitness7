@@ -1,5 +1,5 @@
 import "server-only";
-import type { AdminMemberSummary, AnnouncementRow, LeadStatus, MemberNoteRow, MemberRow, StaffRow, TrekRow } from "@f7/content";
+import type { AdminMemberSummary, AnnouncementRow, MemberNoteRow, MemberRow, StaffRow, TrekRow } from "@f7/content";
 import { admin } from "./supabase";
 import { reservedCounts } from "./treks";
 import { estimateInr } from "./owner";
@@ -124,19 +124,6 @@ export async function getMemberProfile(id: string) {
     reservations: (r.data ?? []) as { trek_id: string; status: string; created_at: string }[],
     notes: (n.data ?? []) as MemberNoteRow[],
   };
-}
-
-/* ---------------- leads ---------------- */
-
-export type LeadRowFull = { id: string; name: string; phone: string; interest: string | null; message: string | null; source: string; status: LeadStatus; note: string | null; created_at: string; updated_at: string };
-
-export async function listLeads(status: LeadStatus | "all"): Promise<LeadRowFull[]> {
-  const a = admin();
-  if (!a) return [];
-  let q = a.from("leads").select("*").order("created_at", { ascending: false }).limit(300);
-  if (status !== "all") q = q.eq("status", status);
-  const { data } = await q;
-  return (data as LeadRowFull[]) ?? [];
 }
 
 /* ---------------- announcements / staff ---------------- */

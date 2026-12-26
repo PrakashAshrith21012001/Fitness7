@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Pressable, Switch, TextInput, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -10,6 +10,7 @@ import { useSession, prettyPhone, type Goal, type Slot } from "@/state/session";
 import { isConfigured } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { Body, Display } from "@/components/ui";
+import { Toggle } from "@/components/parts";
 import { Group, Row, Screen } from "@/components/Screen";
 import { Chips, Segmented } from "@/components/Pickers";
 import { NumbersForm, type Numbers } from "@/components/NumbersForm";
@@ -81,14 +82,7 @@ export default function Settings() {
   };
 
   const sw = (value: boolean, onChange: (v: boolean) => void, label: string) => (
-    <Switch
-      value={value}
-      onValueChange={onChange}
-      accessibilityLabel={label}
-      trackColor={{ false: colors.line, true: colors.green }}
-      thumbColor="#ffffff"
-      ios_backgroundColor={colors.line}
-    />
+    <Toggle value={value} onChange={onChange} label={label} />
   );
 
   return (
@@ -208,7 +202,8 @@ export default function Settings() {
       </Group>
 
       <Group title="Support">
-        <Row first icon="chatbubble-ellipses-outline" label="Ask F7" value="Instant answers from the gym" onPress={() => router.push("/chat")} />
+        <Row first icon="help-circle-outline" label="Help" value="Search common questions" onPress={() => router.push("/help")} />
+        <Row icon="chatbubble-ellipses-outline" label="Ask F7" value="Instant answers from the gym" onPress={() => router.push("/chat")} />
         <Row icon="logo-whatsapp" label="WhatsApp" value={contact.phoneDisplay} onPress={() => Linking.openURL(wa.general()).catch(() => {})} />
         <Row icon="call-outline" label="Call the gym" value={contact.phoneDisplay} onPress={() => Linking.openURL(telLink()).catch(() => {})} />
         <Row icon="location-outline" label="Visit & hours" onPress={() => router.push("/visit")} />

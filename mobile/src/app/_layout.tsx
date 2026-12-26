@@ -82,6 +82,8 @@ function Gate() {
         <Stack.Screen name="visit" options={slide} />
         <Stack.Screen name="chat" options={modal} />
         <Stack.Screen name="checkin" options={modal} />
+        <Stack.Screen name="scan" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+        <Stack.Screen name="help" options={slide} />
         <Stack.Screen name="progress" options={slide} />
         <Stack.Screen name="upgrade/[plan]" options={modal} />
         <Stack.Screen name="upgrade/success" options={{ animation: "fade" }} />

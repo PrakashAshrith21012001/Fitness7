@@ -18,7 +18,7 @@ import { supabase } from "./supabase";
 export type Op =
   | { kind: "member.update"; patch: Partial<Omit<MemberRow, "id" | "created_at" | "updated_at">> }
   | { kind: "prefs.update"; prefs: Omit<NotificationPrefsRow, "member_id"> }
-  | { kind: "checkin.add"; date: string }
+  | { kind: "checkin.add"; date: string } // no longer sent: visits are proved by the QR
   | { kind: "weight.upsert"; date: string; kg: number }
   | { kind: "follow.set"; classId: string; on: boolean }
   | { kind: "reserve.set"; trekId: string; on: boolean }
@@ -106,7 +106,7 @@ async function apply(op: QueuedOp): Promise<{ error: { code?: string; message?: 
     case "prefs.update":
       return c.from("notification_prefs").upsert({ member_id: m, ...op.prefs });
     case "checkin.add":
-      return c.from("checkins").upsert({ member_id: m, date: op.date }, { onConflict: "member_id,date", ignoreDuplicates: true });
+      return { error: null }; // left in an old queue: the server is the only one who records visits now
     case "weight.upsert":
       return c.from("weights").upsert({ member_id: m, date: op.date, kg: op.kg }, { onConflict: "member_id,date" });
     case "follow.set":

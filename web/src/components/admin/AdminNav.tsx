@@ -7,11 +7,13 @@ import { cn } from "@/lib/cn";
 
 const ITEMS: { href: string; label: string; min: StaffRole }[] = [
   { href: "/admin", label: "Today", min: "coach" },
+  { href: "/admin/attendance", label: "Attendance", min: "coach" },
+  { href: "/admin/members", label: "Members", min: "coach" },
+  { href: "/admin/leads", label: "Enquiries", min: "coach" },
   { href: "/admin/dues", label: "Dues", min: "coach" },
   { href: "/admin/collections", label: "Collections", min: "admin" },
+  { href: "/admin/reports", label: "Reports", min: "admin" },
   { href: "/admin/treks", label: "Treks", min: "coach" },
-  { href: "/admin/members", label: "Members", min: "coach" },
-  { href: "/admin/leads", label: "Leads", min: "coach" },
   { href: "/admin/announcements", label: "Announcements", min: "admin" },
   { href: "/admin/staff", label: "Staff", min: "owner" },
 ];

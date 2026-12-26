@@ -1,140 +1,137 @@
-import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Share, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Share, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
-import { brand, contact } from "@f7/content";
-import { radius } from "@/theme";
+import { brand, contact, trainers, wa } from "@f7/content";
+import { Linking } from "react-native";
 import { useColors } from "@/theme/ThemeProvider";
-import { useSession, today } from "@/state/session";
+import { prettyPhone, useSession, today } from "@/state/session";
 import { Body, Card, Display, Eyebrow, LimeButton } from "@/components/ui";
 import { Screen } from "@/components/Screen";
 import { WeekStrip } from "@/components/WeekStrip";
+import { AvatarStack, Dialog, Slider, Stars, Tooltip } from "@/components/parts";
+import { lastScan, scanError, sendRating, type Scan } from "@/lib/scan";
 
-/** A short, stable member code from the id — what the desk reads off the phone. */
-export function memberCode(id: string) {
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return `F7-${String(h % 10000).padStart(4, "0")}`;
-}
+const TIP = "f7-tip-scan";
+const EFFORT = ["", "Very easy", "Very easy", "Easy", "Easy", "Moderate", "Moderate", "Hard", "Hard", "Very hard", "All out"];
 
 /**
- * Check-in. One button, one outcome. The code at the top is what a member
- * shows the desk; tapping "I'm here" logs the day and feeds the streak. When
- * the gym installs a QR at the door, the button becomes a scan — the screen
- * around it stays.
+ * Check in: scan the QR at the desk. Afterwards the same screen asks how the
+ * session went. Those ratings are what the owner sees under Reports.
  */
 export default function CheckIn() {
   const colors = useColors();
-  const { member, checkIn } = useSession();
-  const [justDone, setJustDone] = useState(false);
-  const pulse = useRef(new Animated.Value(1)).current;
-
-  const doneToday = !!member?.checkins.includes(today());
+  const router = useRouter();
+  const { done } = useLocalSearchParams<{ done?: string }>();
+  const { member } = useSession();
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [welcome, setWelcome] = useState(false);
+  const [tip, setTip] = useState(false);
+  const [stars, setStars] = useState(0);
+  const [effort, setEffort] = useState(5);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (doneToday) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1.04, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [doneToday, pulse]);
+    void lastScan(today()).then((s) => { setScan(s); if (done === "1" && s) setWelcome(true); });
+    AsyncStorage.getItem(TIP).then((v) => setTip(!v)).catch(() => {});
+  }, [done]);
 
   if (!member) return null;
-
-  const go = async () => {
-    const ok = await checkIn();
-    if (ok) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setJustDone(true);
+  const inToday = !!scan || member.checkins.includes(today());
+  const hideTip = () => { setTip(false); AsyncStorage.setItem(TIP, "1").catch(() => {}); };
+  const rate = async () => {
+    if (!scan || !stars) return;
+    setSending(true);
+    setError("");
+    try {
+      await sendRating(scan, stars, effort);
+      setScan({ ...scan, rated: true });
+    } catch (e) {
+      setError(scanError(e).replace("Ask the desk to mark you in.", "Try again in a moment."));
     }
+    setSending(false);
   };
-
-  const streak = member.streakWeeks;
-  const thisWeek = member.checkins.filter((d) => {
-    const now = new Date(today() + "T12:00:00");
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    return d >= `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
-  }).length;
+  const coaches = trainers.map((t) => t.name.replace(/^Coach\s+/i, ""));
 
   return (
     <Screen title="Check in">
-      <Card style={{ alignItems: "center", paddingVertical: 28 }}>
-        <Eyebrow>Member code</Eyebrow>
-        <Display size="hero" style={{ marginTop: 8, letterSpacing: 2 }}>
-          {memberCode(member.id)}
-        </Display>
-        <Body size="small" style={{ marginTop: 6, textAlign: "center" }}>
-          {member.name} · show this at the desk
-        </Body>
-      </Card>
-
-      <Animated.View style={{ transform: [{ scale: doneToday ? 1 : pulse }], marginTop: 16 }}>
-        {doneToday ? (
-          <View
-            style={{
-              borderRadius: radius.lg,
-              backgroundColor: colors.limeSoft,
-              borderWidth: 1,
-              borderColor: colors.accentBorder,
-              padding: 20,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-            }}
-          >
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="checkmark" size={26} color={colors.onAccent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Body size="title" muted={false} style={{ fontWeight: "700" }}>
-                {justDone ? "Checked in. Go climb." : "You're already in today."}
-              </Body>
-              <Body size="small">
-                {thisWeek} {thisWeek === 1 ? "session" : "sessions"} this week · {streak}-week streak
-              </Body>
-            </View>
+      {inToday ? (
+        <Card accent style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="checkmark" size={26} color="#07130c" />
           </View>
-        ) : (
-          <LimeButton label="I'm here — check in" icon="location" onPress={go} style={{ paddingVertical: 20 }} />
-        )}
-      </Animated.View>
+          <View style={{ flex: 1 }}>
+            <Body size="title" muted={false} style={{ fontWeight: "700" }}>You're in today</Body>
+            <Body size="small">{scan ? `Visit ${scan.visits} this month` : `${member.checkins.length} visits so far`}</Body>
+          </View>
+        </Card>
+      ) : (
+        <Card style={{ paddingTop: 24 }}>
+          <Display size="h2">Scan when you walk in</Display>
+          <Body style={{ marginTop: 6, marginBottom: 20 }}>The QR is on the screen at the front desk.{member.phone ? ` You'll be checked in as ${prettyPhone(member.phone)}.` : ""}</Body>
+          <Tooltip show={tip} onHide={hideTip} text="Tap here, then point at the QR">
+            <LimeButton label="Scan to check in" icon="qr-code" onPress={() => { hideTip(); router.push("/scan"); }} style={{ paddingVertical: 20 }} />
+          </Tooltip>
+        </Card>
+      )}
+
+      {scan && !scan.rated ? (
+        <Card style={{ marginTop: 16 }}>
+          <Display size="h2">How was the session?</Display>
+          <View style={{ marginTop: 10 }}><Stars value={stars} onChange={setStars} /></View>
+          {stars ? (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 18 }}>
+                <Body muted={false} style={{ fontWeight: "600" }}>How hard was it?</Body>
+                <Text style={{ color: colors.white, fontSize: 28, fontWeight: "800" }}>{effort}<Text style={{ fontSize: 14, fontWeight: "500", color: colors.muted }}>  {EFFORT[effort]}</Text></Text>
+              </View>
+              <Slider value={effort} min={1} max={10} onChange={setEffort} label="How hard was it, 1 to 10" />
+              <LimeButton label={sending ? "Sending" : "Send rating"} disabled={sending} onPress={rate} style={{ marginTop: 14 }} />
+              {error ? <Body size="small" style={{ color: colors.danger, marginTop: 10 }}>{error}</Body> : null}
+            </>
+          ) : null}
+        </Card>
+      ) : scan?.rated ? <Body style={{ marginTop: 16, textAlign: "center" }}>Thanks for rating today's session.</Body> : null}
 
       <Card style={{ marginTop: 16 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <Eyebrow>This week</Eyebrow>
-          <Body size="small" style={{ color: colors.lime, fontWeight: "600" }}>
-            {streak} week{streak === 1 ? "" : "s"} running
-          </Body>
+          {member.streakWeeks ? <Body size="small" style={{ color: colors.lime, fontWeight: "600" }}>{member.streakWeeks} week{member.streakWeeks === 1 ? "" : "s"} running</Body> : null}
         </View>
         <WeekStrip checkins={member.checkins} />
-        <Body size="small" style={{ marginTop: 14 }}>
-          {thisWeek >= 3
-            ? "Three or more a week is where the change happens. Keep it."
-            : thisWeek > 0
-              ? `${3 - thisWeek} more this week keeps the streak honest.`
-              : "One visit this week keeps the streak alive."}
-        </Body>
+      </Card>
+
+      <Card style={{ marginTop: 16 }} onPress={() => void Linking.openURL(wa.general()).catch(() => {})} accessibilityLabel={`Message coaches ${coaches.join(" and ")} on WhatsApp`}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+          <AvatarStack names={coaches} />
+          <View style={{ flex: 1 }}>
+            <Body muted={false} style={{ fontWeight: "700" }}>{coaches.join(" and ")}</Body>
+            <Body size="small">Your coaches. Message them on WhatsApp.</Body>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </View>
       </Card>
 
       <LimeButton
         label="Bring a friend"
         icon="people"
         variant="outline"
-        onPress={() =>
-          Share.share({
-            message: `Come train with me at ${brand.fullName}, ${brand.city}. First session is free — just walk in and say ${member.name.split(" ")[0]} sent you. ${contact.mapsUrl}`,
-          }).catch(() => {})
-        }
+        onPress={() => Share.share({ message: `Come train with me at ${brand.fullName}, ${brand.city}. Your first session is free. ${contact.mapsUrl}` }).catch(() => {})}
         style={{ marginTop: 16 }}
       />
-      <Body size="small" style={{ textAlign: "center", marginTop: 10 }}>
-        Your friend's first session is on the house.
-      </Body>
+
+      <Dialog open={welcome} onClose={() => setWelcome(false)} label="Checked in">
+        {scan ? (
+          <View style={{ alignItems: "center" }}>
+            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}><Ionicons name="checkmark" size={44} color="#07130c" /></View>
+            <Display size="h1" style={{ marginTop: 18, textAlign: "center" }}>{scan.already ? `You're already in, ${scan.name}` : `You're in, ${scan.name}`}</Display>
+            <Body style={{ marginTop: 8, textAlign: "center" }}>Visit {scan.visits} this month. {scan.todayCount === 1 ? "You're the first one in today." : `${scan.todayCount} members have trained today.`}</Body>
+            <LimeButton label="Start training" onPress={() => setWelcome(false)} style={{ marginTop: 22, minWidth: 220 }} />
+          </View>
+        ) : null}
+      </Dialog>
     </Screen>
   );
 }

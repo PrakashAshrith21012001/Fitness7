@@ -2,13 +2,14 @@
   "expo": {
     "name": "Fitness 7",
     "slug": "fitness-7-gym",
+    "owner": "firstgradeinfotech",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fitness7",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#05060A",
-    "primaryColor": "#C8FF1E",
+    "backgroundColor": "#0f1428",
+    "primaryColor": "#8cba3d",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "in.fitness7gym.app",
@@ -17,7 +18,7 @@
     "android": {
       "package": "in.fitness7gym.app",
       "adaptiveIcon": {
-        "backgroundColor": "#05060A",
+        "backgroundColor": "#0f1428",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -34,7 +35,7 @@
       ]
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -42,16 +43,24 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#05060A",
+          "backgroundColor": "#0f1428",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 220
         }
       ],
       [
         "expo-image-picker",
         {
           "photosPermission": "Fitness 7 uses your photos so you can log a meal from a picture.",
-          "cameraPermission": "Fitness 7 uses the camera so you can snap your plate and log a meal.",
+          "cameraPermission": "Fitness 7 uses the camera to read the check-in QR and to snap your meals.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Fitness 7 uses the camera to read the check-in QR and to snap your meals.",
+          "recordAudioAndroid": false,
           "microphonePermission": false
         }
       ]
