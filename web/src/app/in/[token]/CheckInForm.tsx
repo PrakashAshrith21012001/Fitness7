@@ -33,8 +33,11 @@ function Done({ d }: { d: NonNullable<State["done"]> }) {
   const [stars, setStars] = useState(0);
   const [msg, setMsg] = useState("");
   const rate = async (n: number) => {
+    const before = stars;
     setStars(n);
-    const r = await rateAction(d.ratingKey, n);
+    setMsg("Thanks. The coaches will see this.");
+    const r = await rateAction(d.ratingKey, n).catch(() => ({ ok: false, error: "Couldn’t save. Check your internet and tap again." }));
+    if (!r.ok) setStars(before);
     setMsg(r.ok ? "Thanks. The coaches will see this." : r.error ?? "Couldn’t save your rating.");
   };
   return (

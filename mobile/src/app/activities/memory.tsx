@@ -1,4 +1,5 @@
-import { Image, Platform, Pressable, Share, Text, View, useWindowDimensions } from "react-native";
+import { Platform, Pressable, Share, Text, View, useWindowDimensions } from "react-native";
+import { Image } from "@/components/Img";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";

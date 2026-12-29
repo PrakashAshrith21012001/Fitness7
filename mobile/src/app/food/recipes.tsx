@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";

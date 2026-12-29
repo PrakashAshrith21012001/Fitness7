@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image } from "@/components/Img";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { inr, offPct, type Product } from "@f7/content";

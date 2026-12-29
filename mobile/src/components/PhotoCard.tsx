@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Image } from "@/components/Img";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { radius, type } from "@/theme";

@@ -79,5 +79,11 @@ export async function markJoined(phone91: string, by: string) {
   const a = admin();
   if (!a) return;
   const { data } = await a.from("leads").select("id, phone, status").in("status", ["new", "contacted"]).order("created_at", { ascending: false }).limit(1000);
-  for (const l of (data ?? []) as { id: string; phone: string }[]) if (normalizePhone(l.phone) === phone91) await updateLead(l.id, { status: "joined", followUpOn: null, by });
+  const mine = ((data ?? []) as { id: string; phone: string; status: string }[]).filter((l) => normalizePhone(l.phone) === phone91);
+  if (!mine.length) return;
+  const ids = mine.map((l) => l.id);
+  const row = { status: "joined", updated_at: new Date().toISOString() };
+  const { error } = await a.from("leads").update({ ...row, follow_up_on: null, handled_by: by }).in("id", ids);
+  if (missing007(error)) { await a.from("leads").update(row).in("id", ids); return; }
+  await a.from("lead_events").insert(mine.map((l) => ({ lead_id: l.id, kind: "status", body: `${STATUS_LABEL[l.status] ?? l.status} → ${STATUS_LABEL.joined}`, by_name: by })));
 }

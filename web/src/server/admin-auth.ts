@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import type { StaffRole, StaffRow } from "@f7/content";
@@ -61,7 +62,7 @@ export async function refreshStaff(refreshToken: string): Promise<SignInResult> 
 export const cookieOpts = (path = "/") => ({ httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path });
 
 /** Current staff from cookies. `needsRefresh` = the access token is gone/expired but a refresh token exists. */
-export async function currentStaff(): Promise<{ staff: Staff | null; needsRefresh: boolean }> {
+export const currentStaff = cache(async (): Promise<{ staff: Staff | null; needsRefresh: boolean }> => {
   const jar = await cookies();
   // Owner mode (env password) — always available, even without Supabase.
   if (ownerCookieValid(jar.get(OWNER_COOKIE)?.value)) {
@@ -72,9 +73,12 @@ export async function currentStaff(): Promise<{ staff: Staff | null; needsRefres
   const a = admin();
   if (!a) return { staff: null, needsRefresh: false };
   if (at) {
-    const { data } = await a.auth.getUser(at);
+    // Ask "is this pass valid?" and "what's their role?" together. The id read from
+    // the pass is only used to look up the row; it counts once Supabase confirms it.
+    const claimed = idInPass(at);
+    const [{ data }, early] = await Promise.all([a.auth.getUser(at), claimed ? staffRow(claimed) : null]);
     if (data.user) {
-      const { data: row } = await a.from("staff").select("*").eq("user_id", data.user.id).eq("active", true).maybeSingle();
+      const row = data.user.id === claimed ? early : await staffRow(data.user.id);
       if (row) {
         const r = row as StaffRow;
         return { staff: { userId: r.user_id, name: r.name || r.email, email: r.email, role: r.role }, needsRefresh: false };
@@ -83,6 +87,19 @@ export async function currentStaff(): Promise<{ staff: Staff | null; needsRefres
     }
   }
   return { staff: null, needsRefresh: !!rt };
+});
+
+async function staffRow(id: string) {
+  const { data } = await admin()!.from("staff").select("*").eq("user_id", id).eq("active", true).maybeSingle();
+  return data;
+}
+function idInPass(jwt: string): string | null {
+  try {
+    const sub = (JSON.parse(Buffer.from(jwt.split(".")[1] ?? "", "base64url").toString()) as { sub?: unknown }).sub;
+    return typeof sub === "string" && /^[0-9a-f-]{36}$/i.test(sub) ? sub : null;
+  } catch {
+    return null;
+  }
 }
 
 export function adminEnabled() {

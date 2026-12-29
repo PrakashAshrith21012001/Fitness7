@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { FlatList, Image, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";

@@ -1,6 +1,7 @@
 import "server-only";
 import { admin } from "./supabase";
 import { istToday, plusDays, staffOnlyIds } from "./admin-data";
+import { forget, memo } from "./memo";
 import { likeText, phoneDigits } from "@/lib/search";
 import { normalizePhone } from "@/lib/billing";
 import { issuePass, posterToken, readMember, readPass, readScan, screenToken, signMember, type ScanSource } from "@/lib/qr";
@@ -21,7 +22,8 @@ export const missing007 = (e: { code?: string; message?: string } | null | undef
 
 /* ---------------- the QR ---------------- */
 
-export async function posterVersion(): Promise<{ ready: boolean; version: number | null; madeOn: string | null }> {
+export const posterVersion = () => memo("poster", 60, loadPoster);
+async function loadPoster(): Promise<{ ready: boolean; version: number | null; madeOn: string | null }> {
   const a = admin();
   if (!a) return { ready: false, version: null, madeOn: null };
   const { data, error } = await a.from("gym_settings").select("value, updated_at").eq("key", "attendance_poster").maybeSingle();
@@ -37,6 +39,7 @@ export async function setPoster(on: boolean): Promise<{ ok: boolean; error?: str
   if (readError) return { ok: false, error: missing007(readError) ? "Run migration-007 in Supabase first." : readError.message };
   const last = (data as { value: { version?: number } } | null)?.value.version ?? 0;
   const { error } = await a.from("gym_settings").upsert({ key: "attendance_poster", value: { version: on ? last + 1 : last, on }, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  forget("poster");
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
@@ -82,10 +85,11 @@ export async function markPresent(memberId: string, source: Source, markedBy?: s
   return { ok: false, error: "Couldn't save that. Please try again." };
 }
 
-export async function undoPresent(memberId: string) {
+export async function undoPresent(memberId: string): Promise<{ ok: boolean; error?: string }> {
   const a = admin();
-  if (!a) return;
-  await a.from("checkins").delete().eq("member_id", memberId).eq("date", istToday());
+  if (!a) return { ok: false, error: "Attendance isn't connected on this server yet." };
+  const { error } = await a.from("checkins").delete().eq("member_id", memberId).eq("date", istToday());
+  return error ? { ok: false, error: "Couldn't remove that check-in. Please try again." } : { ok: true };
 }
 
 export const issueMe = (memberId: string) => signMember("me", memberId, "1", secret());
@@ -174,6 +178,14 @@ export async function dayList(date: string): Promise<{ ready: boolean; rows: Day
     marked_by: r.marked_by ?? null,
   }));
   return { ready, rows };
+}
+
+/** Just what the desk screen shows: how many so far and the last five. */
+export async function latestToday(): Promise<{ count: number; rows: { member_id: string; name: string; at: string }[] }> {
+  const a = admin();
+  if (!a) return { count: 0, rows: [] };
+  const { data, count } = await a.from("checkins").select("member_id, created_at, members(name)", { count: "exact" }).eq("date", istToday()).order("created_at", { ascending: false }).limit(5);
+  return { count: count ?? 0, rows: ((data ?? []) as unknown as { member_id: string; created_at: string; members: { name: string } | null }[]).map((r) => ({ member_id: r.member_id, name: r.members?.name || "—", at: r.created_at })) };
 }
 
 export async function findForDesk(q: string): Promise<{ id: string; name: string; phone: string | null; plan_name: string | null; renews_on: string | null }[]> {

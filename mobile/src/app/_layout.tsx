@@ -10,6 +10,7 @@ import { ContentProvider } from "@/state/content";
 import { BookingsProvider } from "@/state/bookings";
 import { CartProvider } from "@/state/cart";
 import { TrackerProvider } from "@/state/tracker";
+import { RefusedToast } from "@/components/RefusedToast";
 import { SavedToast } from "@/components/SavedToast";
 import { Reminders } from "@/components/Reminders";
 
@@ -108,6 +109,7 @@ function Gate() {
         <Stack.Screen name="food/meals" options={slide} />
       </Stack>
       <SavedToast />
+      <RefusedToast />
     </>
   );
 }

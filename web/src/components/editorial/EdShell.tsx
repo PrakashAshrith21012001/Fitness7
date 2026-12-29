@@ -27,12 +27,12 @@ const EdCtx = createContext<Ctx>({ openPlan: () => {}, openDrawer: () => {}, sel
 export const useEd = () => useContext(EdCtx);
 
 const PLAN_IMAGE: Record<string, string> = {
-  monthly: `${ED}/story-floor.jpg`,
-  quarterly: `${ED}/program-strength.png`,
-  annual: `${ED}/story-trek.jpg`,
-  "personal-training": `${ED}/story-coach.jpg`,
+  monthly: `${ED}/story-floor.webp`,
+  quarterly: `${ED}/program-strength.webp`,
+  annual: `${ED}/story-trek.webp`,
+  "personal-training": `${ED}/story-coach.webp`,
 };
-export const planImage = (id: string) => PLAN_IMAGE[id] ?? `${ED}/program-strength.png`;
+export const planImage = (id: string) => PLAN_IMAGE[id] ?? `${ED}/program-strength.webp`;
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 

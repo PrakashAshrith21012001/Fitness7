@@ -28,7 +28,7 @@ export default async function TreksAdmin({ searchParams }: { searchParams: Promi
             {rows.map((t) => (
               <li key={t.id} className="py-3 flex items-center gap-4">
                 <div className="size-14 shrink-0 rounded-xl bg-surface-2 overflow-hidden">
-                  {t.cover_url ? <img src={t.cover_url} alt="" className="size-full object-cover" /> : null}
+                  {t.cover_url ? <img src={t.cover_url} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : null}
                 </div>
                 <Link href={`/admin/treks/${t.id}`} className="min-w-0 flex-1">
                   <p className="font-semibold truncate">{t.title}</p>

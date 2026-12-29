@@ -18,7 +18,7 @@ import { EdStory } from "@/components/editorial/EdStory";
 import { PlusMenu } from "@/components/editorial/PlusMenu";
 import { getPublishedTreks } from "@/server/treks";
 
-export const revalidate = 60;
+export const revalidate = 600; // saving in the admin refreshes it at once; this is for the date moving on
 
 export const metadata: Metadata = {
   title: "Programmes: strength, conditioning and monthly treks",

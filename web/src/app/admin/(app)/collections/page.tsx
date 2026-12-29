@@ -8,6 +8,7 @@ import { voidPaymentAction } from "@/app/admin/billing-actions";
 import { dayMonth, inr, methodLabel, PAY_METHODS } from "@/lib/billing";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Badge, Card, Empty, Flash, Stat } from "@/components/admin/ui";
+import { ShowAll } from "@/components/admin/ShowAll";
 import { MigrationNotice } from "@/components/admin/MigrationNotice";
 
 export const metadata: Metadata = { title: "Collections" };
@@ -20,7 +21,7 @@ const shift = (month: string, n: number) => {
 };
 
 /** /admin/collections — every payment in a month, totals by method, receipts, CSV for the accountant. */
-export default async function CollectionsPage({ searchParams }: { searchParams: Promise<{ month?: string; ok?: string; error?: string }> }) {
+export default async function CollectionsPage({ searchParams }: { searchParams: Promise<{ all?: string; month?: string; ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const { staff } = await currentStaff();
   if (!can(staff, "admin")) redirect("/admin");
@@ -28,6 +29,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
   const today = istToday();
   const month = /^\d{4}-\d{2}$/.test(sp.month ?? "") ? sp.month! : today.slice(0, 7);
   const { ready, payments } = await collections(month);
+  const shown = sp.all ? payments : payments.slice(0, 60);
   const live = payments.filter((p) => !p.voided);
   const total = live.reduce((s, p) => s + p.amount_inr, 0);
   const byMethod = PAY_METHODS.map((m) => ({ ...m, sum: live.filter((p) => p.method === m.id).reduce((s, p) => s + p.amount_inr, 0) })).filter((m) => m.sum > 0);
@@ -75,7 +77,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {payments.map((p) => (
+                {shown.map((p) => (
                   <tr key={p.id} className={p.voided ? "opacity-50" : undefined}>
                     <td className="px-2 py-2.5 tabular-nums whitespace-nowrap">{dayMonth(p.paid_on)}</td>
                     <td className="px-2 py-2.5">
@@ -108,6 +110,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
                 ))}
               </tbody>
             </table>
+            <ShowAll shown={shown.length} total={payments.length} href={`/admin/collections?month=${month}&all=1`} />
           </div>
         ) : (
           <Empty>No payments recorded in {label}.</Empty>

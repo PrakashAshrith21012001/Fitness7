@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Image, Platform, Pressable, Share, Text, View } from "react-native";
+import { Platform, Pressable, Share, Text, View } from "react-native";
+import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { MUSCLE_LABEL, type MuscleGroup } from "@f7/content";

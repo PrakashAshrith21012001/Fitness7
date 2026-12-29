@@ -7,6 +7,7 @@ import { crmLeads, LEAD_SOURCES, sourceLabel, STATUS_LABEL, type CrmLead } from 
 import { addLeadAction, saveLeadAction } from "@/app/admin/attendance-actions";
 import { dayMonth, normalizePhone, phoneDisplay } from "@/lib/billing";
 import { Badge, Button, Card, Empty, Field, Flash, inputCls } from "@/components/admin/ui";
+import { ShowAll } from "@/components/admin/ShowAll";
 import { MigrationNotice } from "@/components/admin/MigrationNotice";
 import { cn } from "@/lib/cn";
 
@@ -18,7 +19,7 @@ const KIND: Record<string, string> = { call: "Called", whatsapp: "WhatsApp", vis
 type View = "due" | "all" | LeadStatus;
 
 /** /admin/leads — everyone who asked about joining, and who to call today. */
-export default async function LeadsAdmin({ searchParams }: { searchParams: Promise<{ status?: string; ok?: string; error?: string }> }) {
+export default async function LeadsAdmin({ searchParams }: { searchParams: Promise<{ all?: string; status?: string; ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const [{ ready, leads }, { staff }] = await Promise.all([crmLeads(), currentStaff()]);
   const editor = can(staff, "admin");
@@ -31,6 +32,7 @@ export default async function LeadsAdmin({ searchParams }: { searchParams: Promi
   ];
   const view = views.find((v) => v.id === sp.status) ?? views[0];
   const ret = `/admin/leads?status=${view.id}`;
+  const shown = sp.all ? view.rows : view.rows.slice(0, 30);
 
   return (
     <>
@@ -62,7 +64,8 @@ export default async function LeadsAdmin({ searchParams }: { searchParams: Promi
       </nav>
 
       <div className="mt-5 space-y-3">
-        {view.rows.length ? view.rows.map((l) => <LeadCard key={l.id} l={l} ret={ret} today={today} ready={ready} editor={editor} />) : <Card><Empty>{view.id === "due" ? "Nobody to call today." : "Nothing here yet."}</Empty></Card>}
+        {view.rows.length ? shown.map((l) => <LeadCard key={l.id} l={l} ret={ret} today={today} ready={ready} editor={editor} />) : <Card><Empty>{view.id === "due" ? "Nobody to call today." : "Nothing here yet."}</Empty></Card>}
+        <ShowAll shown={shown.length} total={view.rows.length} href={`${ret}&all=1`} />
       </div>
     </>
   );

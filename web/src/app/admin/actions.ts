@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import type { StaffRole, TrekStatus } from "@f7/content";
 import { plans, trekSlug } from "@f7/content";
 import { admin } from "@/server/supabase";
+import { forget } from "@/server/memo";
 import { AT_COOKIE, RT_COOKIE, can, cookieOpts, createStaff, currentStaff, signInStaff, type Staff } from "@/server/admin-auth";
 import { OWNER_COOKIE, issueCookie, passwordMatches } from "@/server/owner";
 
@@ -101,6 +102,7 @@ export async function saveTrekAction(fd: FormData) {
   };
   const { error } = await a.from("treks").upsert(row, { onConflict: "id" });
   if (error) back(str(fd, "return") || "/admin/treks/new", { error: error.message });
+  forget("treks:");
   revalidatePath("/");
   revalidatePath("/programmes");
   revalidatePath("/api/treks");
@@ -116,6 +118,7 @@ export async function setTrekStatusAction(fd: FormData) {
   const status = str(fd, "status") as TrekStatus;
   if (!a || !id || !["draft", "published", "cancelled"].includes(status)) back(`/admin/treks/${id}`, { error: "Bad request." });
   const { error } = await a.from("treks").update({ status }).eq("id", id);
+  forget("treks:");
   revalidatePath("/");
   revalidatePath("/programmes");
   revalidatePath("/api/treks");
@@ -132,6 +135,7 @@ export async function deleteTrekAction(fd: FormData) {
   const { count } = await a.from("trek_reservations").select("*", { count: "exact", head: true }).eq("trek_id", id).neq("status", "cancelled");
   if ((count ?? 0) > 0) back(`/admin/treks/${id}`, { error: `${count} members hold a slot — cancel the trek instead of deleting it.` });
   await a.from("treks").delete().eq("id", id);
+  forget("treks:");
   revalidatePath("/");
   revalidatePath("/programmes");
   revalidatePath("/api/treks");
@@ -139,17 +143,16 @@ export async function deleteTrekAction(fd: FormData) {
   redirect("/admin/treks?ok=Deleted.");
 }
 
-export async function setReservationAction(fd: FormData) {
+export async function setReservationNow(trekId: string, memberId: string, status: string): Promise<{ ok: boolean; error?: string }> {
   await requireRole("coach");
   const a = admin();
-  const trekId = str(fd, "trek_id", 80);
-  const memberId = str(fd, "member_id", 80);
-  const status = str(fd, "status");
-  if (!a || !["held", "confirmed", "cancelled"].includes(status)) back(`/admin/treks/${trekId}`, { error: "Bad request." });
+  if (!a || typeof trekId !== "string" || !/^[0-9a-f-]{36}$/i.test(String(memberId)) || !["held", "confirmed", "cancelled"].includes(status)) return { ok: false, error: "Bad request." };
   const { error } = await a.from("trek_reservations").update({ status, updated_at: new Date().toISOString() }).eq("trek_id", trekId).eq("member_id", memberId);
+  if (error) return { ok: false, error: "Couldn't change that slot. Please try again." };
+  forget("treks:");
   revalidatePath(`/admin/treks/${trekId}`);
   revalidatePath("/");
-  back(`/admin/treks/${trekId}`, error ? { error: error.message } : { ok: "Updated." });
+  return { ok: true };
 }
 
 /* ---------------- members ---------------- */
@@ -216,8 +219,9 @@ export async function saveAnnouncementAction(fd: FormData) {
     created_by: staff.userId,
   };
   const { error } = await a.from("announcements").upsert(row);
-  revalidatePath("/admin/announcements");
+  forget("notices:");
   revalidatePath("/");
+  revalidatePath("/admin/announcements");
   back("/admin/announcements", error ? { error: error.message } : { ok: "Saved. The app picks it up on its next open." });
 }
 
@@ -226,8 +230,9 @@ export async function deleteAnnouncementAction(fd: FormData) {
   const a = admin();
   const id = str(fd, "id", 80);
   if (a && id) await a.from("announcements").delete().eq("id", id);
-  revalidatePath("/admin/announcements");
+  forget("notices:");
   revalidatePath("/");
+  revalidatePath("/admin/announcements");
   back("/admin/announcements", { ok: "Removed." });
 }
 
@@ -242,6 +247,7 @@ export async function createStaffAction(fd: FormData) {
     password: str(fd, "password", 200),
     role: ["owner", "admin", "coach"].includes(role) ? role : "admin",
   });
+  forget("staff-only");
   revalidatePath("/admin/staff");
   back("/admin/staff", res.ok ? { ok: "Login created. Share the email and password with them; they can sign in at /admin/login." } : { error: res.error });
 }
@@ -252,6 +258,7 @@ export async function setStaffActiveAction(fd: FormData) {
   const id = str(fd, "user_id", 80);
   const active = str(fd, "active") === "1";
   if (a && id && id !== me.userId) await a.from("staff").update({ active }).eq("user_id", id);
+  forget("staff-only");
   revalidatePath("/admin/staff");
   back("/admin/staff", { ok: active ? "Re-activated." : "Deactivated — they can't sign in any more." });
 }

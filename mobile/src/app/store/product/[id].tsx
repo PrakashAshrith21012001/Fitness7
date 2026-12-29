@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Image, Platform, ScrollView, Share, View, useWindowDimensions } from "react-native";
+import { Platform, ScrollView, Share, View, useWindowDimensions } from "react-native";
+import { Image } from "@/components/Img";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

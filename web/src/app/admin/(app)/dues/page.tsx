@@ -4,6 +4,7 @@ import { can, currentStaff } from "@/server/admin-auth";
 import { atRisk, duesBoard, gymUpi, renewalStats } from "@/server/billing";
 import { AT_RISK_DAYS, dayMonth, inr, normalizePhone, phoneDisplay, STAGES, STEP_LABEL, type ReminderStep } from "@/lib/billing";
 import { Badge, Card, Empty, Flash, Stat } from "@/components/admin/ui";
+import { ShowAll } from "@/components/admin/ShowAll";
 import { MigrationNotice } from "@/components/admin/MigrationNotice";
 import { cn } from "@/lib/cn";
 
@@ -22,8 +23,8 @@ const ago = (iso: string) => {
  * Active (off this board). Each card: one-tap WhatsApp reminder (logged),
  * call, record payment.
  */
-export default async function DuesPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const { ok, error } = await searchParams;
+export default async function DuesPage({ searchParams }: { searchParams: Promise<{ all?: string; ok?: string; error?: string }> }) {
+  const { ok, error, all } = await searchParams;
   const { staff } = await currentStaff();
   const money = can(staff, "admin");
   const [{ ready, members }, s, risk] = await Promise.all([duesBoard(), renewalStats(), atRisk()]);
@@ -78,8 +79,9 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
                 <p className="text-xs text-muted">{col.hint}</p>
               </div>
               {list.length ? (
+                <>
                 <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {list.map((m) => {
+                  {(all ? list : list.slice(0, 18)).map((m) => {
                     const sent = m.remindedForStep;
                     const when = m.days > 0 ? `ends ${dayMonth(m.renews_on)} · in ${m.days} day${m.days === 1 ? "" : "s"}` : m.days === 0 ? "ends today" : `ended ${dayMonth(m.renews_on)} · ${-m.days} day${m.days === -1 ? "" : "s"} ago`;
                     return (
@@ -130,6 +132,8 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
                     );
                   })}
                 </ul>
+                {all ? null : <ShowAll shown={Math.min(18, list.length)} total={list.length} href='/admin/dues?all=1' />}
+                </>
               ) : (
                 <Card>
                   <Empty>Nobody here.</Empty>

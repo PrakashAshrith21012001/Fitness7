@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Dimensions, FlatList, Image, Linking, Platform, Pressable, ScrollView, Share, Text, View, type ImageSourcePropType, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Dimensions, FlatList, Linking, Platform, Pressable, ScrollView, Share, Text, View, type ImageSourcePropType, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Animated, Image, View } from "react-native";
+import { Animated, View } from "react-native";
+import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { brand } from "@f7/content";
 import { useColors, useTheme } from "@/theme/ThemeProvider";

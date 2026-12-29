@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { longDate, wa } from "@f7/content";
 import { can, currentStaff } from "@/server/admin-auth";
 import { getTrek } from "@/server/admin-data";
-import { deleteTrekAction, saveTrekAction, setReservationAction, setTrekStatusAction } from "@/app/admin/actions";
+import { deleteTrekAction, saveTrekAction, setTrekStatusAction } from "@/app/admin/actions";
 import { TrekForm } from "@/components/admin/TrekForm";
 import { normalizePhone, phoneDisplay } from "@/lib/billing";
-import { Badge, Button, Card, Empty, Flash } from "@/components/admin/ui";
+import { TrekSlots } from "@/components/admin/TrekSlots";
+import { Button, Card, Empty, Flash } from "@/components/admin/ui";
 
 export const metadata = { title: "Trek" };
 
@@ -18,7 +19,6 @@ export default async function TrekAdmin({ params, searchParams }: { params: Prom
   const { trek, reservations } = await getTrek(id);
   if (!trek) notFound();
   const active = reservations.filter((r) => r.status !== "cancelled");
-  const tone = { held: "amber", confirmed: "lime", cancelled: "muted" } as const;
 
   return (
     <>
@@ -45,26 +45,16 @@ export default async function TrekAdmin({ params, searchParams }: { params: Prom
 
       <Card className="mt-5" title={`Reservations · ${active.length}`}>
         {reservations.length ? (
-          <ul className="divide-y divide-line">
-            {reservations.map((r) => (
-              <li key={r.member_id} className="py-2.5 flex flex-wrap items-center gap-3">
-                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-                  <Link href={`/admin/members/${r.member_id}`} className="font-semibold hover:underline">{r.members?.name || "—"}</Link>
-                  <p className="text-muted text-xs">{phoneDisplay(r.members?.phone)}{r.members?.plan_name ? ` · ${r.members.plan_name}` : " · no plan"} · reserved {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}</p>
-                </div>
-                <Badge tone={tone[r.status]}>{r.status}</Badge>
-                {r.members?.phone ? (
-                  <a href={`https://wa.me/${normalizePhone(r.members.phone) ?? r.members.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${r.members.name?.split(" ")[0] ?? ""}, about your slot on ${trek.title} (${longDate(trek.date)}) —`)}`} target="_blank" rel="noreferrer" className="text-sm text-lime underline">WhatsApp</a>
-                ) : null}
-                {r.status !== "confirmed" ? (
-                  <form action={setReservationAction}><input type="hidden" name="trek_id" value={trek.id} /><input type="hidden" name="member_id" value={r.member_id} /><input type="hidden" name="status" value="confirmed" /><Button type="submit" variant="outline" className="min-h-[36px] px-3 text-sm">Confirm paid</Button></form>
-                ) : null}
-                {r.status !== "cancelled" ? (
-                  <form action={setReservationAction}><input type="hidden" name="trek_id" value={trek.id} /><input type="hidden" name="member_id" value={r.member_id} /><input type="hidden" name="status" value="cancelled" /><Button type="submit" variant="ghost" confirm="Yes, cancel slot" className="min-h-[36px] px-2 text-sm">Cancel</Button></form>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <TrekSlots
+            trekId={trek.id}
+            slots={reservations.map((r) => ({
+              id: r.member_id,
+              name: r.members?.name || "—",
+              line: `${phoneDisplay(r.members?.phone)} · ${r.members?.plan_name ?? "no plan"} · reserved ${new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}`,
+              status: r.status,
+              whatsapp: r.members?.phone ? `https://wa.me/${normalizePhone(r.members.phone) ?? r.members.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${r.members.name?.split(" ")[0] ?? ""}, about your slot on ${trek.title} (${longDate(trek.date)}):`)}` : null,
+            }))}
+          />
         ) : (
           <Empty>No one has reserved yet. Members reserve from the app; the desk confirms once they've paid. <a className="text-lime underline" href={wa.general()} target="_blank" rel="noreferrer">Share on WhatsApp</a>.</Empty>
         )}

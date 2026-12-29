@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, Switch, TextInput, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, Switch, TextInput, View, useWindowDimensions } from "react-native";
+import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { WEIGHT_RANGE, goalLabel, idealRange, kgToLb, lbToKg, weeksToGoal } from "@f7/content";

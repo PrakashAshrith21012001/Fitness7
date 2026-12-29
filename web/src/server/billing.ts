@@ -1,5 +1,5 @@
 import "server-only";
-import { admin } from "./supabase";
+import { admin, allRows } from "./supabase";
 import { istToday, plusDays } from "./admin-data";
 import { AT_RISK_DAYS, daysBetween, planById, stageOf, stepFor, STEP_PRIORITY, type ReminderStep, type Stage } from "@/lib/billing";
 import { signPayToken, verifyPayToken } from "@/lib/paytoken";
@@ -54,57 +54,55 @@ export type MembershipRow = { id: string; plan_id: string; plan_name: string; pr
 
 const missing = (e: { code?: string; message?: string } | null) => !!e && (e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message ?? ""));
 
+/** allRows, with the error handed back instead of thrown */
+const rowsOr = <T,>(page: Parameters<typeof allRows<T>>[0]) =>
+  allRows<T>(page).then((data) => ({ data, error: null as { code?: string; message?: string } | null }), (error: { code?: string; message?: string }) => ({ data: [] as T[], error }));
+
 /* ---------------- dues board ---------------- */
+
+type DueRow = Omit<DueMember, "stage" | "days" | "step" | "expected" | "lastReminder" | "remindedForStep" | "paidTill" | "remindable"> & { paid_end: string | null; last_reminder: DueMember["lastReminder"]; steps_sent: string[] };
 
 export async function duesBoard(): Promise<{ ready: boolean; members: DueMember[] }> {
   const a = admin();
   if (!a) return { ready: false, members: [] };
   const today = istToday();
-  const { data, error } = await a
-    .from("admin_member_summary")
-    .select("id, name, phone, plan_id, plan_name, renews_on, last_checkin")
-    .gte("renews_on", plusDays(today, -90))
-    .lte("renews_on", plusDays(today, 7))
-    .order("renews_on");
-  if (error) return { ready: false, members: [] };
-  const rows = (data ?? []) as Omit<DueMember, "stage" | "days" | "step" | "expected" | "lastReminder" | "remindedForStep" | "paidTill" | "remindable">[];
-  const ids = rows.map((r) => r.id);
-  const [rem, ms] = ids.length
-    ? await Promise.all([
-        a.from("reminders").select("member_id, step, for_end, sent_at, sent_by_name").in("member_id", ids).gte("sent_at", plusDays(today, -120)).order("sent_at", { ascending: false }),
-        a.from("memberships").select("member_id, ends_on").eq("status", "active").in("member_id", ids),
-      ])
-    : [{ data: [], error: null }, { data: [], error: null }];
-  const paidEnd = new Map<string, string>();
-  for (const r of (ms.data ?? []) as { member_id: string; ends_on: string }[]) if (r.ends_on > (paidEnd.get(r.member_id) ?? "")) paidEnd.set(r.member_id, r.ends_on);
-  const ready = !missing(rem.error);
-  const byMember = new Map<string, { step: string; for_end: string | null; sent_at: string; sent_by_name: string }[]>();
-  for (const r of (rem.data ?? []) as { member_id: string; step: string; for_end: string | null; sent_at: string; sent_by_name: string }[]) {
-    const list = byMember.get(r.member_id) ?? [];
-    list.push(r);
-    byMember.set(r.member_id, list);
-  }
-  const members = rows.map((r) => {
-    const { stage, days } = stageOf(r.renews_on, today);
-    const step = stepFor(stage, days);
-    const sent = byMember.get(r.id) ?? [];
-    const last = sent[0];
-    const p = paidEnd.get(r.id);
-    const paidTill = p && p > r.renews_on ? p : null;
-    const remindedForStep = !!step && sent.some((s) => s.step === step && s.for_end === r.renews_on);
-    return {
-      ...r,
-      stage,
-      days,
-      step,
-      expected: planById(r.plan_id ?? "")?.priceINR ?? 0,
-      lastReminder: last ? { step: last.step, sent_at: last.sent_at, by: last.sent_by_name } : null,
-      remindedForStep,
-      paidTill,
-      remindable: !!step && !remindedForStep && !!r.phone && !paidTill,
-    };
-  });
-  return { ready, members };
+  const { data, error } = await a.rpc("dues_board", { p_today: today });
+  const { ready, rows } = error ? await dueRowsSlow(a, today) : { ready: true, rows: data as DueRow[] };
+  return {
+    ready,
+    members: rows.map(({ paid_end, last_reminder, steps_sent, ...r }) => {
+      const { stage, days } = stageOf(r.renews_on, today);
+      const step = stepFor(stage, days);
+      const paidTill = paid_end && paid_end > r.renews_on ? paid_end : null;
+      const remindedForStep = !!step && steps_sent.includes(step);
+      return { ...r, stage, days, step, expected: planById(r.plan_id ?? "")?.priceINR ?? 0, lastReminder: last_reminder, remindedForStep, paidTill, remindable: !!step && !remindedForStep && !!r.phone && !paidTill };
+    }),
+  };
+}
+
+/** The same rows from three questions, for a database without migration-008. */
+async function dueRowsSlow(a: NonNullable<ReturnType<typeof admin>>, today: string): Promise<{ ready: boolean; rows: DueRow[] }> {
+  const { data, error } = await a.from("admin_member_summary").select("id, name, phone, plan_id, plan_name, renews_on, last_checkin").gte("renews_on", plusDays(today, -90)).lte("renews_on", plusDays(today, 7)).order("renews_on").order("id");
+  if (error) return { ready: false, rows: [] };
+  const people = (data ?? []) as Omit<DueRow, "paid_end" | "last_reminder" | "steps_sent">[];
+  const ids = people.map((r) => r.id);
+  const groups = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
+  type Rem = { member_id: string; step: string; for_end: string | null; sent_at: string; sent_by_name: string };
+  const [rem, ms] = await Promise.all([
+    Promise.all(groups.map((g) => rowsOr<Rem>((x, y) => a.from("reminders").select("member_id, step, for_end, sent_at, sent_by_name").in("member_id", g).gte("sent_at", plusDays(today, -120)).order("sent_at", { ascending: false }).order("id").range(x, y)))),
+    Promise.all(groups.map((g) => rowsOr<{ member_id: string; ends_on: string }>((x, y) => a.from("memberships").select("member_id, ends_on").eq("status", "active").gt("ends_on", plusDays(today, -90)).in("member_id", g).order("ends_on").order("id").range(x, y)))),
+  ]);
+  const sent = new Map<string, Rem[]>();
+  for (const r of rem.flatMap((x) => x.data)) sent.set(r.member_id, [...(sent.get(r.member_id) ?? []), r]);
+  const paid = new Map<string, string>();
+  for (const r of ms.flatMap((x) => x.data)) if (r.ends_on > (paid.get(r.member_id) ?? "")) paid.set(r.member_id, r.ends_on);
+  return {
+    ready: !rem.some((x) => missing(x.error)),
+    rows: people.map((m) => {
+      const mine = sent.get(m.id) ?? [];
+      return { ...m, paid_end: paid.get(m.id) ?? null, last_reminder: mine[0] ? { step: mine[0].step, sent_at: mine[0].sent_at, by: mine[0].sent_by_name } : null, steps_sent: mine.filter((r) => r.for_end === m.renews_on).map((r) => r.step) };
+    }),
+  };
 }
 
 export async function logReminder(memberId: string, step: string, forEnd: string | null, staff: { userId: string | null; name: string }) {
@@ -121,15 +119,13 @@ export async function collections(month: string): Promise<{ ready: boolean; paym
   const from = `${month}-01`;
   const [y, m] = month.split("-").map(Number);
   const to = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-  const { data, error } = await a
-    .from("payments")
-    .select("*, members(name, phone), memberships(plan_name, starts_on, ends_on)")
-    .gte("paid_on", from)
-    .lt("paid_on", to)
-    .order("paid_on", { ascending: false })
-    .order("created_at", { ascending: false });
-  if (error) return { ready: !missing(error), payments: [] };
-  return { ready: true, payments: (data ?? []) as PaymentRow[] };
+  try {
+    // every page of the month: past 1,000 payments the totals used to stop counting
+    const payments = await allRows<PaymentRow>((x, y) => a.from("payments").select("*, members(name, phone), memberships(plan_name, starts_on, ends_on)").gte("paid_on", from).lt("paid_on", to).order("paid_on", { ascending: false }).order("created_at", { ascending: false }).order("id").range(x, y));
+    return { ready: true, payments };
+  } catch (e) {
+    return { ready: !missing(e as { code?: string; message?: string }), payments: [] };
+  }
 }
 
 /** Renewal rate over the last 30 days: memberships that ended in that window, and how many were followed by another. */
@@ -138,20 +134,23 @@ export async function renewalStats(): Promise<{ ready: boolean; due: number; ren
   const empty = { ready: false, due: 0, renewed: 0, collectedToday: 0, collectedMonth: 0, dueWeek: 0, dueWeekInr: 0 };
   if (!a) return empty;
   const today = istToday();
+  const fast = await a.rpc("renewal_stats", { p_today: today });
+  if (!fast.error && fast.data) {
+    const { weekPlans, ...r } = fast.data as { due: number; renewed: number; collectedToday: number; collectedMonth: number; weekPlans: (string | null)[] };
+    return { ready: true, ...r, dueWeek: weekPlans.length, dueWeekInr: weekPlans.reduce((sum, id) => sum + (planById(id ?? "")?.priceINR ?? 0), 0) };
+  }
   const [ended, pay, week] = await Promise.all([
-    a.from("memberships").select("member_id, starts_on, ends_on").eq("status", "active").gte("ends_on", plusDays(today, -30)).lt("ends_on", today),
-    a.from("payments").select("amount_inr, paid_on").eq("voided", false).gte("paid_on", today.slice(0, 8) + "01"),
+    // also brings the plans that followed (they end later), so no second question is needed
+    rowsOr<{ member_id: string; starts_on: string; ends_on: string }>((x, y) => a.from("memberships").select("member_id, starts_on, ends_on").eq("status", "active").gte("ends_on", plusDays(today, -30)).order("ends_on").order("id").range(x, y)),
+    rowsOr<{ amount_inr: number; paid_on: string }>((x, y) => a.from("payments").select("amount_inr, paid_on").eq("voided", false).gte("paid_on", today.slice(0, 8) + "01").order("paid_on").order("id").range(x, y)),
     a.from("members").select("plan_id").gte("renews_on", today).lte("renews_on", plusDays(today, 7)),
   ]);
   if (missing(ended.error) || missing(pay.error)) return empty;
-  const endedRows = (ended.data ?? []) as { member_id: string; starts_on: string; ends_on: string }[];
-  let renewed = 0;
-  if (endedRows.length) {
-    const { data: later } = await a.from("memberships").select("member_id, starts_on").eq("status", "active").in("member_id", [...new Set(endedRows.map((r) => r.member_id))]);
-    const all = (later ?? []) as { member_id: string; starts_on: string }[];
-    renewed = endedRows.filter((r) => all.some((x) => x.member_id === r.member_id && x.starts_on > r.starts_on)).length;
-  }
-  const payRows = (pay.data ?? []) as { amount_inr: number; paid_on: string }[];
+  const endedRows = ended.data.filter((r) => r.ends_on < today);
+  const newest = new Map<string, string>();
+  for (const r of ended.data) if (r.starts_on > (newest.get(r.member_id) ?? "")) newest.set(r.member_id, r.starts_on);
+  const renewed = endedRows.filter((r) => (newest.get(r.member_id) ?? "") > r.starts_on).length;
+  const payRows = pay.data;
   const weekRows = (week.data ?? []) as { plan_id: string | null }[];
   return {
     ready: true,

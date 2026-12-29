@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/gsap";
 
 /**
@@ -65,6 +65,14 @@ export function FxImage({ images, index = 0, className = "", startOn, focus = [0
   const idx = useRef(index);
   const srcs = images.map((x) => x.src).join("|");
   const [fx, fy] = focus;
+  // the slides that aren't showing join the page when the visitor gets close
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    if (images.length < 2 || !host.current) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setAll(true); } }, { rootMargin: "700px 0px" });
+    io.observe(host.current);
+    return () => io.disconnect();
+  }, [images.length]);
 
   useEffect(() => {
     idx.current = index;
@@ -164,7 +172,8 @@ export function FxImage({ images, index = 0, className = "", startOn, focus = [0
       }, delay * 1000);
     };
 
-    Promise.all(
+    // Photos further down the page aren't fetched until the visitor is getting close.
+    const load = () => Promise.all(
       list.map(async (s) => {
         const im = new Image();
         im.src = s;
@@ -205,6 +214,12 @@ export function FxImage({ images, index = 0, className = "", startOn, focus = [0
       },
     };
 
+    const soon = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { soon.disconnect(); void load(); }
+    }, { rootMargin: "700px 0px" });
+    if (priority || startOn) void load();
+    else soon.observe(el);
+
     const near = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) kick();
@@ -243,6 +258,7 @@ export function FxImage({ images, index = 0, className = "", startOn, focus = [0
       cancelAnimationFrame(raf);
       window.clearTimeout(hold);
       el.classList.remove("pre", "wait");
+      soon.disconnect();
       near.disconnect();
       seen.disconnect();
       ro.disconnect();
@@ -253,11 +269,11 @@ export function FxImage({ images, index = 0, className = "", startOn, focus = [0
       canvas.remove();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [srcs, startOn, fx, fy, delay]);
+  }, [srcs, startOn, fx, fy, delay, priority]);
 
   return (
     <span ref={host} className={`ed-fx ${className}`}>
-      {images.map((x, k) => (
+      {images.map((x, k) => k !== index && !all ? null : (
         <img key={x.src} src={x.src} alt={k === index ? x.alt : ""} className={k === index ? "" : "off"} style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }} loading={priority ? undefined : "lazy"} fetchPriority={priority ? "high" : undefined} />
       ))}
     </span>

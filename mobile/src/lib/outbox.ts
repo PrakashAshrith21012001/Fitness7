@@ -66,6 +66,27 @@ export function onOutboxChange(fn: () => void) {
   };
 }
 
+/** Told when the server refuses a change for good, so the screen can put things back and say so. */
+let refused: ((op: Op) => void)[] = [];
+export function onRefused(fn: (op: Op) => void) {
+  refused.push(fn);
+  return () => {
+    refused = refused.filter((r) => r !== fn);
+  };
+}
+
+/** Changes where only the last one matters: ten taps on the water glass are one trip, not ten. */
+function sameThing(op: Op): string | null {
+  switch (op.kind) {
+    case "water.set": return `water:${op.date}`;
+    case "weight.upsert": return `weight:${op.date}`;
+    case "follow.set": return `follow:${op.classId}`;
+    case "reserve.set": return `reserve:${op.trekId}`;
+    case "prefs.update": return "prefs";
+    default: return null;
+  }
+}
+
 export async function pendingCount() {
   return (await load()).length;
 }
@@ -73,6 +94,9 @@ export async function pendingCount() {
 /** Add a write and kick off a flush. Never throws, never blocks the caller on the network. */
 export async function enqueue(memberId: string, op: Op) {
   const q = await load();
+  const same = sameThing(op);
+  // the first in line may already be on its way, so leave that one alone
+  if (same) for (let i = q.length - 1; i > (flushing ? 0 : -1); i--) if (q[i].memberId === memberId && sameThing(q[i]) === same) q.splice(i, 1);
   q.push({ ...op, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, memberId, at: Date.now(), tries: 0 });
   await save();
   void flush();
@@ -160,6 +184,9 @@ export async function flush(): Promise<void> {
         console.warn("outbox: dropping", op.kind, error.code, error.message);
         q.shift();
         await save();
+        // unless a newer change to the same thing is waiting: that one decides
+        const same = sameThing(op);
+        if (!same || !q.some((x) => sameThing(x) === same)) refused.forEach((fn) => fn(op));
         continue;
       }
       // transient: back off and try again

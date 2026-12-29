@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Session, User } from "@supabase/supabase-js";
 import type { CheckinRow, ClassFollowRow, MemberRow, NotificationPrefsRow, TrekReservationRow, WeightRow } from "@f7/content";
 import { isConfigured, supabase } from "@/lib/supabase";
-import { clearOutbox, enqueue, flush, wireOutbox, type Op } from "@/lib/outbox";
+import { clearOutbox, enqueue, flush, wireOutbox, type Op, onRefused } from "@/lib/outbox";
 import { sendOtp, verifyOtp, signInWithGoogleIdToken, signInWithApple, signOutEverywhere } from "@/lib/auth";
 
 /**
@@ -471,6 +471,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       push(next, { kind: "reserve.set", trekId, on });
     },
     [persist, push],
+  );
+
+  // The heart or the held slot showed at once; if the server refused it, put it back.
+  useEffect(
+    () =>
+      onRefused((op) => {
+        const m = memberRef.current;
+        if (!m) return;
+        const flip = (list: string[], id: string, on: boolean) => (on ? list.filter((x) => x !== id) : [...new Set([...list, id])]);
+        if (op.kind === "follow.set") void persist({ ...m, followed: flip(m.followed, op.classId, op.on) });
+        if (op.kind === "reserve.set") void persist({ ...m, reserved: flip(m.reserved, op.trekId, op.on) });
+      }),
+    [persist],
   );
 
   const value = useMemo<Ctx>(

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { CLASS_DURATION_MIN } from "@f7/content";
 import { useColors } from "@/theme/ThemeProvider";

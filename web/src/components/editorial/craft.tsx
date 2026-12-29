@@ -371,7 +371,7 @@ export function PhotoGroup({ items, more }: { items: { id: string; label: string
               onBlur={() => setH(-1)}
               onClick={(e) => openBooking(e.currentTarget, x.id)}
             >
-              <img src={x.image} alt="" loading="lazy" />
+              <img src={x.image.replace(/(moment-\d)\.webp$/, "$1-s.webp")} alt="" width={330} height={440} loading="lazy" decoding="async" />
             </button>
           );
         })}

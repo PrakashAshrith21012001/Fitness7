@@ -6,6 +6,7 @@ import type { StaffRole } from "@f7/content";
 import { can, currentStaff, type Staff } from "@/server/admin-auth";
 import { istToday } from "@/server/admin-data";
 import { addDeskMember, recordPayment, voidPayment } from "@/server/billing";
+import { forget } from "@/server/memo";
 import { markJoined } from "@/server/crm";
 import { endFor, isIso, normalizePhone, PAY_METHODS, planById, planMonths } from "@/lib/billing";
 
@@ -74,6 +75,7 @@ export async function addMemberAction(fd: FormData) {
   if (!phone) back("/admin/members/new", { error: "Enter a 10-digit Indian mobile number." });
   const added = await addDeskMember(name, phone);
   if (!added.ok) back("/admin/members/new", { error: added.error });
+  forget("staff-only");
   await markJoined(phone, staff.name);
   revalidatePath("/admin/leads");
   revalidatePath("/admin/members");

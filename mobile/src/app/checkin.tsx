@@ -45,10 +45,11 @@ export default function CheckIn() {
     if (!scan || !stars) return;
     setSending(true);
     setError("");
+    setScan({ ...scan, rated: true }); // thank them now; bring the card back if it didn't save
     try {
       await sendRating(scan, stars, effort);
-      setScan({ ...scan, rated: true });
     } catch (e) {
+      setScan({ ...scan, rated: false });
       setError(scanError(e).replace("Ask the desk to mark you in.", "Try again in a moment."));
     }
     setSending(false);

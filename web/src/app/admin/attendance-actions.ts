@@ -23,23 +23,21 @@ async function requireRole(min: StaffRole) {
 
 /* attendance */
 
-export async function markPresentAction(fd: FormData) {
+/** These two answer the page instead of reloading it: the list has already changed on screen. */
+export async function markPresentNow(id: string): Promise<{ ok: boolean; error?: string }> {
   const staff = await requireRole("coach");
-  const id = str(fd, "member_id", 80);
-  if (!ID.test(id)) back("/admin/attendance", { error: "Pick a member." });
+  if (typeof id !== "string" || !ID.test(id)) return { ok: false, error: "Pick a member." };
   const r = await markPresent(id, "desk", staff.name);
-  revalidatePath("/admin/attendance");
-  revalidatePath("/admin");
-  back("/admin/attendance", r.ok ? { ok: `${str(fd, "name", 60) || "Member"} ${r.already ? "was already checked in today." : "is checked in."}` } : { error: r.error });
+  if (r.ok) { revalidatePath("/admin/attendance"); revalidatePath("/admin"); }
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
 }
 
-export async function undoPresentAction(fd: FormData) {
+export async function undoPresentNow(id: string): Promise<{ ok: boolean; error?: string }> {
   await requireRole("coach");
-  const id = str(fd, "member_id", 80);
-  if (ID.test(id)) await undoPresent(id);
-  revalidatePath("/admin/attendance");
-  revalidatePath("/admin");
-  back("/admin/attendance", { ok: "Check-in removed." });
+  if (typeof id !== "string" || !ID.test(id)) return { ok: false, error: "Pick a member." };
+  const r = await undoPresent(id);
+  if (r.ok) { revalidatePath("/admin/attendance"); revalidatePath("/admin"); }
+  return r;
 }
 
 export async function posterAction(fd: FormData) {

@@ -26,7 +26,7 @@ import { EdFooter } from "@/components/editorial/EdFooter";
 import { FOODS } from "@f7/content";
 import { getPublishedTreks, getActiveAnnouncements } from "@/server/treks";
 
-export const revalidate = 60;
+export const revalidate = 600; // saving in the admin refreshes it at once; this is for the date moving on
 
 /** Today's IST calendar day — treks are filtered to upcoming, soonest first. */
 function istToday() {

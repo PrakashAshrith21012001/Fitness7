@@ -1,6 +1,7 @@
 import "server-only";
 import type { AdminMemberSummary, AnnouncementRow, MemberNoteRow, MemberRow, StaffRow, TrekRow } from "@f7/content";
 import { admin, allRows } from "./supabase";
+import { memo } from "./memo";
 import { likeText, phoneDigits } from "@/lib/search";
 import { reservedCounts } from "./treks";
 import { estimateInr } from "./owner";
@@ -21,7 +22,8 @@ type Row = Record<string, unknown>;
  * it for every new account). These people aren't members, so lists and counts
  * leave them out, unless they've been given a phone number or a plan.
  */
-export async function staffOnlyIds(): Promise<Set<string>> {
+export const staffOnlyIds = () => memo("staff-only", 300, loadStaffOnlyIds);
+async function loadStaffOnlyIds(): Promise<Set<string>> {
   const a = admin();
   if (!a) return new Set();
   const { data: s } = await a.from("staff").select("user_id");
@@ -32,6 +34,16 @@ export async function staffOnlyIds(): Promise<Set<string>> {
 }
 
 /* ---------------- overview ---------------- */
+
+/** Different members who came since a date: counted in the database (migration-008), or here if it isn't there yet. */
+async function activeSince(date: string): Promise<number> {
+  const a = admin();
+  if (!a) return 0;
+  const { data, error } = await a.rpc("active_members", { p_since: date });
+  if (!error) return Number(data);
+  const rows = await allRows<{ member_id: string }>((x, y) => a.from("checkins").select("member_id").gte("date", date).order("date").order("member_id").range(x, y)).catch(() => []);
+  return new Set(rows.map((r) => r.member_id)).size;
+}
 
 export async function overview() {
   const a = admin();
@@ -45,7 +57,7 @@ export async function overview() {
     a.from("members").select("id, name, phone, plan_name, renews_on").gte("renews_on", today).lte("renews_on", weekEnd).order("renews_on"),
     a.from("leads").select("*", { count: "exact", head: true }).eq("status", "new"),
     a.from("members").select("*", { count: "exact", head: true }),
-    allRows<{ member_id: string }>((x, y) => a.from("checkins").select("member_id").gte("date", plusDays(today, -30)).order("date").order("member_id").range(x, y)).catch(() => []),
+    activeSince(plusDays(today, -30)),
     a.from("api_usage").select("kind, count, input_tokens, output_tokens").gte("date", monthStart),
     a.from("treks").select("*").gte("date", today).neq("status", "cancelled").order("date").limit(4),
     a.from("announcements").select("*").lte("starts_on", today).gte("ends_on", today).order("starts_on", { ascending: false }),
@@ -65,7 +77,7 @@ export async function overview() {
     expiring: (ex.data as Row[]) ?? [],
     newLeads: nl.count ?? 0,
     members: Math.max(0, (mc.count ?? 0) - notMembers.size),
-    active30: new Set(ac.map((r) => r.member_id)).size,
+    active30: ac,
     usage,
     upcoming: ((tk.data as TrekRow[]) ?? []).map((t) => ({ ...t, reserved: counts[t.id] ?? 0 })),
     announcements: (an.data as AnnouncementRow[]) ?? [],
