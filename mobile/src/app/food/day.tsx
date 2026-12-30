@@ -1,15 +1,16 @@
-import { useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TRACKER_MEALS, MEAL_LABEL, macrosFor, mealIdeas, pct, type MealSlot } from "@f7/content";
+import { TRACKER_MEALS, macrosFor, mealIdeas, pct, type MealSlot } from "@f7/content";
 import { today } from "@/state/session";
 import { useFood, type DraftItem, type FoodEntry } from "@/state/food";
 import { useTracker } from "@/state/tracker";
 import { ArcRing, Btn, Card, Divider, HMSheet, HT, PlusBtn, Wash, hm, hmShadow, tap } from "@/components/hm";
 import { DateChip, DateSheet, MealPickerSheet, TrackerTabBar, useMealPicker } from "@/components/TrackerKit";
 import { fmt, useTrackerDay } from "@/lib/tracker-day";
+import { SwipeRow } from "@/components/extras";
 
 function toDraft(e: FoodEntry): DraftItem {
   return { name: e.name, foodId: e.foodId, grams: e.grams, portionLabel: e.portionLabel ?? `${e.grams} g`, kcal: e.kcal, proteinG: e.proteinG, carbsG: e.carbsG, fatG: e.fatG, confidence: e.confidence, source: e.source, needsConfirm: false };
@@ -41,10 +42,16 @@ export default function DietDay() {
   const q = date !== today() ? `?date=${date}` : "";
   const dq = date !== today() ? `&date=${date}` : "";
 
+  // Deleting is instant and can be taken back for a few seconds, so there is no "are you sure".
+  const [removed, setRemoved] = useState<FoodEntry | null>(null);
+  useEffect(() => {
+    if (!removed) return;
+    const t = setTimeout(() => setRemoved(null), 6000);
+    return () => clearTimeout(t);
+  }, [removed]);
   const del = (e: FoodEntry) => {
-    const go = () => void remove(e.id);
-    if (Platform.OS === "web") go();
-    else Alert.alert("Delete this food?", `${e.name} will be removed from ${MEAL_LABEL[e.meal]}.`, [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: go }]);
+    void remove(e.id);
+    setRemoved(e);
   };
 
   const chip = (icon: keyof typeof Ionicons.glyphMap, label: string, go: () => void) => (
@@ -114,6 +121,7 @@ export default function DietDay() {
                   {list.map((e, i) => (
                     <View key={e.id}>
                       {i ? <Divider style={{ marginLeft: 14 }} /> : null}
+                      <SwipeRow label={e.name} bg={hm.card} onDelete={() => del(e)}>
                       <Pressable onPress={() => { tap(); setMenu(e); }} accessibilityRole="button" accessibilityLabel={`${e.name}, ${e.portionLabel ?? ""}, ${e.kcal} calories. Options`} style={{ flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 4, minHeight: 58 }}>
                         <View style={{ flex: 1 }}>
                           <HT size={14} numberOfLines={1}>{e.name}</HT>
@@ -124,6 +132,7 @@ export default function DietDay() {
                           <Ionicons name="ellipsis-vertical" size={16} color={hm.ink} />
                         </View>
                       </Pressable>
+                      </SwipeRow>
                     </View>
                   ))}
                   <Divider />
@@ -211,6 +220,15 @@ export default function DietDay() {
         <MenuRow icon="create-outline" label="Describe a meal in words" onPress={() => { setMore(false); router.push(`/food/add${dq ? `?${dq.slice(1)}` : ""}` as never); }} />
         <MenuRow icon="settings-outline" label="Tracker setup" onPress={() => { setMore(false); router.push("/food/setup"); }} />
       </HMSheet>
+
+      {removed ? (
+        <View accessibilityLiveRegion="polite" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#1c1c1e", borderRadius: 12, paddingLeft: 16, flexDirection: "row", alignItems: "center" }}>
+          <HT size={14} color="#fff" numberOfLines={1} style={{ flex: 1 }}>{removed.name} removed</HT>
+          <Pressable onPress={() => { const e = removed; setRemoved(null); void addItems([toDraft(e)], e.meal, e.date); }} accessibilityRole="button" accessibilityLabel={`Undo removing ${removed.name}`} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 18 }}>
+            <HT size={14} weight="700" color="#7fe0c4">Undo</HT>
+          </Pressable>
+        </View>
+      ) : null}
 
       {savedNote ? (
         <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#1c1c1e", borderRadius: 10, padding: 12 }}>

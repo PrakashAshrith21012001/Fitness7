@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { StaffRole } from "@f7/content";
 import { cn } from "@/lib/cn";
@@ -19,6 +19,12 @@ const ITEMS: { href: string; label: string; min: StaffRole }[] = [
   { href: "/admin/staff", label: "Staff", min: "owner" },
 ];
 const RANK: Record<StaffRole, number> = { coach: 1, admin: 2, owner: 3 };
+
+/** A small dot on the tab you pressed while its page is on the way. */
+function Going() {
+  const { pending } = useLinkStatus();
+  return <i aria-hidden className={cn("ml-2 size-1.5 rounded-full bg-current transition-opacity", pending ? "animate-pulse opacity-100" : "opacity-0")} />;
+}
 
 export function AdminNav({ role }: { role: StaffRole }) {
   const path = usePathname();
@@ -40,6 +46,7 @@ export function AdminNav({ role }: { role: StaffRole }) {
             aria-current={on ? "page" : undefined}
           >
             {i.label}
+            <Going />
           </Link>
         );
       })}

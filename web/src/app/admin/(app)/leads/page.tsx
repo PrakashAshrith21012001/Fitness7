@@ -1,3 +1,4 @@
+import { PhoneInput } from "@/components/PhoneInput";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { LeadStatus } from "@f7/content";
@@ -47,7 +48,7 @@ export default async function LeadsAdmin({ searchParams }: { searchParams: Promi
         <summary className="cursor-pointer font-bold">Add an enquiry</summary>
         <form action={addLeadAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Name"><input name="name" required minLength={2} maxLength={60} className={inputCls} /></Field>
-          <Field label="Mobile number"><input name="phone" required inputMode="tel" placeholder="98765 43210" className={inputCls} /></Field>
+          <Field label="Mobile number"><PhoneInput name="phone" required autoComplete="off" placeholder="98765 43210" className={inputCls} /></Field>
           <Field label="How they found us"><select name="source" defaultValue="walkin" className={inputCls}>{LEAD_SOURCES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
           <Field label="Interested in"><input name="interest" maxLength={60} placeholder="Weight loss, ladies’ hour…" className={inputCls} /></Field>
           <Field label="Follow up on"><input name="follow_up_on" type="date" min={today} defaultValue={plusDays(today, 1)} className={inputCls} /></Field>

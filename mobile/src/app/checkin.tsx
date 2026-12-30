@@ -12,6 +12,9 @@ import { Screen } from "@/components/Screen";
 import { WeekStrip } from "@/components/WeekStrip";
 import { AvatarStack, Dialog, Slider, Stars, Tooltip } from "@/components/parts";
 import { lastScan, scanError, sendRating, type Scan } from "@/lib/scan";
+import { DrawCheck } from "@/components/extras";
+import { StoryShare } from "@/components/StoryShare";
+import { monthStory } from "@/lib/story";
 
 const TIP = "f7-tip-scan";
 const EFFORT = ["", "Very easy", "Very easy", "Easy", "Easy", "Moderate", "Moderate", "Hard", "Hard", "Very hard", "All out"];
@@ -61,7 +64,7 @@ export default function CheckIn() {
       {inToday ? (
         <Card accent style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="checkmark" size={26} color="#07130c" />
+            <DrawCheck size={30} color="#07130c" />
           </View>
           <View style={{ flex: 1 }}>
             <Body size="title" muted={false} style={{ fontWeight: "700" }}>You're in today</Body>
@@ -77,6 +80,8 @@ export default function CheckIn() {
           </Tooltip>
         </Card>
       )}
+
+      {inToday ? <StoryShare story={monthStory(member.checkins, today())} style={{ marginTop: 16 }} /> : null}
 
       {scan && !scan.rated ? (
         <Card style={{ marginTop: 16 }}>
@@ -126,7 +131,7 @@ export default function CheckIn() {
       <Dialog open={welcome} onClose={() => setWelcome(false)} label="Checked in">
         {scan ? (
           <View style={{ alignItems: "center" }}>
-            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}><Ionicons name="checkmark" size={44} color="#07130c" /></View>
+            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}><DrawCheck size={52} color="#07130c" delay={260} /></View>
             <Display size="h1" style={{ marginTop: 18, textAlign: "center" }}>{scan.already ? `You're already in, ${scan.name}` : `You're in, ${scan.name}`}</Display>
             <Body style={{ marginTop: 8, textAlign: "center" }}>Visit {scan.visits} this month. {scan.todayCount === 1 ? "You're the first one in today." : `${scan.todayCount} members have trained today.`}</Body>
             <LimeButton label="Start training" onPress={() => setWelcome(false)} style={{ marginTop: 22, minWidth: 220 }} />

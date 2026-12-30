@@ -14,6 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-na
 import { radius, type, font, shadow } from "@/theme";
 import { useColors, useTheme } from "@/theme/ThemeProvider";
 import { elevation } from "@/components/motion";
+import { useTr } from "@/lib/lang";
 
 export function Display({
   children,
@@ -25,6 +26,7 @@ export function Display({
   size?: "hero" | "h1" | "h2";
 }) {
   const colors = useColors();
+  const tr = useTr();
   return (
     <Text
       style={[
@@ -37,7 +39,7 @@ export function Display({
         style,
       ]}
     >
-      {children}
+      {tr(children)}
     </Text>
   );
 }
@@ -56,15 +58,17 @@ export function Body({
   numberOfLines?: number;
 }) {
   const colors = useColors();
+  const tr = useTr();
   return (
     <Text style={[{ color: muted ? colors.muted : colors.white }, type[size], style]} numberOfLines={numberOfLines}>
-      {children}
+      {tr(children)}
     </Text>
   );
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   const colors = useColors();
+  const tr = useTr();
   return (
     <Text
       style={{
@@ -73,7 +77,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
         ...type.small,
       }}
     >
-      {children}
+      {tr(children)}
     </Text>
   );
 }
@@ -192,6 +196,7 @@ export function LimeButton({
     if (href) Linking.openURL(href).catch(() => {});
     onPress?.();
   };
+  const tr = useTr();
   const isLime = variant === "lime";
   const fg = isLime ? colors.onAccent : colors.white;
   const s = useSharedValue(1);
@@ -202,7 +207,7 @@ export function LimeButton({
       onPress={handle}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ disabled: !!disabled }}
       onPressIn={() => { s.value = withSpring(0.97, SPRING); }}
       onPressOut={() => { s.value = withSpring(1, SPRING); }}
@@ -217,7 +222,7 @@ export function LimeButton({
         ]}
       >
         {icon ? <Ionicons name={icon} size={17} color={fg} style={trailing ? { position: "absolute", left: 20 } : undefined} /> : null}
-        <Text style={{ color: fg, fontWeight: "700", ...type.title }}>{label}</Text>
+        <Text style={{ color: fg, fontWeight: "700", ...type.title, flexShrink: 1, textAlign: "center" }}>{tr(label)}</Text>
         {trailing ? <Ionicons name="chevron-forward" size={16} color={fg} style={{ position: "absolute", right: 18 }} /> : null}
       </Animated.View>
     </Pressable>
@@ -248,6 +253,7 @@ export function SectionHeader({
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
+    borderCurve: "continuous",
     borderWidth: 1,
     padding: 20,
   },

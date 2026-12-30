@@ -1,10 +1,11 @@
 import { faqs, waLink } from "@f7/content";
 import { ED } from "./content";
 import { CardStack, TwoLine } from "./craft";
+import { FaqList } from "./FaqList";
 
 /**
- * The questions people ask before they walk in. Native <details>, so it works
- * with a keyboard and a screen reader without any script.
+ * The questions people ask before they walk in. The answers are in
+ * the page itself, so search engines read them too.
  */
 export function EdFaq() {
   return (
@@ -18,17 +19,7 @@ export function EdFaq() {
           <CardStack images={[`${ED}/journal-trek.webp`, `${ED}/moment-4.webp`, `${ED}/story-trek.webp`]} href="/programmes#treks" caption="And once a month, we leave the building. See the treks" />
         </div>
       </div>
-      <div className="ed-faq-list">
-        {faqs.map((f, k) => (
-          <details key={f.q} open={k === 0}>
-            <summary>
-              <span>{f.q}</span>
-              <i aria-hidden />
-            </summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
+      <FaqList items={faqs.map(({ q, a }) => ({ q, a }))} />
     </section>
   );
 }

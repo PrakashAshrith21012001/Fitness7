@@ -6,7 +6,7 @@ import * as Haptics from "expo-haptics";
 import { contact, wa, telLink } from "@f7/content";
 import { radius, type } from "@/theme";
 import { useColors, useTheme } from "@/theme/ThemeProvider";
-import { useSession, prettyPhone, type Goal, type Slot } from "@/state/session";
+import { useSession, today, prettyPhone, type Goal, type Slot } from "@/state/session";
 import { isConfigured } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { Body, Display } from "@/components/ui";
@@ -17,6 +17,11 @@ import { NumbersForm, type Numbers } from "@/components/NumbersForm";
 import { TargetCard } from "@/components/TargetCard";
 import { WaterGoalRow } from "@/components/WaterGoalRow";
 import { ensurePermission, remindersAvailable } from "@/lib/reminders";
+import * as Application from "expo-application";
+import Constants from "expo-constants";
+import { useFood } from "@/state/food";
+import { useLang } from "@/lib/lang";
+import { exportMember } from "@/lib/exportData";
 
 const goals: { id: Goal; label: string }[] = [
   { id: "strength", label: "Get stronger" },
@@ -42,6 +47,8 @@ export default function Settings() {
   const router = useRouter();
   const { pref, setTheme } = useTheme();
   const { member, update, signOut, logWeight } = useSession();
+  const { entries } = useFood();
+  const { lang, setLang } = useLang();
   const [name, setName] = useState(member?.name ?? "");
   const lastKg = member?.weights.length ? member.weights[member.weights.length - 1].kg : undefined;
   const [numbers, setNumbers] = useState<Numbers>({
@@ -201,6 +208,13 @@ export default function Settings() {
         </View>
       </Group>
 
+      <Group title="Language">
+        <View style={{ padding: 16 }}>
+          <Segmented value={lang} options={[{ id: "en", label: "English" }, { id: "ta", label: "தமிழ்" }]} onChange={setLang} />
+          {lang === "ta" ? <Body size="small" style={{ marginTop: 10 }}>முகப்பு, வருகைப் பதிவு, முன்னேற்றம், அமைப்புகள் தமிழில் உள்ளன. மற்றவை இப்போதைக்கு ஆங்கிலத்தில் இருக்கும்.</Body> : null}
+        </View>
+      </Group>
+
       <Group title="Support">
         <Row first icon="help-circle-outline" label="Help" value="Search common questions" onPress={() => router.push("/help")} />
         <Row icon="chatbubble-ellipses-outline" label="Ask F7" value="Instant answers from the gym" onPress={() => router.push("/chat")} />
@@ -215,6 +229,12 @@ export default function Settings() {
           icon="shield-checkmark-outline"
           label="Your data"
           value={isConfigured ? "Kept in your Fitness 7 account and on this phone. Nothing is shared or sold." : "Stored on this phone only. Nothing is shared or sold."}
+        />
+        <Row
+          icon="download-outline"
+          label="Download my data"
+          value="Your visits, weights and food log in one file"
+          onPress={() => void exportMember(member, entries, today()).catch(() => Alert.alert("Couldn't make the file", "Please try again."))}
         />
         <Row
           icon="document-text-outline"
@@ -263,7 +283,7 @@ export default function Settings() {
       </Group>
 
       <Body size="micro" style={{ textAlign: "center", marginTop: 24 }}>
-        Fitness 7 Gym Unisex · App 1.0
+        {`Fitness 7 Gym Unisex · Version ${Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? "1.0"}${Application.nativeBuildVersion ? ` (${Application.nativeBuildVersion})` : ""}`}
       </Body>
     </Screen>
   );

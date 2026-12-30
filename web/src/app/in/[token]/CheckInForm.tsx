@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PhoneInput } from "@/components/PhoneInput";
 import { checkInAction, rateAction, type State } from "./actions";
 
 export function CheckInForm({ pass, knownName }: { pass: string; knownName: string | null }) {
@@ -19,7 +20,7 @@ export function CheckInForm({ pass, knownName }: { pass: string; knownName: stri
       ) : (
         <>
           <label htmlFor="phone" className="mt-6 block text-sm font-semibold">Mobile number</label>
-          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" required autoFocus defaultValue={state.phone} placeholder="98765 43210" aria-describedby={state.error ? "err" : undefined} className="mt-2 min-h-[52px] w-full rounded-xl border border-line bg-surface-2 px-4 text-lg outline-none focus:border-green" />
+          <PhoneInput id="phone" name="phone" autoComplete="tel-national" required autoFocus defaultValue={state.phone} placeholder="98765 43210" aria-describedby={state.error ? "err" : undefined} className="mt-2 min-h-[52px] w-full rounded-xl border border-line bg-surface-2 px-4 text-lg outline-none focus:border-green" />
         </>
       )}
       {state.error ? <p id="err" role="alert" className="tone-red mt-3 text-sm font-semibold">{state.error}</p> : null}

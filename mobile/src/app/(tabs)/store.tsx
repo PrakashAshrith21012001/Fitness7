@@ -9,6 +9,8 @@ import { store as sc } from "@/theme/ThemeProvider";
 import { productImage } from "@/lib/storeImages";
 import { CartPill, DealCard, ProductCard } from "@/components/ProductCard";
 import { SectionTitle, ST, StoreBar, StoreHeader, shadow } from "@/components/StoreUI";
+import { RecentList } from "@/components/extras";
+import { useRecents } from "@/lib/recents";
 
 /**
  * Store home — the cult store carbon copy (v4 t=77–89): black free-delivery
@@ -34,6 +36,7 @@ export default function StoreHome() {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [slide, setSlide] = useState(0);
+  const past = useRecents("store");
   const [dealsY, setDealsY] = useState(0);
   const heroW = width - 24;
   const tile = (width - 24 - 16) / 3;
@@ -62,7 +65,7 @@ export default function StoreHome() {
           <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: sc.line, borderRadius: 10, paddingHorizontal: 12, height: 44, backgroundColor: sc.bg2 }}>
               <Ionicons name="search-outline" size={18} color={sc.muted} />
-              <TextInput ref={input} value={query} onChangeText={setQuery} placeholder='Search "whey protein"' placeholderTextColor={sc.muted} style={{ flex: 1, fontSize: 15, color: sc.ink }} accessibilityLabel="Search products" returnKeyType="search" />
+              <TextInput ref={input} value={query} onChangeText={setQuery} placeholder='Search "whey protein"' placeholderTextColor={sc.muted} style={{ flex: 1, fontSize: 15, color: sc.ink }} accessibilityLabel="Search products" returnKeyType="search" onSubmitEditing={() => results.length && past.keep(query)} />
               <Pressable onPress={() => { setQuery(""); setSearching(false); }} accessibilityRole="button" accessibilityLabel="Close search" hitSlop={8}>
                 <Ionicons name="close-circle" size={18} color={sc.muted} />
               </Pressable>
@@ -70,12 +73,12 @@ export default function StoreHome() {
             {query.trim() ? (
               results.length ? (
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 14 }}>
-                  {results.map((p) => <ProductCard key={p.id} p={p} width={(width - 36) / 2} />)}
+                  {results.map((p) => <View key={p.id} onTouchEnd={() => past.keep(query)}><ProductCard p={p} width={(width - 36) / 2} /></View>)}
                 </View>
               ) : (
                 <ST muted style={{ marginTop: 14 }}>No products match “{query}”.</ST>
               )
-            ) : null}
+            ) : <RecentList list={past.list} onPick={setQuery} onClear={past.clear} ink={sc.ink} sub={sc.muted} />}
           </View>
         ) : null}
 

@@ -13,7 +13,7 @@ import { Body, Card, Display, Eyebrow, LimeButton } from "@/components/ui";
 import { Screen } from "@/components/Screen";
 import { Sheet } from "@/components/Sheet";
 import { WheelPicker } from "@/components/parts";
-import { WeekStrip } from "@/components/WeekStrip";
+import { MonthDays } from "@/components/extras";
 
 const KG = Array.from({ length: 171 }, (_, i) => i + 30);
 const TENTHS = Array.from({ length: 10 }, (_, i) => i);
@@ -96,10 +96,7 @@ export default function Progress() {
       </View>
 
       <Card style={{ marginTop: 12 }}>
-        <Eyebrow>This week</Eyebrow>
-        <View style={{ marginTop: 14 }}>
-          <WeekStrip checkins={member.checkins} />
-        </View>
+        <MonthDays checkins={member.checkins} />
       </Card>
 
       {/* Weight */}

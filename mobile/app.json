@@ -63,6 +63,25 @@
           "recordAudioAndroid": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_scan": {
+              "foregroundImage": "./assets/images/shortcuts/scan.png",
+              "backgroundColor": "#0f1428"
+            },
+            "shortcut_food": {
+              "foregroundImage": "./assets/images/shortcuts/food.png",
+              "backgroundColor": "#0f1428"
+            },
+            "shortcut_weight": {
+              "foregroundImage": "./assets/images/shortcuts/weight.png",
+              "backgroundColor": "#0f1428"
+            }
+          }
+        }
       ]
     ],
     "experiments": {

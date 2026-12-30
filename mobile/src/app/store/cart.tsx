@@ -8,6 +8,7 @@ import { bestsellers, cartMilestones, coupons, dealProducts, delivery, deliveryI
 import { store as sc } from "@/theme/ThemeProvider";
 import { useCart } from "@/state/cart";
 import { prettyPhone, useSession } from "@/state/session";
+import { SwipeRow } from "@/components/extras";
 import { ProductRail, ProductRow } from "@/components/ProductCard";
 import { BackHeader, IconButton, ST, StoreButton, StorePane } from "@/components/StoreUI";
 
@@ -157,7 +158,7 @@ export default function CartPage() {
             </Pressable>
           </View>
           <View style={{ marginTop: 6 }}>
-            {items.map((x) => <ProductRow key={x.product.id} p={x.product} qty={x.qty} />)}
+            {items.map((x) => <SwipeRow key={x.product.id} label={x.product.name} bg={sc.bg} onDelete={() => cart.setQty(x.product.id, 0)}><ProductRow p={x.product} qty={x.qty} /></SwipeRow>)}
           </View>
           <Pressable onPress={() => router.replace("/(tabs)/store")} accessibilityRole="button" accessibilityLabel="Add more items" style={{ alignItems: "center", paddingTop: 10, borderTopWidth: 1, borderTopColor: sc.line, flexDirection: "row", justifyContent: "center", gap: 4 }}>
             <ST size={12}>Forgot something?</ST>

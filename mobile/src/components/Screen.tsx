@@ -7,6 +7,7 @@ import { radius } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";
 import { Body, Display } from "@/components/ui";
 import { Glass } from "@/components/motion";
+import { useTr } from "@/lib/lang";
 
 /**
  * Stack-screen chrome: a 44pt back target on the left (Fitts), the title,
@@ -106,6 +107,7 @@ export function Row({
   first?: boolean;
 }) {
   const colors = useColors();
+  const tr = useTr();
   const tint = danger ? colors.danger : colors.lime;
   const box: ViewStyle = { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line };
   const body = (
@@ -127,7 +129,7 @@ export function Row({
   // A row that only holds a switch is not a button itself, or the switch reads as switched off for good.
   if (!onPress) return <View style={box}>{body}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={value ? `${label}: ${value}` : label} style={({ pressed }) => [box, pressed && { backgroundColor: colors.surface2 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={value ? `${tr(label)}: ${tr(value)}` : tr(label)} style={({ pressed }) => [box, pressed && { backgroundColor: colors.surface2 }]}>
       {body}
     </Pressable>
   );
@@ -146,6 +148,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
       <View
         style={{
           borderRadius: radius.lg,
+          borderCurve: "continuous",
           borderWidth: 1,
           borderColor: colors.line,
           backgroundColor: colors.surface,

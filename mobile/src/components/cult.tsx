@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors, useTheme } from "@/theme/ThemeProvider";
 import { PressScale } from "@/components/motion";
+import { useScrollToTop } from "expo-router/react-navigation";
+import { useTr } from "@/lib/lang";
 
 /**
  * cult.fit primitives. Everything on the navy tabs is built from these so
@@ -43,6 +45,8 @@ export function NavyPage({
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const scroller = useRef<ScrollView>(null);
+  useScrollToTop(scroller); // tapping the tab you are on goes back up
   const body = <View style={[{ paddingBottom: insets.bottom + 96 }, contentStyle]}>{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
@@ -50,7 +54,7 @@ export function NavyPage({
       {top ? <View style={{ height: insets.top }} /> : null}
       {header}
       {scroll ? (
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never">
+        <ScrollView ref={scroller} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never">
           {body}
         </ScrollView>
       ) : (
@@ -98,7 +102,7 @@ export function P({ children, style, numberOfLines, size = 13 }: { children: Rea
 
 export function Pane({ children, style, onPress, accessibilityLabel, padding = 14, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number; tint?: string }) {
   const colors = useColors();
-  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint ?? colors.surface, borderRadius: 14, padding, borderWidth: 1, borderColor: colors.line }, style];
+  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint ?? colors.surface, borderRadius: 14, borderCurve: "continuous", padding, borderWidth: 1, borderColor: colors.line }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <PressScale onPress={onPress} scale={0.98} haptic="selection" accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={base}>
@@ -127,6 +131,7 @@ export function CultButton({
   full?: boolean;
 }) {
   const colors = useColors();
+  const tr = useTr();
   const { theme } = useTheme();
   const dark = theme === "dark";
   const bg = { pink: colors.pink, white: dark ? "#ffffff" : "#ffffff", ghost: "transparent", dark: colors.surface2, green: colors.success }[variant];
@@ -137,7 +142,7 @@ export function CultButton({
       disabled={disabled}
       scale={0.97}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       style={[
         {
           minHeight: small ? 36 : 48,
@@ -156,7 +161,7 @@ export function CultButton({
       ]}
     >
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
-      <Text style={{ color: fg, fontWeight: "800", fontSize: small ? 12 : 13, letterSpacing: 1, textTransform: "uppercase" }}>{label}</Text>
+      <Text style={{ color: fg, fontWeight: "800", fontSize: small ? 12 : 13, letterSpacing: 1, textTransform: "uppercase" }}>{tr(label)}</Text>
     </PressScale>
   );
 }
@@ -204,13 +209,14 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
 /** Round icon on top, two short lines under — the quick-action grid. Pass a hex `tint` for the icon. */
 export function ActionTile({ icon, label, onPress, tint, width = 72 }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress?: () => void; tint?: string; width?: number }) {
   const colors = useColors();
+  const tr = useTr();
   return (
-    <PressScale onPress={onPress} scale={0.92} accessibilityRole="button" accessibilityLabel={label} style={{ width, alignItems: "center", gap: 8 }}>
+    <PressScale onPress={onPress} scale={0.92} accessibilityRole="button" accessibilityLabel={tr(label)} style={{ width, alignItems: "center", gap: 8 }}>
       <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
         <Ionicons name={icon} size={26} color={tint ?? colors.white} />
       </View>
       <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 14, textAlign: "center", fontWeight: "500" }} numberOfLines={2}>
-        {label}
+        {tr(label)}
       </Text>
     </PressScale>
   );

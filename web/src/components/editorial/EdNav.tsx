@@ -69,6 +69,19 @@ export function EdNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The menu closes with Escape, or by touching anywhere else.
+  useEffect(() => {
+    if (!menu) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const away = (e: PointerEvent) => !(e.target as HTMLElement).closest(".ed-menu, .ed-nav") && setMenu(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", away);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", away);
+    };
+  }, [menu]);
+
   // Section links work from the programmes page too.
   const at = home ? "" : "/";
   const links = [
@@ -80,7 +93,7 @@ export function EdNav() {
 
   return (
     <>
-      <header className={`ed-nav${hide && !menu ? " hide" : ""}${atTop && !menu ? " at-top" : ""}`}>
+      <header className={`ed-nav${hide && !menu ? " hide" : ""}${menu ? " menu-on" : atTop ? " at-top" : ""}`}>
         <nav className="ed-nav-links left" aria-label="Main">
           <ProgrammeMenu here={!home} />
           {links.slice(1, 2).map(([l, h]) => (
@@ -109,14 +122,14 @@ export function EdNav() {
           </button>
         </div>
       </header>
+      {/* The bar and the menu are one piece of dark glass: it grows out of the button, across first, then down. */}
       <div className={`ed-menu${menu ? " open" : ""}`} aria-hidden={!menu}>
-        {links.map(([l, h]) => (
-          <a key={h} href={h} onClick={() => setMenu(false)}>{l}</a>
-        ))}
-        <div className="ed-menu-foot">
-          <p>Nethaji Bypass, Dharmapuri</p>
-          <a href={telLink()} style={{ fontFamily: "inherit", fontSize: 13 }}>{contact.phoneDisplay}</a>
-        </div>
+        <nav aria-label="Menu">
+          {links.map(([l, h], k) => (
+            <a key={h} href={h} style={{ "--i": k } as CSSProperties} onClick={() => setMenu(false)}><i aria-hidden />{l}</a>
+          ))}
+        </nav>
+        <a className="call" href={telLink()} style={{ "--i": links.length } as CSSProperties}>Call {contact.phoneDisplay}</a>
       </div>
     </>
   );

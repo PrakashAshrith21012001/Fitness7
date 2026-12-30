@@ -4,6 +4,7 @@ import { shortDate } from "@f7/content";
 import { can, currentStaff } from "@/server/admin-auth";
 import { istToday, listMembers, MEMBER_LIMIT, plusDays, type MemberFilter } from "@/server/admin-data";
 import { Badge, Card, Empty, inputCls } from "@/components/admin/ui";
+import { RecentSearches } from "@/components/admin/RecentSearches";
 import { cn } from "@/lib/cn";
 
 const FILTERS: { id: MemberFilter; label: string }[] = [
@@ -39,6 +40,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
         <input name="q" defaultValue={q} placeholder="Name, phone or email" className={cn(inputCls, "mt-0 max-w-xs")} aria-label="Search members" />
         <button type="submit" className="btn-green min-h-[44px] rounded-full px-5 font-bold text-on-accent">Search</button>
       </form>
+      <RecentSearches q={q} found={rows.length > 0} />
       <div className="mt-3 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <Link key={f.id} href={`/admin/members?filter=${f.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={cn("rounded-full border px-4 py-2 text-sm font-semibold min-h-[40px] flex items-center", f.id === filter ? "bg-green text-on-accent border-green" : "border-line text-white/80 hover:border-lime/50")}>

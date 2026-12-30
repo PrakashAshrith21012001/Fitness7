@@ -16,6 +16,7 @@ import { FoodItemRow } from "@/components/FoodItemRow";
 import { Chips } from "@/components/Pickers";
 import { Body, LimeButton } from "@/components/ui";
 import { ScreenHeader } from "@/components/Screen";
+import { WorkingBar } from "@/components/extras";
 
 const FIXTURE_ITEMS: DraftItem[] = [
   { name: "White rice (cooked)", foodId: "rice", grams: 220, portionLabel: "220 g", kcal: 286, proteinG: 5.9, carbsG: 61.6, fatG: 0.7, confidence: 0.82, source: "photo", needsConfirm: false, estimate: false },
@@ -42,6 +43,7 @@ export default function SnapFood() {
   const [items, setItems] = useState<DraftItem[] | null>(null);
   const [plate, setPlate] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const params = useLocalSearchParams<{ fixture?: string; meal?: string; date?: string }>();
   const [slot, setSlot] = useState<MealSlot>(isMealSlot(params.meal) ? params.meal : defaultSlot());
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today();
@@ -92,6 +94,7 @@ export default function SnapFood() {
     if (!b64 || busy) return;
     setBusy(true);
     setNote(null);
+    setFailed(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     try {
       const res = await analysePhoto(b64, hint.trim() || undefined);
@@ -101,6 +104,7 @@ export default function SnapFood() {
       if (res.mealSlot && !isMealSlot(params.meal)) setSlot(res.mealSlot);
       if (!res.items.length && !res.notes) setNote("Couldn't make out a meal — try a clearer photo from above, or type it.");
     } catch (e) {
+      setFailed(true);
       setNote((e as Error).message || "Couldn't analyse that photo. Try again, or type the meal.");
     } finally {
       setBusy(false);
@@ -177,7 +181,7 @@ export default function SnapFood() {
                   style={{ minHeight: 48, color: colors.white, ...type.body }}
                 />
               </View>
-              <LimeButton label={busy ? "Looking at the plate…" : "Analyse"} icon="sparkles" onPress={analyse} style={{ marginTop: 14, opacity: busy ? 0.7 : 1 }} />
+              {busy ? <WorkingBar /> : <LimeButton label={failed ? "Try again" : "Analyse"} icon={failed ? "refresh" : "sparkles"} onPress={analyse} style={{ marginTop: 14 }} />}
             </>
           ) : null}
         </>

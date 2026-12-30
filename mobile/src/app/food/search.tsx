@@ -7,6 +7,8 @@ import { isMealSlot, searchFood, warmFoodSearch, type MealSlot, type SearchHit }
 import { today } from "@/state/session";
 import { useFood } from "@/state/food";
 import { Divider, HT, hm, tap } from "@/components/hm";
+import { RecentList } from "@/components/extras";
+import { useRecents } from "@/lib/recents";
 
 /**
  * Food search — type-ahead over ~2,000 foods and plates, on the phone.
@@ -21,6 +23,7 @@ export default function FoodSearch() {
   const slot: MealSlot = isMealSlot(params.meal) ? params.meal : defaultSlot();
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today();
   const [q, setQ] = useState(params.q ?? "");
+  const past = useRecents("food");
 
   useEffect(() => {
     warmFoodSearch();
@@ -32,6 +35,7 @@ export default function FoodSearch() {
 
   const open = (h: SearchHit) => {
     tap();
+    past.keep(q);
     if (h.kind === "combo") router.push(`/food/item?combo=${h.id}&meal=${slot}${dq}${qty}&from=search` as never);
     else router.push(`/food/item?id=${h.id}&meal=${slot}${dq}${qty}&from=search` as never);
   };
@@ -117,8 +121,11 @@ export default function FoodSearch() {
               <HT size={14} color={hm.sub} center>No match for “{q.trim()}”.</HT>
             </View>
           ) : (
+            <View>
+            <RecentList list={past.list} onPick={setQ} onClear={past.clear} ink={hm.ink} sub={hm.sub} />
             <View style={{ padding: 24 }}>
               <HT size={13} color={hm.sub}>Try “2 idli”, “chicken biryani”, “high protein snacks” or a brand like “Amul”.</HT>
+            </View>
             </View>
           )
         }

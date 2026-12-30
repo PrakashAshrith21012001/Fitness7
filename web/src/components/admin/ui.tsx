@@ -81,8 +81,9 @@ export function Stat({ label, value, sub }: { label: string; value: string | num
 export function Flash({ ok, error }: { ok?: string; error?: string }) {
   if (!ok && !error) return null;
   return (
-    <p className={cn("rounded-xl border px-4 py-3 text-sm", error ? "border-red-400/40 tone-red" : "border-lime/40 text-lime")}>
-      {error ?? ok}
+    <p key={error ?? ok} role={error ? "alert" : "status"} className={cn("f7-flash flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold", error ? "border-red-400/40 tone-red" : "border-lime/40 text-lime")}>
+      <svg viewBox="0 0 20 20" className="f7-draw size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path pathLength={1} d={error ? "M10 4.5v7M10 15.2v.1" : "M4.5 10.5l3.6 3.6 7.4-8"} /></svg>
+      <span>{error ?? ok}</span>
     </p>
   );
 }

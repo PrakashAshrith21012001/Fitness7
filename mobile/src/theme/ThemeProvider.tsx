@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode, useRef } from "react";
 import { Appearance } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ThemeId } from "@f7/content";
+import { useWipe } from "./wipe";
 
 /**
  * Design v4 — the cult.fit look. The whole app sits on a deep navy, every
@@ -134,14 +135,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, []);
 
-  const setTheme = useCallback((t: ThemeId | "system") => {
-    setPref(t);
-    AsyncStorage.setItem(KEY, t).catch(() => {});
-  }, []);
-
   const theme: ThemeId = pref === "system" ? system : pref;
+  const wipe = useWipe();
+  const run = useRef(wipe.run);
+  run.current = wipe.run;
+  const setTheme = useCallback((t: ThemeId | "system") => {
+    AsyncStorage.setItem(KEY, t).catch(() => {});
+    const next = t === "system" ? system : t;
+    if (next === theme) setPref(t);
+    else run.current(() => setPref(t), PALETTE[next].black);
+  }, [system, theme]);
+
   const value = useMemo(() => ({ theme, colors: fromBand(theme), setTheme, pref }), [theme, setTheme, pref]);
-  return <ThemeCtx.Provider value={value}>{loaded ? children : null}</ThemeCtx.Provider>;
+  return <ThemeCtx.Provider value={value}>{loaded ? children : null}{wipe.overlay}</ThemeCtx.Provider>;
 }
 
 export function useTheme() {

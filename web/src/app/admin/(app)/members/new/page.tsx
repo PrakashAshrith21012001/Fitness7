@@ -1,3 +1,4 @@
+import { PhoneInput } from "@/components/PhoneInput";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -38,7 +39,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
               <input name="name" required minLength={2} maxLength={60} autoComplete="off" defaultValue={name?.slice(0, 60)} className={inputCls} />
             </Field>
             <Field label="Mobile number" hint="10 digits. Reminders and receipts go to this WhatsApp.">
-              <input name="phone" required inputMode="tel" placeholder="98765 43210" defaultValue={phone?.slice(0, 20)} className={inputCls} />
+              <PhoneInput name="phone" required autoComplete="off" placeholder="98765 43210" defaultValue={phone?.slice(0, 20)} className={inputCls} />
             </Field>
           </div>
         </Card>

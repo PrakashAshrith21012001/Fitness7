@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmtKcal } from "@f7/content";
@@ -10,6 +9,7 @@ import { useSession } from "@/state/session";
 import { MEALS, useFood } from "@/state/food";
 import { Body } from "@/components/ui";
 import { Glass } from "@/components/motion";
+import { DrawCheck } from "@/components/extras";
 
 /**
  * "Added to lunch · 538 kcal — Undo". Shown for five seconds after any save,
@@ -39,7 +39,7 @@ export function SavedToast() {
     <Animated.View key={lastSaved.at} entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(180)} pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 96 }}>
       <Glass strength="strong" intensity={60} radius={999} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 14, paddingRight: 6, minHeight: 52 }}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="checkmark" size={16} color={colors.onAccent} />
+          <DrawCheck size={18} color={colors.onAccent} />
         </View>
         <Body size="body" muted={false} style={{ flex: 1, fontWeight: "600" }} numberOfLines={1} >
           Added to {meal} · {what}

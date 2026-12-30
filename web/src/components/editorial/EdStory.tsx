@@ -89,6 +89,7 @@ export function EdStory() {
             <span className="cap">
               <b>{c.title}</b>
               <small>{c.sub}</small>
+              {c.more ? <span className="more"><span>{c.more}</span></span> : null}
             </span>
           </a>
         ))}

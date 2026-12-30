@@ -11,6 +11,8 @@ import { useSession, prettyPhone } from "@/state/session";
 import { isConfigured } from "@/lib/supabase";
 import { useGoogleIdToken, googleConfigured } from "@/lib/auth";
 import { Body, Display, LimeButton } from "@/components/ui";
+import { phoneProblem, tidyPhone } from "@f7/content/phone";
+import { DrawCheck } from "@/components/extras";
 
 /**
  * Sign in. One field, one button, then the two sign-ins that remove friction
@@ -35,6 +37,8 @@ export default function Login() {
   const [resendIn, setResendIn] = useState(0);
   const codeRef = useRef<TextInput>(null);
 
+  const [leftPhone, setLeftPhone] = useState(false);
+  const phoneNote = phoneProblem(phone, leftPhone);
   const valid = /^[6-9]\d{9}$/.test(phone.replace(/\D/g, ""));
   const codeValid = /^\d{6}$/.test(code);
 
@@ -159,7 +163,9 @@ export default function Login() {
             <Body size="title" muted={false} style={{ marginRight: 10 }}>+91</Body>
             <TextInput
               value={phone}
-              onChangeText={(v) => { setPhone(v.replace(/\D/g, "").slice(0, 10)); setError(null); if (pendingPhone) cancelPending(); }}
+              onChangeText={(v) => { setPhone(tidyPhone(v)); setError(null); if (pendingPhone) cancelPending(); }}
+              onFocus={() => setLeftPhone(false)}
+              onBlur={() => setLeftPhone(true)}
               keyboardType="phone-pad"
               textContentType="telephoneNumber"
               autoComplete="tel"
@@ -167,16 +173,17 @@ export default function Login() {
               placeholderTextColor={colors.muted}
               accessibilityLabel="Mobile number"
               editable={!pendingPhone}
-              style={{ flex: 1, color: colors.white, ...type.title, paddingVertical: 14, opacity: pendingPhone ? 0.7 : 1 }}
+              style={{ flex: 1, minWidth: 0, color: colors.white, ...type.title, paddingVertical: 14, opacity: pendingPhone ? 0.7 : 1 }}
               returnKeyType="done"
-              onSubmitEditing={() => valid && go("phone", `+91${phone}`)}
+              onSubmitEditing={() => valid && go("phone", `+91${phone.replace(/\D/g, "")}`)}
             />
             {pendingPhone ? (
               <Pressable onPress={cancelPending} accessibilityRole="button" accessibilityLabel="Change number" hitSlop={10}>
                 <Body size="small" style={{ color: colors.lime, fontWeight: "600" }}>Change</Body>
               </Pressable>
-            ) : null}
+            ) : valid ? <DrawCheck size={22} color={colors.lime} delay={0} /> : null}
           </View>
+          {phoneNote ? <Body size="small" style={{ color: colors.danger, marginTop: 8 }}>{phoneNote}</Body> : null}
 
           {pendingPhone ? (
             <View style={{ marginTop: 16 }}>
@@ -227,7 +234,7 @@ export default function Login() {
           <LimeButton
             label={busy ? "Signing in…" : "Continue"}
             icon="arrow-forward"
-            onPress={() => valid && go("phone", `+91${phone}`)}
+            onPress={() => valid && go("phone", `+91${phone.replace(/\D/g, "")}`)}
             style={{ marginTop: 16, opacity: valid && !busy ? 1 : 0.5 }}
           />
         )}

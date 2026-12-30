@@ -13,6 +13,8 @@ import { TrackerProvider } from "@/state/tracker";
 import { RefusedToast } from "@/components/RefusedToast";
 import { SavedToast } from "@/components/SavedToast";
 import { Reminders } from "@/components/Reminders";
+import { OfflineBar } from "@/components/extras";
+import { LangProvider } from "@/lib/lang";
 
 /**
  * Route gate. Jakob's law: the app behaves like every app people already use —
@@ -110,6 +112,7 @@ function Gate() {
       </Stack>
       <SavedToast />
       <RefusedToast />
+      <OfflineBar />
     </>
   );
 }
@@ -117,6 +120,7 @@ function Gate() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
+      <LangProvider>
       <ThemeProvider>
         <SessionProvider>
           <FoodProvider>
@@ -135,6 +139,7 @@ export default function RootLayout() {
           </FoodProvider>
         </SessionProvider>
       </ThemeProvider>
+      </LangProvider>
     </SafeAreaProvider>
   );
 }

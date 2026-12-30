@@ -10,11 +10,13 @@ import { useBookings } from "@/state/bookings";
 import "@/lib/webQr";
 import { looksLikeOurs, scanError, sendScan } from "@/lib/scan";
 import { CultButton } from "@/components/cult";
+import { useTr } from "@/lib/lang";
 
 /** Point at the QR on the desk screen; the first good read checks you in and goes back. */
 export default function ScanScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const tr = useTr();
   const { member, recordCheckIn } = useSession();
   const { bookings, markAttendance } = useBookings();
   const [permission, ask] = useCameraPermissions();
@@ -66,20 +68,20 @@ export default function ScanScreen() {
         <View style={{ borderRadius: 20, padding: 20, backgroundColor: "rgba(5,7,15,0.82)" }} accessibilityLiveRegion="polite">
           {!permission ? <ActivityIndicator color="#fff" /> : !permission.granted ? (
             <>
-              <Text style={s.title}>Turn on the camera</Text>
-              <Text style={s.body}>The app uses your camera to read the check-in QR at the desk.</Text>
+              <Text style={s.title}>{tr("Turn on the camera")}</Text>
+              <Text style={s.body}>{tr("The app uses your camera to read the check-in QR at the desk.")}</Text>
               {permission.canAskAgain ? <CultButton label="Allow camera" onPress={() => void ask()} style={{ marginTop: 16 }} /> : <CultButton label="Open phone settings" onPress={() => void Linking.openSettings()} style={{ marginTop: 16 }} />}
             </>
           ) : state === "failed" ? (
             <>
-              <Text style={s.title}>Not checked in yet</Text>
+              <Text style={s.title}>{tr("Not checked in yet")}</Text>
               <Text style={s.body}>{message}</Text>
               <CultButton label="Scan again" onPress={again} style={{ marginTop: 16 }} />
             </>
           ) : (
             <>
-              <Text style={s.title}>{state === "sending" ? "Checking you in" : "Scan the QR at the desk"}</Text>
-              <Text style={s.body}>{message || "Hold your phone so the code fills the square."}</Text>
+              <Text style={s.title}>{tr(state === "sending" ? "Checking you in" : "Scan the QR at the desk")}</Text>
+              <Text style={s.body}>{message || tr("Hold your phone so the code fills the square.")}</Text>
             </>
           )}
         </View>
