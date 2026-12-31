@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -95,7 +96,7 @@ export default function PayPage() {
           <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: sc.greenSoft, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="checkmark-circle" size={64} color={sc.green} />
           </View>
-          <ST size={22} weight="900" center style={{ marginTop: 8 }}>Order placed</ST>
+          <ST size={22} weight="600" center style={{ marginTop: 8 }}>Order placed</ST>
           <ST size={15} weight="700" center>{inr(toPay)} · Order #{order?.id ?? "F7"}</ST>
           <ST size={13} muted center>{order?.status === "paid" ? "Paid via UPI." : "Pay while we deliver."} Delivering in 45 mins to Dharmapuri, or collect at the gym.</ST>
           <StoreButton label="Track order" onPress={() => router.replace("/store/orders")} style={{ alignSelf: "stretch", marginTop: 16 }} />
@@ -106,7 +107,7 @@ export default function PayPage() {
           <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: sc.green, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             <Image source={require("@/assets/brand/logo-light.png")} style={{ width: 60, height: 30 }} resizeMode="contain" />
           </View>
-          <ST size={18} weight="900" center style={{ marginTop: 12 }}>{phase === "paying" ? "Confirming payment…" : "Payment Processing…"}</ST>
+          <ST size={18} weight="600" center style={{ marginTop: 12 }}>{phase === "paying" ? "Confirming payment…" : "Payment Processing…"}</ST>
           <ST size={12} muted center>{mode === "cod" ? "Placing your order" : phase === "paying" ? "Talking to GPay" : "Connecting with your bank"}</ST>
           <ActivityIndicator color={sc.pink} style={{ marginTop: 12 }} />
         </View>
@@ -121,8 +122,8 @@ export default function PayPage() {
                 <Ionicons name="logo-google" size={18} color="#4285f4" />
               </View>
               <View>
-                <ST size={10} muted weight="700">PAYING VIA</ST>
-                <ST size={13} weight="800">GPay UPI</ST>
+                <ST size={10} muted weight="700">Paying via</ST>
+                <ST size={13} weight="600">GPay UPI</ST>
               </View>
               <Ionicons name="chevron-down" size={14} color={sc.muted} />
             </View>
@@ -134,10 +135,10 @@ export default function PayPage() {
       {/* Payment failed sheet */}
       {phase === "failed" ? (
         <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8, borderTopWidth: 1, borderTopColor: sc.line }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: "#fff0e6", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: sc.pinkSoft, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="alert-circle" size={40} color="#ff7a1a" />
           </View>
-          <ST size={15} weight="800" color="#ff7a1a" center>Payment Failed</ST>
+          <ST size={15} weight="600" color="#ff7a1a" center>Payment Failed</ST>
           <ST size={14} weight="700" center>Place your order now. Pay online while we deliver your order.</ST>
           <StoreButton label="Place Order Now" onPress={() => void finish("cod")} style={{ alignSelf: "stretch", marginTop: 10 }} />
           <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Not now" style={{ minHeight: 44, justifyContent: "center" }}>
@@ -150,14 +151,14 @@ export default function PayPage() {
       <Modal visible={cancelAsk} transparent animationType="fade" onRequestClose={() => setCancelAsk(false)}>
         <Pressable onPress={() => setCancelAsk(false)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }} accessibilityLabel="Dismiss">
           <Pressable onPress={() => {}} style={{ backgroundColor: sc.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8 }}>
-            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: "#fff0e6", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: sc.pinkSoft, alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="alert-circle" size={40} color="#ff7a1a" />
             </View>
-            <ST size={17} weight="900" center>Go back and cancel payment?</ST>
+            <ST size={17} weight="600" center>Go back and cancel payment?</ST>
             <ST size={12} muted center>If you go back now, your payment will be cancelled if it's not yet completed</ST>
             <StoreButton label="Go Back" onPress={() => { setCancelAsk(false); router.back(); }} style={{ alignSelf: "stretch", marginTop: 10 }} />
             <Pressable onPress={() => setCancelAsk(false)} accessibilityRole="button" accessibilityLabel="No, stay" style={{ minHeight: 44, justifyContent: "center" }}>
-              <Text style={{ color: sc.pink, fontWeight: "800", fontSize: 14 }}>No</Text>
+              <Text style={{ color: sc.pink, fontWeight: "600", fontSize: 14 }}>No</Text>
             </Pressable>
           </Pressable>
         </Pressable>

@@ -1,4 +1,5 @@
-import { Text, type StyleProp, type TextStyle } from "react-native";
+import { type StyleProp, type TextStyle } from "react-native";
+import { Text } from "@/components/Text";
 import { fmtKcal } from "@f7/content";
 import { type } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "@/components/Text";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -51,7 +52,7 @@ export default function CategoryPage() {
           <BackHeader dark title={cat.name} right={<IconButton icon="search-outline" label="Search" color="#fff" onPress={() => router.push("/(tabs)/store")} />} />
           <View style={{ alignItems: "center", paddingTop: 4, paddingBottom: 18 }}>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4 }}>
-              <Text style={{ color: "#fff", fontSize: 40, fontWeight: "900", letterSpacing: -1.5, lineHeight: 44 }}>{cat.name.toLowerCase()}</Text>
+              <Text style={{ color: "#fff", fontSize: 40, fontWeight: "600", letterSpacing: -1.5, lineHeight: 44 }}>{cat.name.toLowerCase()}</Text>
               <Ionicons name="leaf" size={16} color={sc.gold} style={{ marginBottom: 10 }} />
             </View>
             <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600", opacity: 0.9 }}>{TAGLINE[cat.id] ?? cat.blurb}</Text>
@@ -59,18 +60,18 @@ export default function CategoryPage() {
 
           <StorePane padding={0} style={{ overflow: "hidden" }}>
             <View style={{ alignItems: "center", paddingTop: 12 }}>
-              <View style={{ backgroundColor: "#f4f7f4", paddingHorizontal: 14, paddingVertical: 4, borderRadius: 14 }}>
-                <ST size={13} weight="800">Why <ST size={13} weight="800" color={GREEN}>Fitness 7 {cat.name}</ST>?</ST>
+              <View style={{ backgroundColor: sc.bg2, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 22 }}>
+                <ST size={13} weight="600">Why <ST size={13} weight="600" color={sc.green}>Fitness 7 {cat.name}</ST>?</ST>
               </View>
             </View>
             <View style={{ padding: 14, gap: 14 }}>
               {WHY.map((w, i) => (
                 <View key={w.title} style={{ flexDirection: i % 2 ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
                   <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: cat.tint, alignItems: "center", justifyContent: "center" }}>
-                    <Ionicons name={w.icon} size={26} color={GREEN} />
+                    <Ionicons name={w.icon} size={26} color={sc.green} />
                   </View>
                   <View style={{ flex: 1, alignItems: i % 2 ? "flex-end" : "flex-start" }}>
-                    <ST size={13} weight="800">{w.title}</ST>
+                    <ST size={13} weight="600">{w.title}</ST>
                     <ST size={11} muted style={{ textAlign: i % 2 ? "right" : "left" }}>{w.sub}</ST>
                   </View>
                 </View>
@@ -80,9 +81,9 @@ export default function CategoryPage() {
         </LinearGradient>
 
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 18, marginBottom: 12 }}>
-          <Ionicons name="leaf-outline" size={14} color={GREEN} />
-          <ST size={15} weight="800">High Quality <ST size={15} weight="800" color={GREEN}>{cat.name}</ST></ST>
-          <Ionicons name="leaf-outline" size={14} color={GREEN} style={{ transform: [{ scaleX: -1 }] }} />
+          <Ionicons name="leaf-outline" size={14} color={sc.green} />
+          <ST size={15} weight="600">High Quality <ST size={15} weight="600" color={sc.green}>{cat.name}</ST></ST>
+          <Ionicons name="leaf-outline" size={14} color={sc.green} style={{ transform: [{ scaleX: -1 }] }} />
         </View>
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 12 }}>

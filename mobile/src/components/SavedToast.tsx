@@ -38,7 +38,7 @@ export function SavedToast() {
   return (
     <Animated.View key={lastSaved.at} entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(180)} pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 96 }}>
       <Glass strength="strong" intensity={60} radius={999} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 14, paddingRight: 6, minHeight: 52 }}>
-        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 28, height: 28, borderRadius: 22, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
           <DrawCheck size={18} color={colors.onAccent} />
         </View>
         <Body size="body" muted={false} style={{ flex: 1, fontWeight: "600" }} numberOfLines={1} >

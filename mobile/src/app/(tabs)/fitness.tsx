@@ -1,18 +1,15 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/Text";
+import { IconBtn } from "@/components/look";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/theme/ThemeProvider";
-import { H, NavyPage, Segmented } from "@/components/cult";
+import { NavyPage, Segmented } from "@/components/cult";
 import { FitnessCenter } from "@/components/FitnessCenter";
 import { FitnessHome } from "@/components/FitnessHome";
 import { FitnessProfile } from "@/components/FitnessProfile";
 
-/**
- * Fitness — cult.fit's Fitness tab: "Fitness" + pin + search, then the
- * AT CENTER · AT HOME · MY PROFILE underline tabs. `?tab=profile` opens
- * MY PROFILE straight away (Home's "view my squad" tile, the avatar).
- */
+/** Fitness: at the gym, at home, and your own page. `?tab=profile` opens the last one straight away. */
 type Tab = "center" | "home" | "profile";
 
 export default function Fitness() {
@@ -25,26 +22,17 @@ export default function Fitness() {
   }, [param]);
 
   const header = (
-    <View style={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 48 }}>
-        <H size={20}>Fitness</H>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Pressable onPress={() => router.push("/visit")} accessibilityRole="button" accessibilityLabel="Centre location" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="location-outline" size={22} color={colors.white} />
-          </Pressable>
-          <Pressable onPress={() => router.push("/classes")} accessibilityRole="button" accessibilityLabel="Search classes" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="search-outline" size={22} color={colors.white} />
-          </Pressable>
-          {tab === "profile" ? (
-            <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel="Settings" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="settings-outline" size={22} color={colors.white} />
-            </Pressable>
-          ) : null}
-        </View>
+    <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 8, paddingBottom: 14 }}>
+        <Text accessibilityRole="header" style={{ flex: 1, color: colors.white, fontSize: 29, lineHeight: 34, fontWeight: "600", letterSpacing: -0.4 }}>
+          {tab === "profile" ? "My profile" : <>Which workout{"\n"}<Text style={{ color: colors.muted, fontWeight: "400" }}>will you do today?</Text></>}
+        </Text>
+        <IconBtn icon="search-outline" label="Search classes" onPress={() => router.push("/classes")} />
+        {tab === "profile" ? <IconBtn icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} /> : <IconBtn icon="location-outline" label="Where the gym is" onPress={() => router.push("/visit")} />}
       </View>
       <Segmented<Tab>
         items={[
-          { id: "center", label: "At center" },
+          { id: "center", label: "At the gym" },
           { id: "home", label: "At home" },
           { id: "profile", label: "My profile" },
         ]}
@@ -55,7 +43,7 @@ export default function Fitness() {
   );
 
   return (
-    <NavyPage scroll={false} header={header} contentStyle={{ flex: 1, paddingBottom: 0 }}>
+    <NavyPage mist="red" scroll={false} header={header} contentStyle={{ flex: 1, paddingBottom: 0 }}>
       {tab === "center" ? <FitnessCenter /> : tab === "home" ? <FitnessHome /> : <FitnessProfile />}
     </NavyPage>
   );

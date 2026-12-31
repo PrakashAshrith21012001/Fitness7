@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import NetInfo from "@react-native-community/netinfo";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -39,7 +40,7 @@ export function OfflineBar() {
   const off = state === "off";
   return (
     <Animated.View key={state} entering={FadeInUp.duration(220)} exiting={FadeOutUp.duration(180)} pointerEvents="none" style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, alignItems: "center" }}>
-      <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: off ? "#ffffff" : "#1f9d55", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12 }}>
+      <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: off ? "#ffffff" : "#1f9d55", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12 }}>
         <Ionicons name={off ? "cloud-offline-outline" : "checkmark-circle"} size={18} color={off ? "#121316" : "#ffffff"} />
         <Text style={{ flexShrink: 1, color: off ? "#121316" : "#ffffff", fontSize: 14, fontWeight: "700" }}>{tr(off ? "You're offline. What you log is kept on this phone." : "Back online")}</Text>
       </View>
@@ -202,7 +203,7 @@ export function MonthDays({ checkins }: { checkins: string[] }) {
             <View key={i} style={{ width: `${100 / 7}%`, padding: 3 }}>
               {d > 0 ? (
                 <View style={{ height: 34, borderRadius: 9, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.success : iso > t ? "transparent" : colors.surface2, borderWidth: iso === t && !on ? 1.5 : 0, borderColor: colors.success }}>
-                  <Text style={{ fontSize: 12, fontWeight: on ? "800" : "500", color: on ? "#07130c" : colors.muted, opacity: iso > t ? 0.5 : 1 }}>{d}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: on ? "800" : "500", color: on ? (colors.lime === "#0b7a53" ? "#ffffff" : "#07130c") : colors.muted, opacity: iso > t ? 0.5 : 1 }}>{d}</Text>
                 </View>
               ) : null}
             </View>

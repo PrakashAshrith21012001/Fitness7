@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FlatList, Keyboard, Modal, Pressable, StyleSheet, Text, TextInput, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { FlatList, Keyboard, Modal, Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -60,7 +61,7 @@ export function WheelPicker<T extends string | number>({ items, value, onChange,
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={(e) => step(e.nativeEvent.actionName === "increment" ? 1 : -1)}
     >
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: ROW * 2, height: ROW, borderRadius: 12, backgroundColor: colors.surface2 }} />
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: ROW * 2, height: ROW, borderRadius: 20, backgroundColor: colors.surface2 }} />
       <FlatList
         ref={ref}
         data={items as T[]}
@@ -97,7 +98,7 @@ export function Tooltip({ text, show, onHide, children }: { text: string; show: 
     <View>
       {show ? (
         <Animated.View entering={still ? undefined : FadeInDown.duration(260)} exiting={FadeOut.duration(140)} style={{ alignItems: "center", marginBottom: 2 }}>
-          <Pressable onPress={onHide} accessibilityRole="button" accessibilityLabel={`${text}. Hide this tip`} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, backgroundColor: colors.white, borderRadius: 12, paddingHorizontal: 16 }}>
+          <Pressable onPress={onHide} accessibilityRole="button" accessibilityLabel={`${text}. Hide this tip`} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, backgroundColor: colors.white, borderRadius: 20, paddingHorizontal: 16 }}>
             <Text style={{ color: colors.black, fontSize: 14, fontWeight: "700" }}>{text}</Text>
             <Ionicons name="close" size={16} color={colors.black} />
           </Pressable>
@@ -130,7 +131,7 @@ function Star({ n, on, chosen, onPress }: { n: number; on: boolean; chosen: bool
       aria-checked={chosen}
       style={{ width: 52, height: 52, alignItems: "center", justifyContent: "center" }}
     >
-      <Animated.View style={a}><Ionicons name={on ? "star" : "star-outline"} size={36} color={on ? colors.gold : colors.muted} /></Animated.View>
+      <Animated.View style={a}><Ionicons name={on ? "star" : "star-outline"} size={36} color={on ? "#ffa51f" : colors.muted} /></Animated.View>
     </Pressable>
   );
 }
@@ -142,7 +143,7 @@ export function Accordion({ items, empty }: { items: { q: string; a: string }[];
   const [open, setOpen] = useState<string | null>(null);
   if (!items.length) return <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>{empty}</Text>;
   return (
-    <View style={{ borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: "hidden" }}>
+    <View style={{ borderRadius: 24, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: "hidden" }}>
       {items.map((it, i) => {
         const on = open === it.q;
         return (
@@ -230,9 +231,9 @@ export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number 
   return (
     <View style={{ flexDirection: "row" }} accessible accessibilityLabel={names.join(", ")}>
       {names.slice(0, max).map((n, i) => (
-        <View key={n} style={[dot, { marginLeft: i ? -9 : 0, backgroundColor: tints[i % tints.length] }]}><Text style={{ color: "#fff", fontSize: 12, fontWeight: "800" }}>{n.slice(0, 2).toUpperCase()}</Text></View>
+        <View key={n} style={[dot, { marginLeft: i ? -9 : 0, backgroundColor: tints[i % tints.length] }]}><Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{n.slice(0, 2).toUpperCase()}</Text></View>
       ))}
-      {extra > 0 ? <View style={[dot, { marginLeft: -9, backgroundColor: colors.surface2 }]}><Text style={{ color: colors.white, fontSize: 13, fontWeight: "800" }}>+{extra}</Text></View> : null}
+      {extra > 0 ? <View style={[dot, { marginLeft: -9, backgroundColor: colors.surface2 }]}><Text style={{ color: colors.white, fontSize: 13, fontWeight: "600" }}>+{extra}</Text></View> : null}
     </View>
   );
 }
@@ -245,8 +246,8 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
   useEffect(() => { x.value = withTiming(value ? 1 : 0, { duration: 160 }); }, [value, x]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 22 }] }));
   return (
-    <Pressable onPress={() => { tick(); onChange(!value); }} accessibilityRole="switch" accessibilityLabel={label} aria-checked={value} hitSlop={10} style={{ width: 54, height: 32, borderRadius: 16, padding: 3, backgroundColor: value ? colors.success : colors.surface2, borderWidth: 1, borderColor: value ? colors.success : colors.muted }}>
-      <Animated.View style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#ffffff" }, knob]} />
+    <Pressable onPress={() => { tick(); onChange(!value); }} accessibilityRole="switch" accessibilityLabel={label} aria-checked={value} hitSlop={10} style={{ width: 54, height: 32, borderRadius: 24, padding: 3, backgroundColor: value ? colors.success : colors.surface2, borderWidth: 1, borderColor: value ? colors.success : colors.muted }}>
+      <Animated.View style={[{ width: 24, height: 24, borderRadius: 20, backgroundColor: "#ffffff" }, knob]} />
     </Pressable>
   );
 }
@@ -302,7 +303,7 @@ export function Slider({ value, min, max, onChange, label }: { value: number; mi
           style={{ height: 48, justifyContent: "center" }}
         >
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surface2, overflow: "hidden" }}><Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: colors.success }, bar]} /></View>
-          <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: "#ffffff", borderWidth: 1, borderColor: colors.line, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 }, knob]} />
+          <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 10, width: 28, height: 28, borderRadius: 22, backgroundColor: "#ffffff", borderWidth: 1, borderColor: colors.line, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 }, knob]} />
         </View>
       </GestureDetector>
     </GestureHandlerRootView>
@@ -339,8 +340,8 @@ export function HoldMenu({ children, actions, style, label }: { children: (open:
         <BlurView intensity={50} tint={theme === "dark" ? "dark" : "light"} style={StyleSheet.absoluteFill} />
         <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close menu" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(4,6,16,0.55)" }]} />
         <View pointerEvents="box-none" style={{ flex: 1, justifyContent: "center", padding: 20, gap: 12 }} accessibilityViewIsModal accessibilityLabel={label}>
-          <Animated.View pointerEvents="none" entering={still ? undefined : ZoomIn.springify().damping(17)} style={{ borderRadius: 16, backgroundColor: theme === "dark" ? "#1d2340" : "#ffffff" }}>{children(() => {})}</Animated.View>
-          <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ width: 250, borderRadius: 16, overflow: "hidden", backgroundColor: theme === "dark" ? "#262d4d" : "#ffffff" }}>
+          <Animated.View pointerEvents="none" entering={still ? undefined : ZoomIn.springify().damping(17)} style={{ borderRadius: 24, backgroundColor: theme === "dark" ? "#1d2340" : "#ffffff" }}>{children(() => {})}</Animated.View>
+          <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ width: 250, borderRadius: 24, overflow: "hidden", backgroundColor: theme === "dark" ? "#262d4d" : "#ffffff" }}>
             {actions.map((a, i) => <MenuRow key={a.label} a={a} onDone={close} first={i === 0} />)}
           </Animated.View>
         </View>

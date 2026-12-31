@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TRACKER_MEALS, addDays, type MealSlot } from "@f7/content";
 import { today } from "@/state/session";
-import { HMSheet, HT, PlusBtn, hm, tap, Divider } from "@/components/hm";
+import { HMSheet, HT, PlusBtn, hm, hmShadow, tap, Divider } from "@/components/hm";
 import { dayLabel, fmt, type TrackerDay } from "@/lib/tracker-day";
 
 /**
@@ -24,18 +24,18 @@ export function TrackerTabBar({ active, onPlus, date }: { active: TrackerTab; on
     const on = id === active;
     return (
       <Pressable key={id} onPress={() => { if (!on) { tap(); go(); } }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={label} style={{ flex: 1, alignItems: "center", paddingTop: 8, minHeight: 50 }}>
-        <Ionicons name={icon} size={22} color={on ? hm.teal : "#8e8e93"} />
-        <HT size={10} weight={on ? "600" : "400"} color={on ? hm.teal : "#8e8e93"} style={{ marginTop: 2 }}>{label}</HT>
+        <Ionicons name={icon} size={22} color={on ? hm.teal : hm.faint} />
+        <HT size={10} weight={on ? "600" : "400"} color={on ? hm.teal : hm.faint} style={{ marginTop: 2 }}>{label}</HT>
       </Pressable>
     );
   };
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-start", backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: hm.line, paddingBottom: Math.max(insets.bottom, 6) }}>
+    <View style={[{ position: "absolute", left: 28, right: 28, bottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "flex-start", backgroundColor: hm.card, borderRadius: 34, paddingHorizontal: 8, paddingBottom: 5 }, hmShadow, { elevation: 10 }]}>
       {item("home", "Home", active === "home" ? "home" : "home-outline", () => router.replace(`/food${q}` as never))}
       {item("diet", "Diet", "restaurant-outline", () => router.replace(`/food/day${q}` as never))}
       <View style={{ flex: 1, alignItems: "center", paddingTop: 6 }}>
-        <Pressable onPress={() => { tap(); onPlus(); }} accessibilityRole="button" accessibilityLabel="Track a meal" style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 22, backgroundColor: hm.teal, alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: "#e6f0ed" }, pressed && { opacity: 0.85 }]}>
-          <Ionicons name="add" size={24} color="#fff" />
+        <Pressable onPress={() => { tap(); onPlus(); }} accessibilityRole="button" accessibilityLabel="Track a meal" style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 22, backgroundColor: hm.teal, alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: hm.line }, pressed && { opacity: 0.85 }]}>
+          <Ionicons name="add" size={24} color={hm.onDark} />
         </Pressable>
       </View>
       {item("coach", "Coach", "people-outline", () => router.push("/chat"))}
@@ -84,7 +84,7 @@ export function DateSheet({ open, onClose, value, onPick }: { open: boolean; onC
 /** The "Today ⌄" chip. */
 export function DateChip({ date, onPress, dark }: { date: string; onPress: () => void; dark?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: dark ? "transparent" : "#fff", borderWidth: dark ? 0 : 1, borderColor: hm.line }}>
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: dark ? "transparent" : hm.card, borderWidth: dark ? 0 : 1, borderColor: hm.line }}>
       <HT size={13} weight="500" color={dark ? "#fff" : hm.ink}>{dayLabel(date)}</HT>
       <Ionicons name="chevron-down" size={14} color={dark ? "#fff" : hm.ink} />
     </Pressable>

@@ -1,14 +1,6 @@
 import { ReactNode } from "react";
-import {
-  Linking,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
-} from "react-native";
+import { Linking, Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Text } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { radius, type, font, shadow } from "@/theme";
@@ -32,7 +24,6 @@ export function Display({
       style={[
         {
           color: colors.white,
-          fontFamily: font.display,
           fontWeight: font.displayWeight,
         },
         type[size],
@@ -107,7 +98,7 @@ export function Card({
   const base = [
     styles.card,
     elevation(dark),
-    { backgroundColor: colors.surface, borderColor: dark ? colors.line : "transparent" },
+    { backgroundColor: colors.surface, borderColor: "transparent" },
     accent && { borderColor: colors.accentBorder, backgroundColor: colors.limeSoft },
     style,
   ];
@@ -216,13 +207,13 @@ export function LimeButton({
         style={[
           styles.button,
           a,
-          isLime ? [{ backgroundColor: colors.green }, shadow.lime] : variant === "soft" ? { backgroundColor: colors.surface2 } : { borderWidth: 1, borderColor: colors.line },
+          isLime ? [{ backgroundColor: colors.green }, shadow.lime] : variant === "soft" ? { backgroundColor: colors.surface2 } : { backgroundColor: colors.surface },
           disabled && { opacity: 0.5 },
           style,
         ]}
       >
         {icon ? <Ionicons name={icon} size={17} color={fg} style={trailing ? { position: "absolute", left: 20 } : undefined} /> : null}
-        <Text style={{ color: fg, fontWeight: "700", ...type.title, flexShrink: 1, textAlign: "center" }}>{tr(label)}</Text>
+        <Text style={{ color: fg, fontWeight: "600", ...type.title, flexShrink: 1, textAlign: "center" }}>{tr(label)}</Text>
         {trailing ? <Ionicons name="chevron-forward" size={16} color={fg} style={{ position: "absolute", right: 18 }} /> : null}
       </Animated.View>
     </Pressable>

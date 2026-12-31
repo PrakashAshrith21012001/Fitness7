@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
@@ -125,7 +126,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
       {/* ---------- hero band: counters, arc, squad leaderboard on the sunset ridge ---------- */}
-      <View style={{ overflow: "hidden", paddingTop: sheet ? 26 : 0 }}>
+      <View style={{ overflow: "hidden", paddingTop: sheet ? 26 : 0, marginHorizontal: sheet ? 0 : 12, borderRadius: sheet ? 0 : 34 }}>
         <View>
         <LinearGradient pointerEvents="none" colors={["#3d5486", "#56608f", "#97708f", "#d98a95"]} locations={[0, 0.35, 0.72, 1]} style={{ position: "absolute", left: 0, right: 0, top: sheet ? -26 : 0, bottom: 0 }} />
         <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
@@ -139,8 +140,8 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           <Pressable onPress={() => go("/activities")} accessibilityRole="button" accessibilityLabel={`${thisWeek.done} of ${thisWeek.target} this week activity`} style={{ alignItems: "center", marginTop: -14 }}>
             <Arc progress={thisWeek.done / thisWeek.target} />
             <View style={{ position: "absolute", top: 58, alignItems: "center" }}>
-              <Text style={{ color: "#fff", fontSize: 40, fontWeight: "900" }}>{thisWeek.done}/{thisWeek.target}</Text>
-              <Label style={{ marginTop: 0, color: "rgba(255,255,255,0.85)", fontSize: 10 }}>This week activity</Label>
+              <Text style={{ color: "#fff", fontSize: 40, fontWeight: "600" }}>{thisWeek.done}/{thisWeek.target}</Text>
+              <Label style={{ marginTop: 0, color: "rgba(255,255,255,0.85)", fontSize: 11.5 }}>This week activity</Label>
             </View>
           </Pressable>
           <Text style={{ color: "#fff", fontSize: 16, lineHeight: 22, fontWeight: "700", textAlign: "center", marginTop: -8, paddingHorizontal: 12 }}>{message}</Text>
@@ -148,7 +149,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           {/* squad leaderboard */}
           <Pressable onPress={() => go("/squad")} accessibilityRole="button" accessibilityLabel={`Squad leaderboard: you have ${myCount} this week`} style={{ marginTop: 48 }}>
             <LeaderBar racers={racers} />
-            <Label style={{ textAlign: "center", marginTop: 8, fontSize: 10, color: "rgba(255,255,255,0.85)" }}>Squad leaderboard</Label>
+            <Label style={{ textAlign: "center", marginTop: 8, fontSize: 11.5, color: "rgba(255,255,255,0.85)" }}>Squad leaderboard</Label>
           </Pressable>
         </View>
         <View style={{ marginTop: -6 }}>
@@ -156,12 +157,12 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
         </View>
         </View>
         <View style={{ backgroundColor: "#283152" }}>
-          <LinearGradient pointerEvents="none" colors={["#283152", "#1d2342", colors.black]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient pointerEvents="none" colors={["#283152", "#1d2342", "#161a33"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           {/* now quickly access */}
           <View style={{ alignItems: "center", marginTop: 8 }}>
             <View style={{ position: "absolute", left: 24, right: 24, top: 14, height: 40, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "rgba(255,255,255,0.18)" }} />
             <View style={{ paddingHorizontal: 18, paddingVertical: 7, borderRadius: 999, backgroundColor: "#283152", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" }}>
-              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800", letterSpacing: 1.2 }}>NOW QUICKLY ACCESS</Text>
+              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>Now quickly access</Text>
             </View>
           </View>
           <View style={{ flexDirection: "row", justifyContent: "space-around", marginTop: 18, paddingBottom: 18, paddingHorizontal: 24 }}>
@@ -173,11 +174,11 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
       </View>
 
       {/* ---------- upcoming class cards ---------- */}
-      <View style={{ paddingHorizontal: 16, marginTop: 8, gap: 18 }}>
+      <View style={{ paddingHorizontal: 16, marginTop: 24, gap: 18 }}>
         {groups.length === 0 ? (
           <Pane onPress={() => go("/fitness")} accessibilityLabel="Book a class">
             <T>No upcoming classes</T>
-            <P style={{ marginTop: 2 }}>Book your next session from AT CENTER</P>
+            <P style={{ marginTop: 2 }}>Book your next session from At the gym</P>
           </Pane>
         ) : null}
         {groups.map(([date, list]) => (
@@ -196,7 +197,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
                   {(open) => (
                   <Pane padding={0} style={{ overflow: "hidden" }}>
                     <Pressable onPress={() => go(`/booking/${b.id}`)} onLongPress={open} delayLongPress={320} accessibilityHint="Press and hold for options" accessibilityRole="button" accessibilityLabel={`${className(b.classId)} ${w.focus}, ${to12(b.time)}`} style={{ flexDirection: "row", gap: 14, padding: 12 }}>
-                      <View style={{ width: 64, height: 64, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2 }}>
+                      <View style={{ width: 64, height: 64, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
                         <Image source={classPhoto(b.classId)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -226,7 +227,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
 
         {/* past activities */}
         <Pane onPress={() => go("/activities")} accessibilityLabel="Past activities, view all" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2 }}>
+          <View style={{ width: 64, height: 64, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
             <Image source={classPhoto(past[0]?.classId ?? "strength")} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
           </View>
           <View style={{ flex: 1 }}>
@@ -237,7 +238,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
         </Pane>
 
         {/* track your health */}
-        <TrackHealthCard onConnect={() => setSheetOpen("devices")} bg={colors.surface2} />
+        <TrackHealthCard onConnect={() => setSheetOpen("devices")} />
         {/* calorie tracker — the Today ring */}
         <View style={{ marginTop: 12 }}>
           <TodayTile />
@@ -262,21 +263,21 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
       <View style={{ marginTop: GAP }}>
         <SectionHead title="Moments" onMore={() => go("/activities/memories")} />
         <View style={{ paddingHorizontal: 16 }}>
-          <View style={{ borderRadius: 14, padding: 16, backgroundColor: "#1b1d27", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" }}>
+          <View style={{ borderRadius: 22, padding: 16, backgroundColor: colors.surface }}>
             <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{memory ? `• ${dm(memory.date)} • ${to12(memory.time).replace(":00", "").replace(/^0/, "")}` : `• ${mon(weekStart)} - ${mon(weekEnd)}`}</Text>
-                <Text style={{ color: "#fff", fontSize: 17, fontWeight: "800", marginTop: 2 }}>{memory ? className(memory.classId) : "No moments this week"}</Text>
+                <Text style={{ color: colors.muted, fontSize: 13.5 }}>{memory ? `• ${dm(memory.date)} • ${to12(memory.time).replace(":00", "").replace(/^0/, "")}` : `• ${mon(weekStart)} - ${mon(weekEnd)}`}</Text>
+                <Text style={{ color: colors.white, fontSize: 18, fontWeight: "600", marginTop: 2 }}>{memory ? className(memory.classId) : "No moments this week"}</Text>
               </View>
               <Pressable onPress={() => go("/activities/memories")} accessibilityRole="button" accessibilityLabel="All moments" hitSlop={10}>
-                <Ionicons name="camera-outline" size={22} color="#fff" />
+                <Ionicons name="camera-outline" size={22} color={colors.white} />
               </Pressable>
             </View>
             <PressScale onPress={() => (memory ? go({ pathname: "/activities/memory", params: { id: memory.id } }) : go("/fitness"))} scale={0.98} accessibilityRole="button" accessibilityLabel={memory ? "Open memory" : "Book a class"} style={{ alignItems: "center", marginTop: 22, marginBottom: 6 }}>
-              <View style={{ width: SCREEN_W - 110, height: 190, backgroundColor: memory ? "#f4f1ea" : "transparent", padding: memory ? 6 : 0, borderWidth: memory ? 0 : 2, borderColor: "rgba(255,255,255,0.55)", transform: [{ rotate: "-3deg" }] }}>
+              <View style={{ width: SCREEN_W - 110, height: 190, backgroundColor: memory ? "#ffffff" : "transparent", padding: memory ? 6 : 0, borderWidth: memory ? 0 : 2, borderColor: "rgba(128,138,146,0.5)", transform: [{ rotate: "-3deg" }] }}>
                 {memory ? <Image source={photo(memory.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors /> : (
                   <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-                    <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, textAlign: "center", paddingHorizontal: 20 }}>Attend a class to capture a moment</Text>
+                    <Text style={{ color: colors.muted, fontSize: 14, textAlign: "center", paddingHorizontal: 20 }}>Attend a class to capture a moment</Text>
                   </View>
                 )}
                 {/* tape on all four corners */}
@@ -290,7 +291,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
                 ))}
               </View>
             </PressScale>
-            <CultButton label="Share" variant="dark" disabled={!memory} onPress={() => memory && shareText(`${className(memory.classId)} at ${brand.name} • ${dm(memory.date)} #WEAREF7`)} style={{ marginTop: 18, backgroundColor: "#24305e", opacity: memory ? 1 : 0.5 }} />
+            <CultButton label="Share" variant="dark" disabled={!memory} onPress={() => memory && shareText(`${className(memory.classId)} at ${brand.name} • ${dm(memory.date)} #WEAREF7`)} style={{ marginTop: 18, opacity: memory ? 1 : 0.5 }} />
           </View>
         </View>
       </View>
@@ -308,7 +309,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
             const on = muscles.includes(m);
             return (
               <View key={m} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: on ? colors.successSoft : colors.surface2, borderWidth: 1, borderColor: on ? colors.success : "transparent" }}>
-                <Text style={{ color: on ? colors.success : colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{MUSCLE_LABEL[m]}</Text>
+                <Text style={{ color: on ? colors.success : colors.muted, fontSize: 11.5, fontWeight: "600" }}>{MUSCLE_LABEL[m]}</Text>
               </View>
             );
           })}
@@ -319,9 +320,9 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           {doneBy.length === 0 ? <P>None this week</P> : null}
           {doneBy.map(([id, n]) => (
             <Pressable key={id} onPress={() => go(`/class/${id}`)} accessibilityRole="button" accessibilityLabel={`${className(id)} ${n}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 4, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.surface2 }}>
-              <Text style={{ color: colors.white, fontSize: 9, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{className(id)}</Text>
+              <Text style={{ color: colors.white, fontSize: 11.5, fontWeight: "600" }}>{className(id)}</Text>
               <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: colors.black, alignItems: "center", justifyContent: "center" }}>
-                <Text style={{ color: "#fff", fontSize: 9, fontWeight: "800" }}>{n}</Text>
+                <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "600" }}>{n}</Text>
               </View>
             </Pressable>
           ))}
@@ -343,7 +344,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           </View>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
             {weeks.map((w, i) => (
-              <Text key={w.ws} style={{ flex: 1, textAlign: "center", color: i === 5 ? colors.pink : colors.muted, fontSize: 8, fontWeight: "800" }}>{dm(w.ws)}</Text>
+              <Text key={w.ws} style={{ flex: 1, textAlign: "center", color: i === 5 ? colors.pink : colors.muted, fontSize: 11.5, fontWeight: "600" }}>{dm(w.ws)}</Text>
             ))}
           </View>
           {thisWeek.done === 0 && weeksActive > 0 && offset === 0 ? (
@@ -351,7 +352,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           ) : (
             <View style={{ marginTop: 22 }}>
               <P>You've been regular for</P>
-              <Text style={{ color: colors.white, fontSize: 18, fontWeight: "900", marginTop: 2 }}>
+              <Text style={{ color: colors.white, fontSize: 18, fontWeight: "600", marginTop: 2 }}>
                 {weeksActive} WEEK{weeksActive === 1 ? "" : "S"} <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "400" }}>in a row</Text>
               </Text>
             </View>
@@ -369,10 +370,10 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
 
 function Counter({ value, label, icon, iconColor, alert, onPress }: { value: number; label: string; icon: keyof typeof Ionicons.glyphMap; iconColor: string; alert?: boolean; onPress: () => void }) {
   return (
-    <PressScale onPress={onPress} scale={0.97} accessibilityRole="button" accessibilityLabel={`${value} ${label}`} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, height: 64, borderRadius: 10, backgroundColor: alert ? "rgba(40,50,90,0.35)" : "rgba(255,255,255,0.16)", borderWidth: 1.5, borderColor: alert ? "#ff4d5a" : "rgba(255,255,255,0.18)" }}>
+    <PressScale onPress={onPress} scale={0.97} accessibilityRole="button" accessibilityLabel={`${value} ${label}`} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, height: 64, borderRadius: 16, backgroundColor: alert ? "rgba(40,50,90,0.35)" : "rgba(255,255,255,0.16)", borderWidth: 1.5, borderColor: alert ? "#ff4d5a" : "rgba(255,255,255,0.18)" }}>
       <Ionicons name={icon} size={26} color={iconColor} />
       <View>
-        <Text style={{ color: alert ? "#ff4d5a" : "#fff", fontSize: 18, fontWeight: "800" }}>{value}</Text>
+        <Text style={{ color: alert ? "#ff4d5a" : "#fff", fontSize: 18, fontWeight: "600" }}>{value}</Text>
         <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13 }}>{label}</Text>
       </View>
     </PressScale>
@@ -382,7 +383,7 @@ function Counter({ value, label, icon, iconColor, alert, onPress }: { value: num
 function QuickBox({ icon, tint, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; tint: string; label: string; onPress: () => void }) {
   return (
     <PressScale onPress={onPress} scale={0.94} accessibilityRole="button" accessibilityLabel={label.replace("\n", " ")} style={{ alignItems: "center", width: 90 }}>
-      <View style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}>
         <Ionicons name={icon} size={28} color={tint} />
       </View>
       <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 17, textAlign: "center", marginTop: 8 }}>{label}</Text>
@@ -417,7 +418,7 @@ function LeaderBar({ racers }: { racers: { id: string; initials: string; tint: s
             const size = r.me ? 34 : 30;
             return (
               <View key={r.id} style={{ position: "absolute", top: 7 - size / 2, left: slot(k) - size / 2 + off * 12, width: size, height: size, borderRadius: size / 2, backgroundColor: r.tint, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center", zIndex: r.me ? 3 : 1 }}>
-                <Text style={{ color: "#fff", fontWeight: "800", fontSize: r.me ? 11 : 10 }}>{r.initials}</Text>
+                <Text style={{ color: "#fff", fontWeight: "600", fontSize: r.me ? 11 : 10 }}>{r.initials}</Text>
               </View>
             );
           })

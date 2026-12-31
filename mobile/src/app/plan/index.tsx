@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { Image } from "@/components/Img";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ import { CultButton, H, P, T } from "@/components/cult";
 import { Enter } from "@/components/motion";
 import { classPhoto } from "@/lib/photos";
 import { loadPlanAnswers, savePlanAnswers } from "@/components/PlanStore";
+import { Mist } from "@/components/look";
 
 /**
  * Smart workout plan questionnaire — cult's flow: progress dashes on top,
@@ -56,7 +57,7 @@ export default function PlanQuestionnaire() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <LinearGradient pointerEvents="none" colors={[colors.navyDeep, colors.black, "#1a1d2e"]} locations={[0, 0.5, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+      <Mist tone="orange" height={420} />
       {/* progress dashes */}
       <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, flexDirection: "row", gap: 4 }} accessibilityRole="progressbar" accessibilityLabel={`Step ${step + 1} of ${total}`}>
         {Array.from({ length: total }).map((_, i) => (
@@ -117,7 +118,7 @@ export default function PlanQuestionnaire() {
                     placeholder={q.placeholder}
                     placeholderTextColor={colors.muted}
                     accessibilityLabel={q.title}
-                    style={{ width: "70%", textAlign: "center", color: colors.white, fontSize: 28, fontWeight: "800", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.white }}
+                    style={{ width: "70%", textAlign: "center", color: colors.white, fontSize: 28, fontWeight: "600", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.white }}
                   />
                 </View>
               ) : null}
@@ -141,7 +142,7 @@ export default function PlanQuestionnaire() {
 
         <View style={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 14, flexDirection: "row", gap: 10 }}>
           {step > 0 ? <CultButton label="Previous" variant="dark" onPress={prev} style={{ flex: 1 }} /> : null}
-          <CultButton label={step === total - 1 ? "Build my plan" : "Next"} variant="white" onPress={next} disabled={!answered} style={{ flex: 1 }} />
+          <CultButton label={step === total - 1 ? "Build my plan" : "Next"} variant="pink" onPress={next} disabled={!answered} style={{ flex: 1 }} />
         </View>
       </KeyboardAvoidingView>
     </View>

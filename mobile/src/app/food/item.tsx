@@ -129,8 +129,8 @@ export default function FoodItem() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
-        <View style={{ height: 112, borderRadius: 14, overflow: "hidden", justifyContent: "flex-end", padding: 14 }}>
-          <LinearGradient colors={["#5a5a5e", "#1c1c1e"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+        <View style={{ height: 112, borderRadius: 22, overflow: "hidden", justifyContent: "flex-end", padding: 14 }}>
+          <LinearGradient colors={["#ff9a4a", "#c9460f"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           <HT size={17} weight="600" color="#fff" numberOfLines={2}>{title}</HT>
           {food?.brand ? <HT size={12} color="rgba(255,255,255,0.75)">{food.brand}</HT> : null}
         </View>
@@ -140,7 +140,7 @@ export default function FoodItem() {
             <View style={{ flexDirection: "row", gap: 10 }}>
               <View style={{ flex: 1 }}>
                 <HT size={12} color={hm.sub}>Quantity</HT>
-                <Pressable onPress={() => { tap(); setPicker("qty"); }} accessibilityRole="button" accessibilityLabel={`Quantity ${qty}. Change`} style={{ marginTop: 6, height: 44, borderRadius: 8, backgroundColor: "#f4f5f7", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12 }}>
+                <Pressable onPress={() => { tap(); setPicker("qty"); }} accessibilityRole="button" accessibilityLabel={`Quantity ${qty}. Change`} style={{ marginTop: 6, height: 44, borderRadius: 8, backgroundColor: hm.chip, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12 }}>
                   <HT size={15}>{qty % 1 ? String(qty) : qty.toFixed(1)}</HT>
                   <Ionicons name="chevron-down" size={16} color={hm.ink} />
                 </Pressable>
@@ -150,7 +150,7 @@ export default function FoodItem() {
                   <HT size={12} color={hm.sub}>Measure</HT>
                   <Ionicons name="help-circle-outline" size={15} color={hm.teal} accessibilityLabel={`One ${servings[m]?.label} is ${servings[m]?.grams} ${drink ? "ml" : "g"}`} />
                 </View>
-                <Pressable onPress={() => { tap(); setPicker("measure"); }} accessibilityRole="button" accessibilityLabel={`Measure ${servings[m]?.label}. Change`} style={{ marginTop: 6, height: 44, borderRadius: 8, backgroundColor: "#f4f5f7", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12 }}>
+                <Pressable onPress={() => { tap(); setPicker("measure"); }} accessibilityRole="button" accessibilityLabel={`Measure ${servings[m]?.label}. Change`} style={{ marginTop: 6, height: 44, borderRadius: 8, backgroundColor: hm.chip, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12 }}>
                   <HT size={15} numberOfLines={1} style={{ flex: 1 }}>{measureName(servings[m]?.label ?? "")}</HT>
                   <Ionicons name="chevron-down" size={16} color={hm.ink} />
                 </Pressable>
@@ -161,11 +161,11 @@ export default function FoodItem() {
           <Card style={{ marginTop: 14 }} padding={12}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <HT size={14} weight="500" style={{ flex: 1 }}>Plates</HT>
-              <Pressable onPress={() => setTimes((t) => Math.max(0.5, t - 0.5))} accessibilityRole="button" accessibilityLabel="Fewer" hitSlop={8} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "#f4f5f7", alignItems: "center", justifyContent: "center" }}>
+              <Pressable onPress={() => setTimes((t) => Math.max(0.5, t - 0.5))} accessibilityRole="button" accessibilityLabel="Fewer" hitSlop={8} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: hm.chip, alignItems: "center", justifyContent: "center" }}>
                 <Ionicons name="remove" size={18} color={hm.ink} />
               </Pressable>
               <HT size={16} weight="600" style={{ width: 44, textAlign: "center" }}>{times}</HT>
-              <Pressable onPress={() => setTimes((t) => Math.min(5, t + 0.5))} accessibilityRole="button" accessibilityLabel="More" hitSlop={8} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "#f4f5f7", alignItems: "center", justifyContent: "center" }}>
+              <Pressable onPress={() => setTimes((t) => Math.min(5, t + 0.5))} accessibilityRole="button" accessibilityLabel="More" hitSlop={8} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: hm.chip, alignItems: "center", justifyContent: "center" }}>
                 <Ionicons name="add" size={18} color={hm.ink} />
               </Pressable>
             </View>
@@ -184,7 +184,7 @@ export default function FoodItem() {
           <HT size={12} color={hm.sub}>Calories</HT>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <HT size={28} weight="500">{fmt(kcal)} Cal</HT>
-            <View style={{ backgroundColor: "#f4f5f7", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
+            <View style={{ backgroundColor: hm.chip, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
               <HT size={11} color={hm.ink2}>Net wt: {fmt(grams)} {drink ? "ml" : "g"}</HT>
             </View>
           </View>

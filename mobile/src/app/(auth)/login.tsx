@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { TextInput } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "@/components/Text";
+import { Glass } from "@/components/motion";
+import { photo } from "@/lib/photos";
 import { brand, contact } from "@f7/content";
 import { radius, type } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { OnPhoto, useColors } from "@/theme/ThemeProvider";
 import { useSession, prettyPhone } from "@/state/session";
 import { isConfigured } from "@/lib/supabase";
 import { useGoogleIdToken, googleConfigured } from "@/lib/auth";
-import { Body, Display, LimeButton } from "@/components/ui";
+import { Body, LimeButton } from "@/components/ui";
 import { phoneProblem, tidyPhone } from "@f7/content/phone";
 import { DrawCheck } from "@/components/extras";
 
@@ -25,8 +31,12 @@ import { DrawCheck } from "@/components/extras";
  * prototype did.
  */
 export default function Login() {
+  return <OnPhoto><SignIn /></OnPhoto>;
+}
+
+function SignIn() {
   const colors = useColors();
-  const { theme } = useTheme();
+  const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { signIn, pendingPhone, verifyCode, cancelPending } = useSession();
   const google = useGoogleIdToken();
@@ -133,32 +143,25 @@ export default function Login() {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     minHeight: 56,
-    borderRadius: radius.md,
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: bad ? colors.danger : colors.line,
+    borderColor: bad ? "#ffb3a8" : colors.line,
     backgroundColor: colors.surface,
     paddingHorizontal: 16,
   });
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.black }}>
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 40, paddingHorizontal: 24, paddingBottom: insets.bottom + 24 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={theme === "dark" ? require("@/assets/brand/logo-dark.png") : require("@/assets/brand/logo-light.png")}
-          style={{ width: 150, height: 72, resizeMode: "contain" }}
-          accessibilityLabel={brand.fullName}
-        />
+      <StatusBar style="light" />
+      <Image source={photo("fitedit-strength-coach")} style={{ position: "absolute", left: 0, right: 0, top: 0, width: "100%", height: height * 0.72 }} resizeMode="cover" contentPosition="top" eager accessibilityIgnoresInvertColors />
+      <LinearGradient pointerEvents="none" colors={["rgba(16,12,10,0.5)", "rgba(16,12,10,0)", "rgba(23,17,14,0.75)", "#17110e"]} locations={[0, 0.2, 0.52, 0.72]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Image source={require("@/assets/brand/logo-dark.png")} style={{ width: 128, height: 62, marginTop: insets.top + 16, marginLeft: 22 }} resizeMode="contain" accessibilityLabel={brand.fullName} />
+        <Glass onPhoto radius={40} intensity={46} style={{ marginTop: Math.max(140, height * 0.3), paddingTop: 30, paddingHorizontal: 24, paddingBottom: insets.bottom + 22, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+        <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 31, lineHeight: 37, fontWeight: "300", textAlign: "center", letterSpacing: -0.4 }}>Train <Text style={{ fontWeight: "600" }}>with a coach</Text>{"\n"}beside you</Text>
+        <Body style={{ marginTop: 10, textAlign: "center" }}>Sign in with the number the gym has for you. New here? The same number gets you a free trial.</Body>
 
-        <Display size="h1" style={{ marginTop: 36 }}>Welcome to {brand.name}</Display>
-        <Body style={{ marginTop: 10 }}>
-          Sign in with the number the gym has for you. New here? The same number gets you a free trial.
-        </Body>
-
-        <View style={{ marginTop: 28 }}>
-          <Body size="micro" style={{ marginBottom: 8 }}>Mobile number</Body>
+        <View style={{ marginTop: 20 }}>
           <View style={fieldStyle(!!error && !pendingPhone)}>
             <Body size="title" muted={false} style={{ marginRight: 10 }}>+91</Body>
             <TextInput
@@ -179,11 +182,11 @@ export default function Login() {
             />
             {pendingPhone ? (
               <Pressable onPress={cancelPending} accessibilityRole="button" accessibilityLabel="Change number" hitSlop={10}>
-                <Body size="small" style={{ color: colors.lime, fontWeight: "600" }}>Change</Body>
+                <Body size="small" style={{ color: "#7df0b8", fontWeight: "600" }}>Change</Body>
               </Pressable>
-            ) : valid ? <DrawCheck size={22} color={colors.lime} delay={0} /> : null}
+            ) : valid ? <DrawCheck size={22} color="#7df0b8" delay={0} /> : null}
           </View>
-          {phoneNote ? <Body size="small" style={{ color: colors.danger, marginTop: 8 }}>{phoneNote}</Body> : null}
+          {phoneNote ? <Body size="small" style={{ color: "#ffb3a8", marginTop: 8 }}>{phoneNote}</Body> : null}
 
           {pendingPhone ? (
             <View style={{ marginTop: 16 }}>
@@ -212,7 +215,7 @@ export default function Login() {
                   accessibilityRole="button"
                   hitSlop={8}
                 >
-                  <Body size="small" style={{ color: resendIn > 0 ? colors.muted : colors.lime, fontWeight: "600" }}>
+                  <Body size="small" style={{ color: resendIn > 0 ? colors.muted : "#7df0b8", fontWeight: "600" }}>
                     {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
                   </Body>
                 </Pressable>
@@ -220,7 +223,7 @@ export default function Login() {
             </View>
           ) : null}
 
-          {error ? <Body size="small" style={{ color: colors.danger, marginTop: 8 }}>{error}</Body> : null}
+          {error ? <Body size="small" style={{ color: "#ffb3a8", marginTop: 8 }}>{error}</Body> : null}
         </View>
 
         {pendingPhone ? (
@@ -239,9 +242,9 @@ export default function Login() {
           />
         )}
 
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 24 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 14 }}>
           <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
-          <Body size="micro">OR</Body>
+          <Body size="small">or</Body>
           <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
         </View>
 
@@ -250,10 +253,10 @@ export default function Login() {
           {Platform.OS === "ios" ? social("Continue with Apple", "logo-apple", () => go("apple", "apple")) : null}
         </View>
 
-        <View style={{ flex: 1 }} />
-        <Body size="small" style={{ textAlign: "center", marginTop: 32 }}>
+        <Body size="small" style={{ textAlign: "center", marginTop: 18 }}>
           By continuing you agree to be contacted about your membership on {contact.phoneDisplay}. No marketing lists.
         </Body>
+        </Glass>
       </ScrollView>
     </KeyboardAvoidingView>
   );

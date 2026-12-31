@@ -1,10 +1,11 @@
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { workouts } from "@f7/content";
-import { useColors } from "@/theme/ThemeProvider";
+import { OnPhoto, useColors } from "@/theme/ThemeProvider";
 import { ActionTile, H, P, Pane, T } from "@/components/cult";
 import { PressScale } from "@/components/motion";
 import { GAP, GhostSmall, QuickLinks } from "@/components/FitnessShared";
@@ -16,14 +17,16 @@ export function FitnessHome() {
   const router = useRouter();
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-      <PressScale onPress={() => router.push("/class/yoga")} scale={0.99} accessibilityRole="button" accessibilityLabel="Yoga for everyone" style={{ height: 380 }}>
-        <Image source={classPhoto("yoga")} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
-        <LinearGradient pointerEvents="none" colors={["rgba(9,12,28,0.1)", "rgba(9,12,28,0.5)", colors.black]} locations={[0, 0.6, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+      <PressScale onPress={() => router.push("/class/yoga")} scale={0.99} accessibilityRole="button" accessibilityLabel="Yoga for everyone" style={{ height: 380, marginHorizontal: 16, marginTop: 4, borderRadius: 34, overflow: "hidden" }}>
+        <Image source={classPhoto("yoga")} style={{ width: "100%", height: "100%" }} resizeMode="cover" contentPosition="top" accessibilityIgnoresInvertColors />
+        <LinearGradient pointerEvents="none" colors={["rgba(16,14,12,0.1)", "rgba(16,14,12,0.5)", "rgba(16,14,12,0.86)"]} locations={[0, 0.6, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+        <OnPhoto>
         <View style={{ position: "absolute", left: 16, right: 16, bottom: 22, alignItems: "center" }}>
-          <Text style={{ color: "#fff", fontSize: 40, lineHeight: 44, fontWeight: "900", letterSpacing: 2, textTransform: "uppercase", textAlign: "center" }}>Yoga{"\n"}<Text style={{ fontSize: 22, letterSpacing: 6 }}>for</Text> Kids</Text>
+          <Text style={{ color: "#fff", fontSize: 40, lineHeight: 44, fontWeight: "600", textAlign: "center" }}>Yoga{"\n"}<Text style={{ fontSize: 22, letterSpacing: 6 }}>for</Text> Kids</Text>
           <P style={{ color: "rgba(255,255,255,0.85)", marginTop: 8 }}>Turn screen time into wellness time</P>
           <GhostSmall label="Explore" onPress={() => router.push("/class/yoga")} style={{ marginTop: 16 }} />
         </View>
+        </OnPhoto>
       </PressScale>
 
       <View style={{ flexDirection: "row", justifyContent: "space-around", paddingHorizontal: 12, marginTop: 8 }}>

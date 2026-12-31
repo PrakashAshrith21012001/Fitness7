@@ -3,16 +3,13 @@ import { Appearance } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ThemeId } from "@f7/content";
 import { useWipe } from "./wipe";
+import { setMode, twoTone } from "./mode";
 
 /**
- * Design v4 — the cult.fit look. The whole app sits on a deep navy, every
- * card is a translucent white pane on that navy, type is white, and two
- * accents do all the talking: a hot pink for the one action on a screen
- * and a bright green for anything that is done / confirmed / a saving.
- * The Store is the one exception: it is a white web-shop (see store tokens).
- *
- * Light is kept for the OS toggle but is the same idea lifted: a pale
- * blue-grey canvas with navy ink.
+ * Design v5 — soft and light. An off-white page with a mist of colour at the
+ * top, white cards with big round corners, near-black ink, Urbanist, and one
+ * orange action per screen. Green means done. Dark is the same idea at night.
+ * (The old names are kept: "black" is the page, "white" is the ink.)
  */
 
 export type AppColors = {
@@ -49,67 +46,57 @@ export type AppColors = {
 };
 
 const PALETTE: Record<ThemeId, AppColors> = {
-  dark: {
-    black: "#0f1428",
-    navyDeep: "#090c1c",
-    surface: "rgba(255,255,255,0.07)",
-    surface2: "rgba(255,255,255,0.12)",
-    line: "rgba(255,255,255,0.12)",
-    white: "#ffffff",
-    muted: "#9aa1b8",
-    lime: "#3ddc84",
-    green: "#ffffff",
-    limeDeep: "#2bbf6d",
-    limeSoft: "rgba(61,220,132,0.14)",
-    accentBorder: "rgba(61,220,132,0.35)",
-    danger: "#ff5a5f",
-    onAccent: "#ff3e6c",
-    pink: "#ff3e6c",
-    pinkSoft: "rgba(255,62,108,0.16)",
-    success: "#3ddc84",
-    successSoft: "rgba(61,220,132,0.16)",
-    gold: "#ffc857",
-    goldSoft: "rgba(255,200,87,0.18)",
-  },
   light: {
-    black: "#f3f5fb",
-    navyDeep: "#e6e9f4",
+    black: "#f1f3f5",
+    navyDeep: "#e3eeea",
     surface: "#ffffff",
-    surface2: "#e9ecf5",
-    line: "#dfe3ee",
-    white: "#0f1428",
-    muted: "#5f667f",
-    lime: "#149a52",
-    green: "#0f1428",
-    limeDeep: "#0f7d42",
-    limeSoft: "rgba(20,154,82,0.12)",
-    accentBorder: "rgba(20,154,82,0.35)",
-    danger: "#d63a45",
-    onAccent: "#ffffff",
-    pink: "#f0295b",
-    pinkSoft: "rgba(240,41,91,0.12)",
-    success: "#149a52",
-    successSoft: "rgba(20,154,82,0.12)",
-    gold: "#c98a00",
-    goldSoft: "rgba(201,138,0,0.14)",
+    surface2: "#e9edf0",
+    line: "#e4e8ec",
+    white: "#212121",
+    muted: "#626970",
+    lime: "#0b7a53",
+    green: "#ff8127",
+    limeDeep: "#0a6646",
+    limeSoft: "rgba(25,185,127,0.13)",
+    accentBorder: "rgba(25,185,127,0.4)",
+    danger: "#c62f39",
+    onAccent: "#212121",
+    pink: "#b84408",
+    pinkSoft: "rgba(255,129,39,0.16)",
+    success: "#0b7a53",
+    successSoft: "rgba(25,185,127,0.15)",
+    gold: "#8f5b00",
+    goldSoft: "rgba(255,200,60,0.28)",
+  },
+  dark: {
+    black: "#131516",
+    navyDeep: "#16241e",
+    surface: "#1e2122",
+    surface2: "#2a2e30",
+    line: "#2e3335",
+    white: "#f6f7f7",
+    muted: "#a7aeb2",
+    lime: "#6ff0b0",
+    green: "#ff8127",
+    limeDeep: "#35d79d",
+    limeSoft: "rgba(111,240,176,0.13)",
+    accentBorder: "rgba(111,240,176,0.35)",
+    danger: "#ff7a7f",
+    onAccent: "#212121",
+    pink: "#ff9a52",
+    pinkSoft: "rgba(255,129,39,0.2)",
+    success: "#4fe0a3",
+    successSoft: "rgba(79,224,163,0.16)",
+    gold: "#ffc04d",
+    goldSoft: "rgba(255,192,77,0.18)",
   },
 };
 
-/** The Store's own palette — a white web-shop with cult pink, in both themes. */
-export const store = {
-  bg: "#ffffff",
-  bg2: "#f6f6f8",
-  ink: "#111111",
-  muted: "#6b6f7b",
-  line: "#e6e7ec",
-  pink: "#e6215f",
-  pinkSoft: "#fdeaf0",
-  green: "#1f9d55",
-  greenSoft: "#e8f7ee",
-  gold: "#f6b80b",
-  goldSoft: "#fff6d6",
-  whatsapp: "#25d366",
-} as const;
+/** The Store's names for the same colours. */
+export const store = twoTone(
+  { bg: "#ffffff", bg2: "#f1f3f5", ink: "#212121", muted: "#626970", line: "#e4e8ec", pink: "#b84408", pinkSoft: "#ffeedd", green: "#0b7a53", greenSoft: "#e2f6ed", gold: "#ffc04d", goldSoft: "#fff3c4", whatsapp: "#25d366" },
+  { bg: "#1e2122", bg2: "#131516", ink: "#f6f7f7", muted: "#a7aeb2", line: "#2e3335", pink: "#ff9a52", pinkSoft: "#3a271a", green: "#4fe0a3", greenSoft: "#1b3329", goldSoft: "#3a3118" },
+);
 
 function fromBand(t: ThemeId): AppColors {
   return PALETTE[t];
@@ -117,11 +104,10 @@ function fromBand(t: ThemeId): AppColors {
 
 type Ctx = { theme: ThemeId; colors: AppColors; setTheme: (t: ThemeId | "system") => void; pref: ThemeId | "system" };
 const ThemeCtx = createContext<Ctx | null>(null);
-const KEY = "f7-theme";
+const KEY = "f7-look"; // a new name, so everyone meets the new look in light first
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // cult.fit is a dark app; dark is the default unless the member chose light.
-  const [pref, setPref] = useState<ThemeId | "system">("dark");
+  const [pref, setPref] = useState<ThemeId | "system">("light");
   const [system, setSystem] = useState<ThemeId>(Appearance.getColorScheme() === "light" ? "light" : "dark");
   const [loaded, setLoaded] = useState(false);
 
@@ -136,6 +122,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const theme: ThemeId = pref === "system" ? system : pref;
+  setMode(theme);
   const wipe = useWipe();
   const run = useRef(wipe.run);
   run.current = wipe.run;
@@ -158,4 +145,12 @@ export function useTheme() {
 
 export function useColors(): AppColors {
   return useTheme().colors;
+}
+
+/** Anything sitting on a photograph: white ink and glass fills, whatever the app's theme is. */
+const PHOTO: AppColors = { ...PALETTE.dark, black: "#17191a", surface: "rgba(255,255,255,0.18)", surface2: "rgba(255,255,255,0.22)", line: "rgba(255,255,255,0.3)", white: "#ffffff", muted: "rgba(255,255,255,0.88)" };
+export function OnPhoto({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  const value = useMemo(() => ({ ...t, theme: "dark" as ThemeId, colors: PHOTO }), [t]);
+  return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
 }

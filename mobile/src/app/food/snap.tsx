@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Image, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Image, Platform, Pressable, ScrollView, View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";

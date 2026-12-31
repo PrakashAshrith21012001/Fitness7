@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -226,8 +227,8 @@ export default function AddFood() {
       {icon ? <Ionicons name={icon} size={15} color={colors.lime} /> : null}
       <Body size="small" muted={false} style={{ fontWeight: "600" }} numberOfLines={1}>{name}</Body>
       {kcal != null ? <Kcal value={kcal} size="micro" weight="500" color={colors.muted} /> : null}
-      <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: count ? colors.green : colors.surface2 }}>
-        {count ? <Body size="micro" style={{ fontWeight: "800", color: colors.onAccent }}>{count}</Body> : <Ionicons name="add" size={16} color={colors.white} />}
+      <View style={{ width: 28, height: 28, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: count ? colors.green : colors.surface2 }}>
+        {count ? <Body size="micro" style={{ fontWeight: "600", color: colors.onAccent }}>{count}</Body> : <Ionicons name="add" size={16} color={colors.white} />}
       </View>
     </PressScale>
   );

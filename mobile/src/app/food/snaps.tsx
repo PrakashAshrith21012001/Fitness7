@@ -21,7 +21,7 @@ export default function Snaps() {
       {state.snaps.length ? (
         <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: 12, padding: 12 }}>
           {state.snaps.map((s) => (
-            <Pressable key={s.id} onPress={() => router.push(`/food/day?date=${s.date}` as never)} accessibilityRole="button" accessibilityLabel={`${MEAL_LABEL[s.meal]} on ${shortDate(s.date)}, ${s.kcal} calories`} style={{ width: w, backgroundColor: hm.card, borderRadius: 12, overflow: "hidden" }}>
+            <Pressable key={s.id} onPress={() => router.push(`/food/day?date=${s.date}` as never)} accessibilityRole="button" accessibilityLabel={`${MEAL_LABEL[s.meal]} on ${shortDate(s.date)}, ${s.kcal} calories`} style={{ width: w, backgroundColor: hm.card, borderRadius: 20, overflow: "hidden" }}>
               <Image source={{ uri: s.thumb }} style={{ width: w, height: w, backgroundColor: hm.chip }} />
               <View style={{ padding: 10 }}>
                 <HT size={12} weight="600">{MEAL_LABEL[s.meal]} · {fmt(s.kcal)} Cal</HT>

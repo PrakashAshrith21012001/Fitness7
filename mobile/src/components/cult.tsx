@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Text } from "@/components/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +9,7 @@ import { useColors, useTheme } from "@/theme/ThemeProvider";
 import { PressScale } from "@/components/motion";
 import { useScrollToTop } from "expo-router/react-navigation";
 import { useTr } from "@/lib/lang";
+import { Mist, softShadow, type MistTone } from "@/components/look";
 
 /**
  * cult.fit primitives. Everything on the navy tabs is built from these so
@@ -34,6 +36,7 @@ export function NavyPage({
   contentStyle,
   top = true,
   header,
+  mist = "green",
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -42,15 +45,17 @@ export function NavyPage({
   top?: boolean;
   /** pinned content above the scroller (a header bar) */
   header?: ReactNode;
+  /** the colour in the air at the top */
+  mist?: MistTone;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const scroller = useRef<ScrollView>(null);
   useScrollToTop(scroller); // tapping the tab you are on goes back up
-  const body = <View style={[{ paddingBottom: insets.bottom + 96 }, contentStyle]}>{children}</View>;
+  const body = <View style={[{ paddingBottom: insets.bottom + 116 }, contentStyle]}>{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <LinearGradient pointerEvents="none" colors={[colors.navyDeep, colors.black, colors.black]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+      <Mist tone={mist} />
       {top ? <View style={{ height: insets.top }} /> : null}
       {header}
       {scroll ? (
@@ -67,7 +72,7 @@ export function NavyPage({
 export function Label({ children, style, color }: { children: ReactNode; style?: StyleProp<TextStyle>; color?: string }) {
   const colors = useColors();
   return (
-    <Text style={[{ color: color ?? colors.muted, fontSize: 11, lineHeight: 14, fontWeight: "700", letterSpacing: 1.1, textTransform: "uppercase" }, style]}>
+    <Text style={[{ color: color ?? colors.muted, fontSize: 13.5, lineHeight: 18, fontWeight: "500" }, style]}>
       {children}
     </Text>
   );
@@ -76,7 +81,7 @@ export function Label({ children, style, color }: { children: ReactNode; style?:
 export function H({ children, style, size = 22, numberOfLines }: { children: ReactNode; style?: StyleProp<TextStyle>; size?: number; numberOfLines?: number }) {
   const colors = useColors();
   return (
-    <Text numberOfLines={numberOfLines} style={[{ color: colors.white, fontSize: size, lineHeight: Math.round(size * 1.2), fontWeight: "800", letterSpacing: -0.3 }, style]}>
+    <Text numberOfLines={numberOfLines} style={[{ color: colors.white, fontSize: size, lineHeight: Math.round(size * 1.2), fontWeight: "600", letterSpacing: -0.2 }, style]}>
       {children}
     </Text>
   );
@@ -85,13 +90,13 @@ export function H({ children, style, size = 22, numberOfLines }: { children: Rea
 export function T({ children, style, numberOfLines, muted }: { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; muted?: boolean }) {
   const colors = useColors();
   return (
-    <Text numberOfLines={numberOfLines} style={[{ color: muted ? colors.muted : colors.white, fontSize: 15, lineHeight: 20, fontWeight: "600" }, style]}>
+    <Text numberOfLines={numberOfLines} style={[{ color: muted ? colors.muted : colors.white, fontSize: 16, lineHeight: 21, fontWeight: "600" }, style]}>
       {children}
     </Text>
   );
 }
 
-export function P({ children, style, numberOfLines, size = 13 }: { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; size?: number }) {
+export function P({ children, style, numberOfLines, size = 14 }: { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; size?: number }) {
   const colors = useColors();
   return (
     <Text numberOfLines={numberOfLines} style={[{ color: colors.muted, fontSize: size, lineHeight: Math.round(size * 1.45) }, style]}>
@@ -102,7 +107,7 @@ export function P({ children, style, numberOfLines, size = 13 }: { children: Rea
 
 export function Pane({ children, style, onPress, accessibilityLabel, padding = 14, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number; tint?: string }) {
   const colors = useColors();
-  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint ?? colors.surface, borderRadius: 14, borderCurve: "continuous", padding, borderWidth: 1, borderColor: colors.line }, style];
+  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint ?? colors.surface, borderRadius: 24, borderCurve: "continuous", padding, borderWidth: 0 }, softShadow, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <PressScale onPress={onPress} scale={0.98} haptic="selection" accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={base}>
@@ -134,8 +139,8 @@ export function CultButton({
   const tr = useTr();
   const { theme } = useTheme();
   const dark = theme === "dark";
-  const bg = { pink: colors.pink, white: dark ? "#ffffff" : "#ffffff", ghost: "transparent", dark: colors.surface2, green: colors.success }[variant];
-  const fg = { pink: "#ffffff", white: colors.pink, ghost: colors.white, dark: colors.white, green: "#0f1428" }[variant];
+  const bg = { pink: colors.green, white: "#ffffff", ghost: "transparent", dark: colors.surface2, green: colors.success }[variant];
+  const fg = { pink: colors.onAccent, white: "#212121", ghost: colors.white, dark: colors.white, green: dark ? "#0b2a1b" : "#ffffff" }[variant];
   return (
     <PressScale
       onPress={onPress}
@@ -145,9 +150,9 @@ export function CultButton({
       accessibilityLabel={tr(label)}
       style={[
         {
-          minHeight: small ? 36 : 48,
-          paddingHorizontal: small ? 14 : 20,
-          borderRadius: 8,
+          minHeight: small ? 42 : 54,
+          paddingHorizontal: small ? 18 : 24,
+          borderRadius: 28,
           backgroundColor: bg,
           borderWidth: variant === "ghost" ? 1 : 0,
           borderColor: colors.line,
@@ -161,7 +166,7 @@ export function CultButton({
       ]}
     >
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
-      <Text style={{ color: fg, fontWeight: "800", fontSize: small ? 12 : 13, letterSpacing: 1, textTransform: "uppercase" }}>{tr(label)}</Text>
+      <Text style={{ color: fg, fontWeight: "600", fontSize: small ? 14.5 : 16.5 }}>{tr(label)}</Text>
     </PressScale>
   );
 }
@@ -169,7 +174,7 @@ export function CultButton({
 export function Segmented<T extends string>({ items, value, onChange, style }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
   const colors = useColors();
   return (
-    <View style={[{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: colors.line }, style]}>
+    <View style={[{ flexDirection: "row", gap: 8 }, style]}>
       {items.map((it) => {
         const on = it.id === value;
         return (
@@ -181,9 +186,9 @@ export function Segmented<T extends string>({ items, value, onChange, style }: {
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            style={{ paddingVertical: 12, marginRight: 22, borderBottomWidth: 2, borderBottomColor: on ? colors.white : "transparent" }}
+            style={[{ minHeight: 42, justifyContent: "center", paddingHorizontal: 17, borderRadius: 21, backgroundColor: on ? colors.white : colors.surface }, softShadow]}
           >
-            <Text style={{ color: on ? colors.white : colors.muted, fontWeight: "800", fontSize: 12, letterSpacing: 1, textTransform: "uppercase" }}>{it.label}</Text>
+            <Text style={{ color: on ? colors.black : colors.white, fontWeight: "600", fontSize: 14.5 }}>{it.label}</Text>
           </Pressable>
         );
       })}
@@ -198,10 +203,10 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: on ? colors.white : colors.line, backgroundColor: on ? "rgba(255,255,255,0.16)" : colors.surface }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 42, paddingHorizontal: 17, borderRadius: 999, backgroundColor: on ? colors.white : colors.surface }}
     >
-      {icon ? <Ionicons name={icon} size={14} color={colors.white} /> : null}
-      <Text style={{ color: colors.white, fontSize: 13, fontWeight: "600" }}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={15} color={on ? colors.black : colors.white} /> : null}
+      <Text style={{ color: on ? colors.black : colors.white, fontSize: 14.5, fontWeight: "500" }}>{label}</Text>
     </Pressable>
   );
 }
@@ -212,10 +217,10 @@ export function ActionTile({ icon, label, onPress, tint, width = 72 }: { icon: k
   const tr = useTr();
   return (
     <PressScale onPress={onPress} scale={0.92} accessibilityRole="button" accessibilityLabel={tr(label)} style={{ width, alignItems: "center", gap: 8 }}>
-      <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={icon} size={26} color={tint ?? colors.white} />
+      <View style={[{ width: 54, height: 54, borderRadius: 19, borderCurve: "continuous", backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }, softShadow]}>
+        <Ionicons name={icon} size={24} color={tint ?? colors.white} />
       </View>
-      <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 14, textAlign: "center", fontWeight: "500" }} numberOfLines={2}>
+      <Text style={{ color: colors.white, fontSize: 12.5, lineHeight: 16, textAlign: "center", fontWeight: "500" }} numberOfLines={2}>
         {tr(label)}
       </Text>
     </PressScale>
@@ -287,10 +292,10 @@ export function NavyHeader({ title, right, onBack, transparent }: { title?: stri
   const insets = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: transparent ? "transparent" : undefined }}>
-      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name="chevron-back" size={24} color={colors.white} />
+      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={[{ width: 44, height: 44, borderRadius: 15, borderCurve: "continuous", backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginLeft: 10, marginRight: 8 }, softShadow]}>
+        <Ionicons name="chevron-back" size={20} color={colors.white} />
       </Pressable>
-      <View style={{ flex: 1 }}>{title ? <H size={17}>{title}</H> : null}</View>
+      <View style={{ flex: 1 }}>{title ? <H size={20}>{title}</H> : null}</View>
       {right}
     </View>
   );
@@ -302,8 +307,8 @@ export function Tag({ label, tone = "green" }: { label: string; tone?: "green" |
   const c = { green: colors.success, gold: colors.gold, pink: colors.pink, muted: colors.muted }[tone];
   const bg = { green: colors.successSoft, gold: colors.goldSoft, pink: colors.pinkSoft, muted: colors.surface2 }[tone];
   return (
-    <View style={{ alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, backgroundColor: bg }}>
-      <Text style={{ color: c, fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{label}</Text>
+    <View style={{ alignSelf: "flex-start", paddingHorizontal: 11, paddingVertical: 5, borderRadius: 13, backgroundColor: bg }}>
+      <Text style={{ color: c, fontSize: 12.5, fontWeight: "600" }}>{label}</Text>
     </View>
   );
 }

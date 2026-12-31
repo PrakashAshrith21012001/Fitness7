@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -55,7 +56,7 @@ export default function AccountPage() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: sc.pink, alignItems: "center", justifyContent: "center" }}>
-            <ST size={16} weight="900" color="#fff">{initials}</ST>
+            <ST size={16} weight="600" color="#fff">{initials}</ST>
           </View>
           <ST size={17} weight="700">{member?.name?.trim() || "Fitness 7 member"}</ST>
         </View>
@@ -75,10 +76,10 @@ export default function AccountPage() {
 
         {section === "profile" ? (
           <View style={{ padding: 16, borderTopWidth: 1, borderTopColor: sc.line, marginTop: 8 }}>
-            <ST size={22} weight="800">Profile</ST>
+            <ST size={22} weight="600">Profile</ST>
             <View style={{ alignItems: "center", marginVertical: 16 }}>
               <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: sc.pink, alignItems: "center", justifyContent: "center" }}>
-                <ST size={20} weight="900" color="#fff">{initials}</ST>
+                <ST size={20} weight="600" color="#fff">{initials}</ST>
               </View>
             </View>
             <Field label="First Name" value={first} onChange={setFirst} />
@@ -105,8 +106,8 @@ export default function AccountPage() {
           </View>
         ) : (
           <View style={{ padding: 16, borderTopWidth: 1, borderTopColor: sc.line, marginTop: 8 }}>
-            <ST size={22} weight="800">Addresses</ST>
-            <View style={{ marginTop: 14, borderWidth: 1, borderColor: sc.line, borderRadius: 8, padding: 14, gap: 4 }}>
+            <ST size={22} weight="600">Addresses</ST>
+            <View style={{ marginTop: 14, borderWidth: 1, borderColor: sc.line, borderRadius: 14, padding: 14, gap: 4 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Ionicons name="home-outline" size={16} color={sc.ink} />
                 <ST size={14} weight="700">Home · pick up at the gym</ST>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { useTracker } from "@/state/tracker";
 import { useBookings } from "@/state/bookings";
 import { Btn, HMSheet, HT, hm } from "@/components/hm";

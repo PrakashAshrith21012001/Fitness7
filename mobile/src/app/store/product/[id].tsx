@@ -46,24 +46,17 @@ export default function ProductPage() {
           <Image source={productImage(p.image)} style={{ width: width * 0.8, height: width * 0.8 }} resizeMode="contain" />
           {p.tag ? (
             <View style={{ position: "absolute", top: 12, left: 12, backgroundColor: p.tag === "select" ? "#efe6ff" : "#111", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
-              <ST size={10} weight="800" color={p.tag === "select" ? "#6b3fd6" : "#fff"}>{p.tag === "select" ? "select ›" : p.tag.toUpperCase()}</ST>
+              <ST size={10} weight="600" color={p.tag === "select" ? "#6b3fd6" : "#fff"}>{p.tag === "select" ? "select ›" : p.tag.toUpperCase()}</ST>
             </View>
           ) : null}
         </View>
         <View style={{ padding: 16, gap: 6 }}>
           <ST size={12} muted weight="600">{p.brand}</ST>
-          <ST size={20} weight="800">{p.name}</ST>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: sc.greenSoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-              <ST size={12} weight="800" color={sc.green}>{p.rating.toFixed(1)}</ST>
-              <Ionicons name="star" size={11} color={sc.green} />
-            </View>
-            <ST size={12} muted>{p.reviews} reviews</ST>
-          </View>
+          <ST size={20} weight="600">{p.name}</ST>
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 6 }}>
-            <ST size={26} weight="900">{inr(p.priceINR)}</ST>
+            <ST size={26} weight="600">{inr(p.priceINR)}</ST>
             <ST size={14} muted strike style={{ marginBottom: 4 }}>MRP {inr(p.mrpINR)}</ST>
-            <ST size={14} weight="800" color={sc.pink} style={{ marginBottom: 4 }}>{offPct(p)}% OFF</ST>
+            <ST size={14} weight="600" color={sc.pink} style={{ marginBottom: 4 }}>{offPct(p)}% OFF</ST>
           </View>
           <ST size={12} muted>{p.unit} · Inclusive of all taxes</ST>
           {p.notes?.length ? (
@@ -79,7 +72,7 @@ export default function ProductPage() {
         </View>
 
         <StorePane style={{ marginTop: 4 }}>
-          <ST size={15} weight="800" style={{ marginBottom: 8 }}>Highlights</ST>
+          <ST size={15} weight="600" style={{ marginBottom: 8 }}>Highlights</ST>
           {highlights.map(([k, v], i) => (
             <View key={k} style={{ flexDirection: "row", paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: sc.line }}>
               <ST size={13} muted style={{ width: 110 }}>{k}</ST>
@@ -103,7 +96,7 @@ export default function ProductPage() {
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopWidth: 1, borderTopColor: sc.line, padding: 12, paddingBottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
           <ST size={11} muted>{n > 0 ? `${n} in cart` : "Price"}</ST>
-          <ST size={18} weight="900">{inr(p.priceINR * Math.max(1, n))}</ST>
+          <ST size={18} weight="600">{inr(p.priceINR * Math.max(1, n))}</ST>
         </View>
         {n > 0 ? (
           <>

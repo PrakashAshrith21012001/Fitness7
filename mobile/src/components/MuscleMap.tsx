@@ -14,10 +14,10 @@ import type { MuscleGroup } from "@f7/content";
  */
 
 const GREEN = "#3ddc84";
-const BODY_FILL = "rgba(255,255,255,0.10)";
-const BODY_STROKE = "rgba(255,255,255,0.28)";
-const DARK_REGION = "rgba(255,255,255,0.06)";
-const DARK_EDGE = "rgba(255,255,255,0.18)";
+const BODY_FILL = "rgba(128,138,146,0.16)";
+const BODY_STROKE = "rgba(128,138,146,0.5)";
+const DARK_REGION = "rgba(128,138,146,0.12)";
+const DARK_EDGE = "rgba(128,138,146,0.34)";
 
 /** whole-body outline, front and back share it */
 const BODY =

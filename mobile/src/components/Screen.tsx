@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";
 import { Body, Display } from "@/components/ui";
-import { Glass } from "@/components/motion";
 import { useTr } from "@/lib/lang";
+import { IconBtn, Mist, type MistTone } from "@/components/look";
 
 /**
  * Stack-screen chrome: a 44pt back target on the left (Fitts), the title,
@@ -32,18 +32,14 @@ export function ScreenHeader({
     <View
       style={{
         paddingTop: insets.top + 8,
-        paddingHorizontal: 12,
-        paddingBottom: 8,
+        paddingHorizontal: 18,
+        paddingBottom: 10,
         flexDirection: "row",
         alignItems: "center",
-        gap: 8,
+        gap: 12,
       }}
     >
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={({ pressed }) => [pressed && { opacity: 0.7 }]}>
-        <Glass strength="regular" intensity={40} radius={22} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="chevron-back" size={20} color={colors.white} />
-        </Glass>
-      </Pressable>
+      <IconBtn icon="chevron-back" label="Back" onPress={back} />
       <View style={{ flex: 1 }}>
         {title ? (
           <Display size="h2" style={{ textTransform: "none", letterSpacing: -0.3 }}>
@@ -62,12 +58,14 @@ export function Screen({
   right,
   contentStyle,
   scroll = true,
+  mist = "green",
 }: {
   children: ReactNode;
   title?: string;
   right?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   scroll?: boolean;
+  mist?: MistTone;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -76,6 +74,7 @@ export function Screen({
   );
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
+      <Mist tone={mist} />
       <ScreenHeader title={title} right={right} />
       {scroll ? (
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -108,7 +107,7 @@ export function Row({
 }) {
   const colors = useColors();
   const tr = useTr();
-  const tint = danger ? colors.danger : colors.lime;
+  const tint = danger ? colors.danger : colors.white;
   const box: ViewStyle = { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line };
   const body = (
     <>
@@ -149,8 +148,6 @@ export function Group({ title, children }: { title?: string; children: ReactNode
         style={{
           borderRadius: radius.lg,
           borderCurve: "continuous",
-          borderWidth: 1,
-          borderColor: colors.line,
           backgroundColor: colors.surface,
           overflow: "hidden",
         }}

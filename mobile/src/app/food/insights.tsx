@@ -69,7 +69,7 @@ export default function Insights() {
         <HT size={12} style={{ width: 62 }}>{l}</HT>
         <HT size={12} color={hm.ink2} style={{ width: 70 }}>{Math.round(v)}g / {t}g</HT>
         <Line2 progress={pct(v, t)} color={color} style={{ flex: 1 }} height={4} />
-        <HT size={12} weight="600" color={color} style={{ width: 44, textAlign: "right" }}>{Math.round(pct(v, t) * 100)}%</HT>
+        <HT size={12} weight="600" color={band === "over" ? hm.red : hm.ink} style={{ width: 44, textAlign: "right" }}>{Math.round(pct(v, t) * 100)}%</HT>
       </View>
     );
   };
@@ -111,7 +111,7 @@ export default function Insights() {
             <View style={{ flex: 1, marginLeft: -6 }}>
               <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
                 <View style={{ flex: 1, height: 2, backgroundColor: verdict.mood === "balanced" ? "#57b947" : verdict.mood === "over" ? hm.red : hm.amber, marginBottom: 10 }} />
-                <HT size={26} weight="300" color={verdict.mood === "balanced" ? "#57b947" : verdict.mood === "over" ? hm.red : hm.amber}>{Math.round(verdict.pct * 100)}%</HT>
+                <HT size={26} weight="300" color={verdict.mood === "over" ? hm.red : hm.ink}>{Math.round(verdict.pct * 100)}%</HT>
               </View>
               <HT size={11} color={hm.ink2} style={{ marginLeft: 16 }}>{fmt(totals.kcal)}/ {fmt(targets.kcal)} Cal</HT>
             </View>
@@ -151,7 +151,7 @@ export default function Insights() {
           <>
             {section("Detailed Analysis", "I've looked at what you ate and where the calories came from, and suggested lighter swaps where they help.")}
             {protein.length ? (
-              <Card style={{ marginHorizontal: 12, marginBottom: 12, backgroundColor: "#eef8ef" }}>
+              <Card style={{ marginHorizontal: 12, marginBottom: 12, backgroundColor: hm.chip }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Ionicons name="thumbs-up-outline" size={16} color={hm.green} />
                   <HT size={14} weight="500">Good protein choices</HT>

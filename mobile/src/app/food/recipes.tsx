@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { TextInput } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -44,7 +45,7 @@ export default function Recipes() {
   return (
     <View style={{ flex: 1, backgroundColor: hm.card }}>
       <HMHeader title={cat ? cat.label : "Healthy Recipes"} onBack={() => router.back()} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 14, marginBottom: 10, height: 40, borderRadius: 10, backgroundColor: "#f4f5f7", paddingHorizontal: 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 14, marginBottom: 10, height: 40, borderRadius: 16, backgroundColor: hm.chip, paddingHorizontal: 10 }}>
         <Ionicons name="search" size={17} color={hm.sub} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search for a recipe" placeholderTextColor={hm.faint} accessibilityLabel="Search for a recipe" style={{ flex: 1, fontSize: 14, color: hm.ink, height: 38 }} />
         {q ? (
@@ -63,7 +64,7 @@ export default function Recipes() {
           <>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14 }}>
               {RECIPE_CATEGORIES.map((c) => (
-                <Pressable key={c.id} onPress={() => { tap(); router.push(`/food/recipes?cat=${c.id}` as never); }} accessibilityRole="button" accessibilityLabel={c.label} style={{ width: 170, height: 160, borderRadius: 10, overflow: "hidden", justifyContent: "flex-end" }}>
+                <Pressable key={c.id} onPress={() => { tap(); router.push(`/food/recipes?cat=${c.id}` as never); }} accessibilityRole="button" accessibilityLabel={c.label} style={{ width: 170, height: 160, borderRadius: 16, overflow: "hidden", justifyContent: "flex-end" }}>
                   {c.photo && hasPhoto(c.photo) ? (
                     <>
                       <Image source={photo(c.photo)} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
@@ -84,7 +85,7 @@ export default function Recipes() {
                 <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 14, marginBottom: 12 }}>
                   <HT size={15} weight="500" style={{ flex: 1 }}>{c.label}</HT>
                   <Pressable onPress={() => router.push(`/food/recipes?cat=${c.id}` as never)} accessibilityRole="button" accessibilityLabel={`See all ${c.label}`} hitSlop={8}>
-                    <HT size={12} weight="500" color={hm.orange}>See All</HT>
+                    <HT size={12} weight="500" color={hm.ink}>See all</HT>
                   </Pressable>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 6 }}>

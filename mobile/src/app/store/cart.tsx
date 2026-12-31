@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text, TextInput } from "@/components/Text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,7 +24,7 @@ function PaneTitle({ icon, title, right }: { icon?: keyof typeof Ionicons.glyphM
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
       {icon ? <Ionicons name={icon} size={18} color={sc.ink} /> : null}
-      <ST size={15} weight="800" style={{ flex: 1 }}>{title}</ST>
+      <ST size={15} weight="600" style={{ flex: 1 }}>{title}</ST>
       {right}
     </View>
   );
@@ -35,12 +36,12 @@ function Rail({ title, items, sponsored, sub, heart }: { title: string; items: t
       <View style={{ paddingHorizontal: 14, marginBottom: 10, flexDirection: "row", alignItems: "center", gap: 8 }}>
         {sponsored ? (
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: "#111", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: "#fff", fontSize: 10, fontWeight: "900" }}>F7</Text>
+            <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "600" }}>F7</Text>
           </View>
         ) : null}
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <ST size={15} weight="800">{title}</ST>
+            <ST size={15} weight="600">{title}</ST>
             {heart ? <Ionicons name="heart" size={14} color={sc.pink} /> : null}
           </View>
           {sub ? <ST size={11} muted>{sub}</ST> : null}
@@ -79,7 +80,7 @@ export default function CartPage() {
           <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: sc.bg2, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="cart-outline" size={56} color={sc.muted} />
           </View>
-          <ST size={20} weight="800" center>Your cart is empty</ST>
+          <ST size={20} weight="600" center>Your cart is empty</ST>
           <ST size={13} muted center>Add whey, gear or apparel and we'll deliver in {delivery.etaMinutes} mins.</ST>
           <StoreButton label="Browse the store" onPress={() => router.replace("/(tabs)/store")} style={{ marginTop: 8, alignSelf: "stretch" }} />
           {cart.orders.length ? <StoreButton label="Your orders" tone="outline" onPress={() => router.push("/store/orders")} style={{ alignSelf: "stretch" }} /> : null}
@@ -96,7 +97,7 @@ export default function CartPage() {
           title={
             <View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-                <ST size={13} weight="800">Home</ST>
+                <ST size={13} weight="600">Home</ST>
                 <Ionicons name="chevron-down" size={12} color={sc.ink} />
               </View>
               <ST size={11} muted numberOfLines={1}>{name} · {delivery.storeLine}</ST>
@@ -106,7 +107,7 @@ export default function CartPage() {
         />
       </View>
       <Pressable onPress={() => setSavedOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Savings on this order" style={{ backgroundColor: sc.greenSoft, paddingVertical: 6, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 4 }}>
-        <ST size={12} color={sc.green}>Yay! You <ST size={12} weight="800" color={sc.green}>saved {inr(bill.savedINR)}</ST> on this order</ST>
+        <ST size={12} color={sc.green}>Yay! You <ST size={12} weight="600" color={sc.green}>saved {inr(bill.savedINR)}</ST> on this order</ST>
         <Ionicons name={savedOpen ? "chevron-up" : "chevron-down"} size={12} color={sc.green} />
       </Pressable>
       {savedOpen ? (
@@ -136,7 +137,7 @@ export default function CartPage() {
                   <View style={{ backgroundColor: sc.bg2, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 }}><ST size={11} weight="700" muted>Locked</ST></View>
                 ) : (
                   <Pressable onPress={() => cart.applyCoupon(applied ? null : c.code)} accessibilityRole="button" accessibilityLabel={applied ? "Remove coupon" : "Apply coupon"} style={{ borderWidth: 1, borderColor: sc.pink, backgroundColor: applied ? sc.pink : sc.bg, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5, minHeight: 28 }}>
-                    <ST size={11} weight="800" color={applied ? "#fff" : sc.pink}>{applied ? "Applied" : "Apply"}</ST>
+                    <ST size={11} weight="600" color={applied ? "#fff" : sc.pink}>{applied ? "Applied" : "Apply"}</ST>
                   </Pressable>
                 )}
               </View>
@@ -149,7 +150,7 @@ export default function CartPage() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Ionicons name="time-outline" size={22} color={sc.ink} />
             <View style={{ flex: 1 }}>
-              <ST size={15} weight="800">{scheduled ? "Scheduled · tomorrow 9 AM" : `Delivering in ${delivery.etaMinutes} mins`}</ST>
+              <ST size={15} weight="600">{scheduled ? "Scheduled · tomorrow 9 AM" : `Delivering in ${delivery.etaMinutes} mins`}</ST>
               <ST size={11} muted>{bill.count} item{bill.count === 1 ? "" : "s"}</ST>
             </View>
             <Pressable onPress={() => setScheduled((v) => !v)} accessibilityRole="button" accessibilityLabel="Schedule delivery" style={{ flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: sc.gold, backgroundColor: sc.goldSoft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5 }}>
@@ -162,13 +163,13 @@ export default function CartPage() {
           </View>
           <Pressable onPress={() => router.replace("/(tabs)/store")} accessibilityRole="button" accessibilityLabel="Add more items" style={{ alignItems: "center", paddingTop: 10, borderTopWidth: 1, borderTopColor: sc.line, flexDirection: "row", justifyContent: "center", gap: 4 }}>
             <ST size={12}>Forgot something?</ST>
-            <ST size={12} weight="800" color={sc.pink}>Add More Items</ST>
+            <ST size={12} weight="600" color={sc.pink}>Add More Items</ST>
           </Pressable>
         </StorePane>
 
         {/* Milestones */}
         <StorePane style={{ marginTop: 12 }}>
-          <ST size={14} weight="800">{bill.toFreeDeliveryINR > 0 ? `Shop ${inr(bill.toFreeDeliveryINR)} more, Unlock Free Delivery` : nextMilestone(bill.itemsINR)}</ST>
+          <ST size={14} weight="600">{bill.toFreeDeliveryINR > 0 ? `Shop ${inr(bill.toFreeDeliveryINR)} more, Unlock Free Delivery` : nextMilestone(bill.itemsINR)}</ST>
           <View style={{ marginTop: 16, marginHorizontal: 14 }}>
             <View style={{ height: 3, backgroundColor: sc.line, borderRadius: 2 }}>
               <View style={{ height: 3, width: `${Math.min(100, (bill.itemsINR / cartMilestones[cartMilestones.length - 1].atINR) * 100)}%`, backgroundColor: sc.green, borderRadius: 2 }} />
@@ -178,10 +179,10 @@ export default function CartPage() {
                 const on = bill.itemsINR >= m.atINR;
                 return (
                   <View key={m.atINR} style={{ alignItems: "center", width: 70 }}>
-                    <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: on ? sc.green : sc.bg, borderWidth: 2, borderColor: sc.green, alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ width: 20, height: 20, borderRadius: 16, backgroundColor: on ? sc.green : sc.bg, borderWidth: 2, borderColor: sc.green, alignItems: "center", justifyContent: "center" }}>
                       <Ionicons name="checkmark" size={12} color={on ? "#fff" : sc.green} />
                     </View>
-                    <ST size={10} weight="800" center style={{ marginTop: 6 }}>{m.label}</ST>
+                    <ST size={10} weight="600" center style={{ marginTop: 6 }}>{m.label}</ST>
                     <ST size={9} muted center>{on && m.atINR === 999 ? "Auto applied" : m.sub}</ST>
                   </View>
                 );
@@ -205,17 +206,17 @@ export default function CartPage() {
           {bill.couponINR ? <BillRow label={`Coupon ${cart.coupon}`} value={`- ${inr(bill.couponINR)}`} green /> : null}
           {bill.tipINR ? <BillRow label="Tip for delivery partner" value={inr(bill.tipINR)} /> : null}
           <View style={{ flexDirection: "row", alignItems: "center", paddingTop: 10, marginTop: 4, borderTopWidth: 1, borderTopColor: sc.line }}>
-            <ST size={14} weight="800" style={{ flex: 1 }}>To Pay</ST>
+            <ST size={14} weight="600" style={{ flex: 1 }}>To Pay</ST>
             <ST size={12} muted strike style={{ marginRight: 6 }}>{inr(bill.mrpINR + delivery.feeINR + delivery.handlingINR + bill.tipINR)}</ST>
-            <ST size={16} weight="900">{inr(bill.toPayINR)}</ST>
+            <ST size={16} weight="600">{inr(bill.toPayINR)}</ST>
           </View>
         </StorePane>
 
         {/* Savings */}
         <StorePane padding={0} style={{ marginTop: 12, overflow: "hidden" }}>
           <View style={{ backgroundColor: sc.greenSoft, paddingHorizontal: 14, paddingVertical: 10, flexDirection: "row", alignItems: "center" }}>
-            <ST size={14} weight="800" style={{ flex: 1 }}>Savings on this order</ST>
-            <View style={{ backgroundColor: sc.green, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}><ST size={13} weight="900" color="#fff">{inr(bill.savedINR)}</ST></View>
+            <ST size={14} weight="600" style={{ flex: 1 }}>Savings on this order</ST>
+            <View style={{ backgroundColor: sc.green, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}><ST size={13} weight="600" color="#fff">{inr(bill.savedINR)}</ST></View>
           </View>
           <View style={{ padding: 14, gap: 10 }}>
             <SaveRow icon="pricetag" label="Discount on MRP" value={inr(bill.discountINR)} />
@@ -229,7 +230,7 @@ export default function CartPage() {
         <View style={{ marginTop: 12, marginHorizontal: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 8 }}>
             <Ionicons name="sparkles" size={16} color={sc.pink} />
-            <ST size={15} weight="800">Special offers for you</ST>
+            <ST size={15} weight="600">Special offers for you</ST>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {[
@@ -237,10 +238,10 @@ export default function CartPage() {
               { t: "Members' Whey", s: "₹2,199 / kg", c: "#fde4ec", id: "nutrition" },
               { t: "Buy 2 Save 10%", s: "APPAREL", c: "#e5f1ff", id: "mens" },
             ].map((o) => (
-              <Pressable key={o.t} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: o.id } })} accessibilityRole="button" accessibilityLabel={o.t} style={{ width: 200, height: 80, borderRadius: 10, backgroundColor: o.c, padding: 12, justifyContent: "center" }}>
-                <ST size={15} weight="900">{o.t}</ST>
-                <ST size={10} weight="800" muted>{o.s}</ST>
-                <View style={{ position: "absolute", right: 10, top: 10, backgroundColor: "#111", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><ST size={10} weight="800" color="#fff">Select</ST></View>
+              <Pressable key={o.t} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: o.id } })} accessibilityRole="button" accessibilityLabel={o.t} style={{ width: 200, height: 80, borderRadius: 16, backgroundColor: o.c, padding: 12, justifyContent: "center" }}>
+                <ST size={15} weight="600">{o.t}</ST>
+                <ST size={10} weight="600" muted>{o.s}</ST>
+                <View style={{ position: "absolute", right: 10, top: 10, backgroundColor: "#111", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><ST size={10} weight="600" color="#fff">Select</ST></View>
               </Pressable>
             ))}
           </ScrollView>
@@ -251,7 +252,7 @@ export default function CartPage() {
           <View style={{ flexDirection: "row", backgroundColor: sc.bg2, margin: 6, borderRadius: 20, padding: 3 }}>
             {(["tip", "instructions"] as const).map((t) => (
               <Pressable key={t} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} accessibilityLabel={t === "tip" ? "Give a Tip" : "Delivery Instructions"} style={{ flex: 1, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tab === t ? sc.ink : "transparent" }}>
-                <ST size={12} weight="800" color={tab === t ? "#fff" : sc.ink}>{t === "tip" ? "Give a Tip" : "Delivery Instructions"}</ST>
+                <ST size={12} weight="600" color={tab === t ? "#fff" : sc.ink}>{t === "tip" ? "Give a Tip" : "Delivery Instructions"}</ST>
               </Pressable>
             ))}
           </View>
@@ -259,7 +260,7 @@ export default function CartPage() {
             <View style={{ padding: 14 }}>
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <ST size={14} weight="800">Tip Delivery Partner</ST>
+                  <ST size={14} weight="600">Tip Delivery Partner</ST>
                   <ST size={11} muted style={{ marginTop: 4 }}>Help them earn a little extra for their effort. 100% of this tip will go to them.</ST>
                   <ST size={10} muted style={{ marginTop: 6 }}>Delivery Partner Safety</ST>
                 </View>
@@ -271,20 +272,20 @@ export default function CartPage() {
                 {tipOptions.map((t, i) => {
                   const on = cart.tipINR === t && !customTip;
                   return (
-                    <Pressable key={t} onPress={() => { setCustomTip(false); cart.setTip(on ? 0 : t); }} accessibilityRole="button" accessibilityLabel={`Tip ${inr(t)}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: on ? sc.pink : sc.line, backgroundColor: on ? sc.pinkSoft : sc.bg, borderRadius: 8, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}>
+                    <Pressable key={t} onPress={() => { setCustomTip(false); cart.setTip(on ? 0 : t); }} accessibilityRole="button" accessibilityLabel={`Tip ${inr(t)}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: on ? sc.pink : sc.line, backgroundColor: on ? sc.pinkSoft : sc.bg, borderRadius: 14, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}>
                       <Text style={{ fontSize: 13 }}>{["🪙", "🍩", "🍕"][i]}</Text>
                       <ST size={13} weight="700">{inr(t)}</ST>
                     </Pressable>
                   );
                 })}
-                <Pressable onPress={() => setCustomTip((v) => !v)} accessibilityRole="button" accessibilityLabel="Custom tip" style={{ flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: customTip ? sc.pink : sc.line, backgroundColor: customTip ? sc.pinkSoft : sc.bg, borderRadius: 8, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}>
+                <Pressable onPress={() => setCustomTip((v) => !v)} accessibilityRole="button" accessibilityLabel="Custom tip" style={{ flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: customTip ? sc.pink : sc.line, backgroundColor: customTip ? sc.pinkSoft : sc.bg, borderRadius: 14, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}>
                   <Text style={{ fontSize: 13 }}>🤝</Text>
                   <ST size={13} weight="700">Custom</ST>
                 </Pressable>
               </View>
               {customTip ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: sc.line, borderRadius: 8, paddingHorizontal: 12, height: 42 }}>
-                  <ST size={14} weight="800">₹</ST>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: sc.line, borderRadius: 14, paddingHorizontal: 12, height: 42 }}>
+                  <ST size={14} weight="600">₹</ST>
                   <TextInput keyboardType="number-pad" placeholder="Enter amount" placeholderTextColor={sc.muted} defaultValue={cart.tipINR ? String(cart.tipINR) : ""} onChangeText={(v) => cart.setTip(Math.max(0, Math.min(500, Number(v.replace(/[^0-9]/g, "")) || 0)))} style={{ flex: 1, fontSize: 14, color: sc.ink }} accessibilityLabel="Custom tip amount" />
                 </View>
               ) : null}
@@ -294,7 +295,7 @@ export default function CartPage() {
               {deliveryInstructions.map((d) => {
                 const on = cart.instructions.includes(d.id);
                 return (
-                  <Pressable key={d.id} onPress={() => cart.toggleInstruction(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label} style={{ flex: 1, minHeight: 74, borderWidth: 1, borderColor: on ? sc.pink : sc.line, backgroundColor: on ? sc.pinkSoft : sc.bg, borderRadius: 8, alignItems: "center", justifyContent: "center", padding: 6, gap: 6 }}>
+                  <Pressable key={d.id} onPress={() => cart.toggleInstruction(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label} style={{ flex: 1, minHeight: 74, borderWidth: 1, borderColor: on ? sc.pink : sc.line, backgroundColor: on ? sc.pinkSoft : sc.bg, borderRadius: 14, alignItems: "center", justifyContent: "center", padding: 6, gap: 6 }}>
                     <Ionicons name={d.icon} size={20} color={on ? sc.pink : sc.ink} />
                     <ST size={9} weight="600" center>{d.label}</ST>
                   </Pressable>
@@ -306,8 +307,8 @@ export default function CartPage() {
 
         {/* Ordering for */}
         <StorePane style={{ marginTop: 12, flexDirection: "row", alignItems: "center" }}>
-          <ST size={13} style={{ flex: 1 }}>Ordering for <ST size={13} weight="800" color={sc.pink}>{name}</ST>, {phone}</ST>
-          <Pressable onPress={() => router.push("/store/account")} accessibilityRole="button" accessibilityLabel="Edit contact"><ST size={12} weight="800" color={sc.pink}>Edit</ST></Pressable>
+          <ST size={13} style={{ flex: 1 }}>Ordering for <ST size={13} weight="600" color={sc.pink}>{name}</ST>, {phone}</ST>
+          <Pressable onPress={() => router.push("/store/account")} accessibilityRole="button" accessibilityLabel="Edit contact"><ST size={12} weight="600" color={sc.pink}>Edit</ST></Pressable>
         </StorePane>
       </ScrollView>
 
@@ -323,12 +324,12 @@ export default function CartPage() {
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingTop: 10, gap: 10 }}>
           <View>
             <ST size={11} muted>To Pay</ST>
-            <ST size={16} weight="900">{inr(bill.toPayINR)}</ST>
+            <ST size={16} weight="600">{inr(bill.toPayINR)}</ST>
           </View>
-          <Pressable onPress={() => router.push({ pathname: "/store/pay", params: { mode: "cod" } })} accessibilityRole="button" accessibilityLabel="Instant order, pay while we deliver" style={{ flex: 1, borderWidth: 1, borderColor: sc.line, borderRadius: 8, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
+          <Pressable onPress={() => router.push({ pathname: "/store/pay", params: { mode: "cod" } })} accessibilityRole="button" accessibilityLabel="Instant order, pay while we deliver" style={{ flex: 1, borderWidth: 1, borderColor: sc.line, borderRadius: 14, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
             <Ionicons name="flash" size={14} color={sc.ink} />
             <View>
-              <ST size={12} weight="800">Instant Order</ST>
+              <ST size={12} weight="600">Instant Order</ST>
               <ST size={9} muted>Pay while we deliver</ST>
             </View>
           </Pressable>

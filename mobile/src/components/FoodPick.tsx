@@ -29,7 +29,7 @@ function PlusBadge({ count }: { count: number }) {
   return (
     <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.green : colors.surface2, borderWidth: on ? 0 : 1, borderColor: colors.line }}>
       {on ? (
-        <Body size="small" style={{ fontWeight: "800", color: colors.onAccent }}>{count}</Body>
+        <Body size="small" style={{ fontWeight: "600", color: colors.onAccent }}>{count}</Body>
       ) : (
         <Ionicons name="add" size={20} color={colors.white} />
       )}

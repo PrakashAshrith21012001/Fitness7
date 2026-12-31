@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Share, Text, View } from "react-native";
+import { Share, View } from "react-native";
+import { Text } from "@/components/Text";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,11 +11,13 @@ import { prettyPhone, useSession, today } from "@/state/session";
 import { Body, Card, Display, Eyebrow, LimeButton } from "@/components/ui";
 import { Screen } from "@/components/Screen";
 import { WeekStrip } from "@/components/WeekStrip";
-import { AvatarStack, Dialog, Slider, Stars, Tooltip } from "@/components/parts";
+import { AvatarStack, Dialog, Stars, Tooltip } from "@/components/parts";
 import { lastScan, scanError, sendRating, type Scan } from "@/lib/scan";
 import { DrawCheck } from "@/components/extras";
 import { StoryShare } from "@/components/StoryShare";
 import { monthStory } from "@/lib/story";
+import { ArcRuler } from "@/components/look";
+import { useTr } from "@/lib/lang";
 
 const TIP = "f7-tip-scan";
 const EFFORT = ["", "Very easy", "Very easy", "Easy", "Easy", "Moderate", "Moderate", "Hard", "Hard", "Very hard", "All out"];
@@ -28,6 +31,7 @@ export default function CheckIn() {
   const router = useRouter();
   const { done } = useLocalSearchParams<{ done?: string }>();
   const { member } = useSession();
+  const tr = useTr();
   const [scan, setScan] = useState<Scan | null>(null);
   const [welcome, setWelcome] = useState(false);
   const [tip, setTip] = useState(false);
@@ -64,7 +68,7 @@ export default function CheckIn() {
       {inToday ? (
         <Card accent style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}>
-            <DrawCheck size={30} color="#07130c" />
+            <DrawCheck size={30} color={colors.black} />
           </View>
           <View style={{ flex: 1 }}>
             <Body size="title" muted={false} style={{ fontWeight: "700" }}>You're in today</Body>
@@ -89,11 +93,10 @@ export default function CheckIn() {
           <View style={{ marginTop: 10 }}><Stars value={stars} onChange={setStars} /></View>
           {stars ? (
             <>
-              <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 18 }}>
-                <Body muted={false} style={{ fontWeight: "600" }}>How hard was it?</Body>
-                <Text style={{ color: colors.white, fontSize: 28, fontWeight: "800" }}>{effort}<Text style={{ fontSize: 14, fontWeight: "500", color: colors.muted }}>  {EFFORT[effort]}</Text></Text>
-              </View>
-              <Slider value={effort} min={1} max={10} onChange={setEffort} label="How hard was it, 1 to 10" />
+              <Text style={{ color: colors.white, fontSize: 27, lineHeight: 32, fontWeight: "300", textAlign: "center", marginTop: 24 }}>{tr("How hard was it?")}</Text>
+              <View style={{ alignSelf: "center", backgroundColor: colors.surface2, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8, marginTop: 10 }}><Text style={{ color: colors.white, fontSize: 14.5, fontWeight: "500" }}>{EFFORT[effort]}</Text></View>
+              <View style={{ marginHorizontal: -20, marginTop: 8 }}><ArcRuler value={effort} onChange={setEffort} min={1} max={10} step={1} major={1} spread={3} label="How hard was it, 1 to 10" /></View>
+              <Text style={{ color: colors.white, fontSize: 54, lineHeight: 58, fontWeight: "500", textAlign: "center", marginTop: -8 }}>{effort}<Text style={{ fontSize: 17, fontWeight: "400", color: colors.muted }}> of 10</Text></Text>
               <LimeButton label={sending ? "Sending" : "Send rating"} disabled={sending} onPress={rate} style={{ marginTop: 14 }} />
               {error ? <Body size="small" style={{ color: colors.danger, marginTop: 10 }}>{error}</Body> : null}
             </>
@@ -131,7 +134,7 @@ export default function CheckIn() {
       <Dialog open={welcome} onClose={() => setWelcome(false)} label="Checked in">
         {scan ? (
           <View style={{ alignItems: "center" }}>
-            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}><DrawCheck size={52} color="#07130c" delay={260} /></View>
+            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" }}><DrawCheck size={52} color={colors.black} delay={260} /></View>
             <Display size="h1" style={{ marginTop: 18, textAlign: "center" }}>{scan.already ? `You're already in, ${scan.name}` : `You're in, ${scan.name}`}</Display>
             <Body style={{ marginTop: 8, textAlign: "center" }}>Visit {scan.visits} this month. {scan.todayCount === 1 ? "You're the first one in today." : `${scan.todayCount} members have trained today.`}</Body>
             <LimeButton label="Start training" onPress={() => setWelcome(false)} style={{ marginTop: 22, minWidth: 220 }} />

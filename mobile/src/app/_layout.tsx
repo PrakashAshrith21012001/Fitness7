@@ -1,4 +1,10 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
+import { useFonts } from "expo-font";
+import { Urbanist_300Light } from "@expo-google-fonts/urbanist/300Light";
+import { Urbanist_400Regular } from "@expo-google-fonts/urbanist/400Regular";
+import { Urbanist_500Medium } from "@expo-google-fonts/urbanist/500Medium";
+import { Urbanist_600SemiBold } from "@expo-google-fonts/urbanist/600SemiBold";
+import { Urbanist_700Bold } from "@expo-google-fonts/urbanist/700Bold";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -43,16 +49,15 @@ function Gate() {
     }
   }, [ready, member, segments, router]);
 
-  // The calorie tracker is a white app (HealthifyMe look) in both themes; sleep sets its own light bar.
-  const sub = (segments as string[])[1];
-  const trackerPage = segments[0] === "food" && !["add", "snap", "recent", "activity", "sleep"].includes(sub ?? "");
   const slide = { animation: "slide_from_right" as const };
   const modal = { presentation: "modal" as const, animation: "slide_from_bottom" as const };
 
   return (
     <>
-      <StatusBar style={trackerPage ? "dark" : theme === "dark" ? "light" : "dark"} />
+      <StatusBar style={theme === "dark" ? "light" : "dark"} />
       <Stack
+        // the tracker and store read their colours directly, so they start afresh when the theme changes
+        screenLayout={({ children, route }) => <Fragment key={/^(food|store)/.test(route.name) ? theme : "same"}>{children}</Fragment>}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.black },
@@ -64,6 +69,7 @@ function Gate() {
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="trek/[id]" options={slide} />
+        <Stack.Screen name="trek/dates" options={slide} />
         <Stack.Screen name="class/[id]" options={slide} />
         <Stack.Screen name="booking/[id]" options={slide} />
         <Stack.Screen name="exercise/[id]" options={{ presentation: "fullScreenModal", animation: "fade" }} />
@@ -118,6 +124,8 @@ function Gate() {
 }
 
 export default function RootLayout() {
+  const [fonts, failed] = useFonts({ Urbanist_300Light, Urbanist_400Regular, Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold });
+  if (!fonts && !failed) return null;
   return (
     <SafeAreaProvider>
       <LangProvider>

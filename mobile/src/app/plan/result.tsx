@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -66,9 +67,9 @@ export default function PlanResult() {
             {plan.days.map((d, i) => {
               const on = i === sel;
               return (
-                <Pressable key={d.day} onPress={() => setSel(i)} accessibilityRole="tab" accessibilityLabel={`${d.day}${d.rest ? ", rest day" : `, ${d.workout.focus}`}`} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 56, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : colors.surface, borderWidth: 1, borderColor: on ? "#ffffff" : colors.line, opacity: d.rest && !on ? 0.45 : 1 }}>
-                  <Text style={{ color: on ? colors.black : colors.white, fontSize: 12, fontWeight: "800" }}>{d.day.toUpperCase()}</Text>
-                  <Text style={{ color: on ? colors.black : colors.muted, fontSize: 9, marginTop: 2 }} numberOfLines={1}>{d.rest ? "Rest" : d.workout.focus.split(" ")[0]}</Text>
+                <Pressable key={d.day} onPress={() => setSel(i)} accessibilityRole="tab" accessibilityLabel={`${d.day}${d.rest ? ", rest day" : `, ${d.workout.focus}`}`} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 56, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : colors.surface, borderWidth: 1, borderColor: on ? "#ffffff" : colors.line, opacity: d.rest && !on ? 0.45 : 1 }}>
+                  <Text style={{ color: on ? colors.black : colors.white, fontSize: 12, fontWeight: "600" }}>{d.day.toUpperCase()}</Text>
+                  <Text style={{ color: on ? colors.black : colors.muted, fontSize: 11.5, marginTop: 2 }} numberOfLines={1}>{d.rest ? "Rest" : d.workout.focus.split(" ")[0]}</Text>
                 </Pressable>
               );
             })}
@@ -91,7 +92,7 @@ export default function PlanResult() {
                   <Pane style={{ marginTop: 8 }} padding={6}>
                     {b.exercises.map((e, i) => (
                       <Pressable key={e.id} onPress={() => router.push(`/exercise/${e.id}`)} accessibilityRole="button" accessibilityLabel={`${e.name}, ${e.volume}`} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }, pressed && { opacity: 0.7 }]}>
-                        <View style={{ width: 46, height: 46, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2 }}>
+                        <View style={{ width: 46, height: 46, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
                           <Image source={gymPhotos.weights} style={{ width: "100%", height: "100%", opacity: 0.6 }} resizeMode="cover" accessibilityIgnoresInvertColors />
                         </View>
                         <View style={{ flex: 1 }}>

@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import { Dimensions, FlatList, Linking, Platform, Pressable, ScrollView, Share, Text, View, type ImageSourcePropType, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Dimensions, FlatList, Linking, Platform, Pressable, ScrollView, Share, View, type ImageSourcePropType, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { brand, classes, contact, fitEdit, peopleOf, testimonials, wa, type Video } from "@f7/content";
-import { useColors } from "@/theme/ThemeProvider";
+import { OnPhoto, useColors } from "@/theme/ThemeProvider";
 import { CultButton, Dots, H, Label, LinkRow, P, Pane, SectionHead, T } from "@/components/cult";
 import { PressScale } from "@/components/motion";
 import { classPhoto, photo } from "@/lib/photos";
@@ -38,16 +39,16 @@ export const referText = (name?: string) =>
 
 /** Photo with the cult dark bottom scrim. */
 export function Scrim({ strength = 0.75 }: { strength?: number }) {
-  return <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", `rgba(6,8,20,${strength})`]} locations={[0.3, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />;
+  return <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", `rgba(16,12,10,${strength})`]} locations={[0.3, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />;
 }
 
 /** Small icon + label ghost button ("⛶ EXPLORE", "⛶ KNOW MORE"). */
 export function GhostSmall({ label, onPress, icon = "scan-outline", style }: { label: string; onPress?: () => void; icon?: keyof typeof Ionicons.glyphMap; style?: object }) {
   const colors = useColors();
   return (
-    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, paddingHorizontal: 16, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", alignSelf: "flex-start" }, style]}>
-      <Ionicons name={icon} size={13} color={colors.white} />
-      <Text style={{ color: colors.white, fontSize: 12, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" }}>{label}</Text>
+    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 42, paddingHorizontal: 18, borderRadius: 21, backgroundColor: colors.surface, alignSelf: "flex-start" }, style]}>
+      <Ionicons name={icon} size={15} color={colors.white} />
+      <Text style={{ color: colors.white, fontSize: 14.5, fontWeight: "600" }}>{label}</Text>
     </PressScale>
   );
 }
@@ -58,16 +59,18 @@ export function VideoCard({ v, onPress, width }: { v: Video; onPress: () => void
   const colors = useColors();
   return (
     <PressScale onPress={onPress} scale={0.985} accessibilityRole="button" accessibilityLabel={`Watch ${v.title}`} style={{ width: width ?? SCREEN_W - 32 }}>
-      <View style={{ height: 300, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
-        <Image source={photo(v.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={{ height: 300, borderRadius: 22, overflow: "hidden", backgroundColor: colors.surface2 }}>
+        <Image source={photo(v.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" contentPosition="top" accessibilityIgnoresInvertColors />
         <Scrim strength={0.85} />
+        <OnPhoto>
         <View style={{ position: "absolute", left: 16, right: 16, bottom: 18 }}>
           <P style={{ color: "rgba(255,255,255,0.8)" }}>
-            {v.author} <Text style={{ color: colors.muted }}>• {v.role}</Text>
+            {v.author} <Text style={{ color: "rgba(255,255,255,0.86)" }}>• {v.role}</Text>
           </P>
           <H size={20} style={{ marginTop: 4 }}>{v.title}</H>
-          <Text style={{ color: colors.white, fontSize: 12, fontWeight: "800", letterSpacing: 1, marginTop: 14 }}>WATCH NOW</Text>
+          <Text style={{ color: "#ffffff", fontSize: 12, fontWeight: "600", marginTop: 14 }}>Watch now</Text>
         </View>
+        </OnPhoto>
       </View>
     </PressScale>
   );
@@ -80,8 +83,8 @@ export function FitEditSection({ compact }: { compact?: boolean }) {
   return (
     <View style={{ marginTop: GAP }}>
       <View style={{ alignItems: "center", paddingHorizontal: 16, marginBottom: 16 }}>
-        <Text style={{ color: "#fff", fontSize: 30, fontWeight: "900", letterSpacing: 1 }}>FIT.EDIT</Text>
-        <P style={{ textAlign: "center", marginTop: 4, color: "rgba(255,255,255,0.75)" }}>Everything you need to stay inspired{"\n"}& stay on top of your game</P>
+        <H size={22}>Watch and learn</H>
+        <P style={{ textAlign: "center", marginTop: 4 }}>Everything you need to stay inspired{"\n"}& stay on top of your game</P>
       </View>
       <FlatList
         data={compact ? fitEdit.slice(0, 2) : fitEdit}
@@ -109,13 +112,15 @@ export function PeopleOfSection() {
       <SectionHead title={`People Of ${brand.name}`} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
         {peopleOf.map((p) => (
-          <PressScale key={p.id} onPress={() => Linking.openURL(contact.instagram).catch(() => {})} accessibilityRole="button" accessibilityLabel={p.name} style={{ width: SCREEN_W - 64, height: 240, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
+          <PressScale key={p.id} onPress={() => Linking.openURL(contact.instagram).catch(() => {})} accessibilityRole="button" accessibilityLabel={p.name} style={{ width: SCREEN_W - 64, height: 240, borderRadius: 22, overflow: "hidden", backgroundColor: colors.surface2 }}>
             <Image source={photo(p.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
             <Scrim />
+            <OnPhoto>
             <View style={{ position: "absolute", left: 16, right: 16, bottom: 16 }}>
               <H size={20}>{p.name}</H>
               <P style={{ color: "rgba(255,255,255,0.8)", marginTop: 2 }}>{p.line}</P>
             </View>
+            </OnPhoto>
           </PressScale>
         ))}
       </ScrollView>
@@ -169,14 +174,16 @@ export function ExploreFormats({ title = "Explore all formats" }: { title?: stri
       <SectionHead title={title} onMore={() => router.push("/classes")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
         {classes.map((c) => (
-          <PressScale key={c.id} onPress={() => router.push(`/class/${c.id}`)} accessibilityRole="button" accessibilityLabel={c.name} style={{ width: 200, height: 300, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
-            <Image source={classPhoto(c.id)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
+          <PressScale key={c.id} onPress={() => router.push(`/class/${c.id}`)} accessibilityRole="button" accessibilityLabel={c.name} style={{ width: 200, height: 300, borderRadius: 22, overflow: "hidden", backgroundColor: colors.surface2 }}>
+            <Image source={classPhoto(c.id)} style={{ width: "100%", height: "100%" }} resizeMode="cover" contentPosition="top" accessibilityIgnoresInvertColors />
             <Scrim strength={0.85} />
+            <OnPhoto>
             <View style={{ position: "absolute", left: 0, right: 0, bottom: 18, alignItems: "center", paddingHorizontal: 12 }}>
-              <Text style={{ color: "#fff", fontSize: 24, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", textAlign: "center" }} numberOfLines={2}>{c.name}</Text>
+              <Text style={{ color: "#fff", fontSize: 24, fontWeight: "600", textAlign: "center" }} numberOfLines={2}>{c.name}</Text>
               <Label style={{ marginTop: 6, color: "rgba(255,255,255,0.75)" }}>{c.intensity} • {c.durationMin} min</Label>
               <GhostSmall label="Explore" onPress={() => router.push(`/class/${c.id}`)} style={{ marginTop: 14 }} />
             </View>
+            </OnPhoto>
           </PressScale>
         ))}
       </ScrollView>

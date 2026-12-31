@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -136,7 +137,7 @@ export default function TrackerSetup() {
 
   const field = ({ value, onChange, suffix, ok, error, placeholder, decimal }: { value: string; onChange: (v: string) => void; suffix: string; ok: boolean; error: string; placeholder?: string; decimal?: boolean }) => (
     <>
-      <View style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: value && !ok ? hm.red : "#cfd2d8", borderRadius: 6, paddingHorizontal: 12, height: 46, backgroundColor: "#fff", marginTop: 26 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: value && !ok ? hm.red : "#cfd2d8", borderRadius: 6, paddingHorizontal: 12, height: 46, backgroundColor: hm.card, marginTop: 26 }}>
         <TextInput value={value} onChangeText={(t) => onChange(t.replace(decimal ? /[^0-9.,]/g : /[^0-9]/g, ""))} autoFocus keyboardType={decimal ? "decimal-pad" : "number-pad"} placeholder={placeholder} placeholderTextColor={hm.faint} accessibilityLabel={suffix} maxLength={6} onSubmitEditing={next} style={{ flex: 1, fontSize: 16, color: hm.ink, height: 44 }} />
         <HT size={13} color={hm.faint}>{suffix}</HT>
       </View>
@@ -166,7 +167,7 @@ export default function TrackerSetup() {
               {GOALS.map((g) => {
                 const on = goals.includes(g.id);
                 return (
-                  <Pressable key={g.id} onPress={() => { tap(); setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id])); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={g.label} style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, borderWidth: 1, borderColor: on ? hm.teal : "#e6e7eb", backgroundColor: on ? hm.tealSoft : "#fff", paddingHorizontal: 14, height: 50 }}>
+                  <Pressable key={g.id} onPress={() => { tap(); setGoals((x) => (on ? x.filter((y) => y !== g.id) : [...x, g.id])); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={g.label} style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 26, borderWidth: 1, borderColor: on ? hm.orange : hm.line, backgroundColor: on ? hm.tealSoft : hm.card, paddingHorizontal: 14, height: 50 }}>
                     <Ionicons name={g.icon} size={20} color={hm.ink} />
                     <HT size={14} weight="500" style={{ flex: 1 }}>{g.label}</HT>
                     <View style={{ width: 22, height: 22, borderRadius: 5, borderWidth: 1.5, borderColor: on ? hm.teal : "#8e8e93", alignItems: "center", justifyContent: "center" }}>
@@ -191,7 +192,7 @@ export default function TrackerSetup() {
             {title("What's your gender?", "Men and women burn energy at different rates at rest.")}
             <View style={{ flexDirection: "row", gap: 12, marginTop: 26 }}>
               {(["male", "female"] as const).map((s) => (
-                <Pressable key={s} onPress={() => { tap(); setSex(s); }} accessibilityRole="radio" accessibilityState={{ checked: sex === s }} aria-checked={sex === s} accessibilityLabel={s === "male" ? "Male" : "Female"} style={{ flex: 1, height: 110, borderRadius: 12, borderWidth: sex === s ? 2 : 1, borderColor: sex === s ? hm.teal : "#e3e5ea", backgroundColor: sex === s ? hm.tealSoft : "#fff", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                <Pressable key={s} onPress={() => { tap(); setSex(s); }} accessibilityRole="radio" accessibilityState={{ checked: sex === s }} aria-checked={sex === s} accessibilityLabel={s === "male" ? "Male" : "Female"} style={{ flex: 1, height: 110, borderRadius: 20, borderWidth: sex === s ? 2 : 1, borderColor: sex === s ? hm.orange : hm.line, backgroundColor: sex === s ? hm.tealSoft : hm.card, alignItems: "center", justifyContent: "center", gap: 8 }}>
                   <Ionicons name={s === "male" ? "male" : "female"} size={30} color={hm.teal} />
                   <HT size={15} weight="500">{s === "male" ? "Male" : "Female"}</HT>
                 </Pressable>
@@ -211,7 +212,7 @@ export default function TrackerSetup() {
         return (
           <>
             {title("Where are you from?", "This will help us personalize the app for you.")}
-            <View style={{ flexDirection: "row", alignItems: "center", borderRadius: 6, backgroundColor: "#fff", paddingHorizontal: 12, height: 44, marginTop: 18, borderWidth: 1, borderColor: "#e3e5ea" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", borderRadius: 6, backgroundColor: hm.card, paddingHorizontal: 12, height: 44, marginTop: 18, borderWidth: 1, borderColor: hm.line }}>
               <TextInput value={cityQ} onChangeText={(t) => { setCityQ(t); if (city && t !== city) setCity(""); }} placeholder="Search for your city" placeholderTextColor={hm.faint} accessibilityLabel="Search for your city" style={{ flex: 1, fontSize: 14, color: hm.ink, height: 42 }} onSubmitEditing={() => { if (cityQ.trim().length > 1) setCity(cityQ.trim()); }} />
               {cityQ ? (
                 <Pressable onPress={() => { setCityQ(""); setCity(""); }} accessibilityRole="button" accessibilityLabel="Clear city" hitSlop={8}>
@@ -224,7 +225,7 @@ export default function TrackerSetup() {
             {!city ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
                 {list.map((c) => (
-                  <Pressable key={c} onPress={() => { tap(); setCity(c); setCityQ(c); }} accessibilityRole="button" accessibilityLabel={c} style={{ width: "30.5%", aspectRatio: 1, borderRadius: 8, backgroundColor: "#eef0f3", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                  <Pressable key={c} onPress={() => { tap(); setCity(c); setCityQ(c); }} accessibilityRole="button" accessibilityLabel={c} style={{ width: "30.5%", aspectRatio: 1, borderRadius: 8, backgroundColor: hm.chip, alignItems: "center", justifyContent: "center", gap: 6 }}>
                     <CityGlyph />
                     <HT size={10} color={hm.ink2} center>{c}</HT>
                   </Pressable>
@@ -310,7 +311,7 @@ export default function TrackerSetup() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "#f7f7f8" }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: hm.chip }}>
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Pressable onPress={() => (i ? setI(i - 1) : router.back())} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 32, height: 40, justifyContent: "center" }}>
           <Ionicons name="chevron-back" size={24} color={hm.ink} />
@@ -342,11 +343,11 @@ export default function TrackerSetup() {
 function CityGlyph() {
   return (
     <Svg width={34} height={30} viewBox="0 0 34 30">
-      <Rect x={4} y={12} width={26} height={16} fill="none" stroke="#5f6670" strokeWidth={1.4} />
-      <Path d="M8 12 L17 3 L26 12" fill="none" stroke="#5f6670" strokeWidth={1.4} />
-      <Rect x={14} y={19} width={6} height={9} fill="none" stroke="#5f6670" strokeWidth={1.2} />
-      <Rect x={7} y={16} width={4} height={4} fill="none" stroke="#5f6670" strokeWidth={1} />
-      <Rect x={23} y={16} width={4} height={4} fill="none" stroke="#5f6670" strokeWidth={1} />
+      <Rect x={4} y={12} width={26} height={16} fill="none" stroke={hm.faint} strokeWidth={1.4} />
+      <Path d="M8 12 L17 3 L26 12" fill="none" stroke={hm.faint} strokeWidth={1.4} />
+      <Rect x={14} y={19} width={6} height={9} fill="none" stroke={hm.faint} strokeWidth={1.2} />
+      <Rect x={7} y={16} width={4} height={4} fill="none" stroke={hm.faint} strokeWidth={1} />
+      <Rect x={23} y={16} width={4} height={4} fill="none" stroke={hm.faint} strokeWidth={1} />
     </Svg>
   );
 }
@@ -354,16 +355,16 @@ function CityGlyph() {
 function WalkerArt() {
   return (
     <Svg width={260} height={220} viewBox="0 0 260 220" accessibilityLabel="Steps and sleep auto-tracked">
-      <Rect x={130} y={30} width={110} height={56} rx={10} fill="#fff" stroke="#eceef2" />
+      <Rect x={130} y={30} width={110} height={56} rx={10} fill="#fff" stroke={hm.track} />
       <Path d="M144 52 a5 5 0 0 1 10 0 c0 6 -5 9 -5 9 s-5 -3 -5 -9z" fill="#ff3b5c" />
       <Path d="M160 56 h0" />
-      <Rect x={162} y={44} width={30} height={8} rx={2} fill="#1d1d1f" />
-      <Rect x={198} y={42} width={32} height={12} rx={2} fill="#1d1d1f" />
-      <Rect x={162} y={62} width={20} height={6} rx={2} fill="#c7c7cc" />
-      <Rect x={198} y={62} width={20} height={6} rx={2} fill="#c7c7cc" />
-      <Circle cx={70} cy={40} r={12} fill="#1d1d1f" />
-      <Path d="M62 56 h18 l6 50 h-30z" fill="#1e5a50" />
-      <Path d="M58 106 h30 l-2 28 h-26z" fill="#1d1d1f" />
+      <Rect x={162} y={44} width={30} height={8} rx={2} fill={hm.ink} />
+      <Rect x={198} y={42} width={32} height={12} rx={2} fill={hm.ink} />
+      <Rect x={162} y={62} width={20} height={6} rx={2} fill={hm.faint} />
+      <Rect x={198} y={62} width={20} height={6} rx={2} fill={hm.faint} />
+      <Circle cx={70} cy={40} r={12} fill={hm.ink} />
+      <Path d="M62 56 h18 l6 50 h-30z" fill={hm.ink} />
+      <Path d="M58 106 h30 l-2 28 h-26z" fill={hm.ink} />
       <Path d="M62 134 l-8 60 M82 134 l10 60" stroke="#e9c8a8" strokeWidth={8} strokeLinecap="round" />
       <Path d="M86 70 q40 40 70 100" stroke="#a0522d" strokeWidth={2} fill="none" />
       <Path d="M150 170 q20 -14 44 -6 l14 -10 l6 6 l-8 10 q4 14 -4 24 h-6 l-4 -12 l-24 0 l-6 12 h-6 q-4 -10 0 -18z" fill="#a0522d" />

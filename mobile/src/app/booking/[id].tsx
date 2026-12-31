@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, Share, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -39,7 +40,7 @@ function ExThumb({ index }: { index: number }) {
   const colors = useColors();
   const icons: (keyof typeof Ionicons.glyphMap)[] = ["barbell-outline", "body-outline", "fitness-outline", "walk-outline"];
   return (
-    <View style={{ width: 40, height: 40, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: 40, height: 40, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
       <Image source={gymPhotos.weights} style={{ position: "absolute", width: 40, height: 40, opacity: 0.35 }} resizeMode="cover" accessibilityIgnoresInvertColors />
       <Ionicons name={icons[index % icons.length]} size={20} color="#fff" />
     </View>
@@ -61,7 +62,7 @@ function ProductTile({ name, image, price, mrp, tint, onPress }: { name: string;
   const colors = useColors();
   return (
     <PressScale onPress={onPress} scale={0.97} accessibilityRole="button" accessibilityLabel={name} style={{ flex: 1 }}>
-      <View style={{ aspectRatio: 1, borderRadius: 12, backgroundColor: tint, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ aspectRatio: 1, borderRadius: 20, backgroundColor: tint, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
         <Image source={productImage(image)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
       </View>
       <T numberOfLines={1} style={{ marginTop: 8, fontSize: 13 }}>{name}</T>
@@ -77,15 +78,15 @@ function ProductTile({ name, image, price, mrp, tint, onPress }: { name: string;
 function CollectionTile({ title, sub, photo, wide, onPress }: { title: string; sub: string; photo: ReturnType<typeof classPhoto>; wide?: boolean; onPress: () => void }) {
   return (
     <PressScale onPress={onPress} scale={0.98} accessibilityRole="button" accessibilityLabel={title} style={{ flex: 1 }}>
-      <View style={{ height: wide ? 120 : 200, borderRadius: 14, overflow: "hidden", backgroundColor: "#1b2340" }}>
+      <View style={{ height: wide ? 120 : 200, borderRadius: 22, overflow: "hidden", backgroundColor: "#241a14" }}>
         <Image source={photo} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.75)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
         <View style={{ position: "absolute", top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-forward" size={14} color="#fff" />
         </View>
         <View style={{ position: "absolute", left: 12, right: 12, bottom: 12, alignItems: wide ? "flex-start" : "center" }}>
-          <T style={{ textAlign: wide ? "left" : "center" }}>{title}</T>
-          <P style={{ color: "rgba(255,255,255,0.75)", textAlign: wide ? "left" : "center" }} size={11}>{sub}</P>
+          <T style={{ color: "#fff", textAlign: wide ? "left" : "center" }}>{title}</T>
+          <P style={{ color: "rgba(255,255,255,0.86)", textAlign: wide ? "left" : "center" }} size={13}>{sub}</P>
         </View>
       </View>
     </PressScale>
@@ -155,7 +156,7 @@ export default function BookingPage() {
             <LinearGradient colors={["rgba(15,20,40,0)", "rgba(15,20,40,0.85)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           </View>
           <View style={{ marginTop: -14 }}>
-            <Tag label={tag.label} tone={tag.tone} />
+            <View style={{ backgroundColor: colors.surface, borderRadius: 13 }}><Tag label={tag.label} tone={tag.tone} /></View>
           </View>
           <P style={{ marginTop: 10, color: colors.white }}>{CENTRE}</P>
           <H size={18} style={{ marginTop: 6 }}>{shortDay(booking.date)}, {fmtRange(h, m)}</H>
@@ -167,7 +168,7 @@ export default function BookingPage() {
               {buddies.map((b) => (
                 <View key={b.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
-                    <Text style={{ color: colors.white, fontSize: 9, fontWeight: "800" }}>{b.initials}</Text>
+                    <Text style={{ color: colors.white, fontSize: 11.5, fontWeight: "600" }}>{b.initials}</Text>
                   </View>
                   <T style={{ fontSize: 13 }}>{b.name}</T>
                 </View>
@@ -190,8 +191,8 @@ export default function BookingPage() {
                   return (
                     <View key={r.label} style={{ flex: 1 }}>
                       {r.top ? (
-                        <View style={{ position: "absolute", top: -9, alignSelf: "center", zIndex: 2, backgroundColor: colors.white, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>
-                          <Text style={{ color: colors.black, fontSize: 7, fontWeight: "800" }}>Most opted</Text>
+                        <View style={{ position: "absolute", top: -12, alignSelf: "center", zIndex: 2, backgroundColor: "#ffe08a", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
+                          <Text style={{ color: "#212121", fontSize: 11.5, fontWeight: "600" }}>Most opted</Text>
                         </View>
                       ) : null}
                       <Pressable
@@ -202,9 +203,9 @@ export default function BookingPage() {
                         accessibilityRole="button"
                         accessibilityLabel={`Remind ${r.label.replace("\n", " ")}`}
                         accessibilityState={{ selected: on }}
-                        style={{ minHeight: 52, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : colors.surface2, borderWidth: 1, borderColor: on ? "#ffffff" : colors.line }}
+                        style={{ minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : colors.surface2, borderWidth: 1, borderColor: on ? "#ff8127" : colors.line }}
                       >
-                        <Text style={{ color: on ? colors.black : colors.white, fontSize: 12, fontWeight: "600", textAlign: "center", lineHeight: 16 }}>{r.label}</Text>
+                        <Text style={{ color: on ? "#212121" : colors.white, fontSize: 13, fontWeight: "600", textAlign: "center", lineHeight: 17 }}>{r.label}</Text>
                       </Pressable>
                     </View>
                   );
@@ -220,7 +221,7 @@ export default function BookingPage() {
                 <Ionicons name="chevron-forward" size={18} color={colors.white} />
               </Pressable>
               {confirmCancel ? (
-                <View style={{ backgroundColor: colors.surface2, borderRadius: 10, padding: 12, marginBottom: 8 }}>
+                <View style={{ backgroundColor: colors.surface2, borderRadius: 16, padding: 12, marginBottom: 8 }}>
                   <T>Cancel this class?</T>
                   <P style={{ marginTop: 4 }}>Your slot goes back to the waitlist. You can book again any time.</P>
                   <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>

@@ -1,4 +1,5 @@
-import { Platform, Pressable, Share, Text, View, useWindowDimensions } from "react-native";
+import { Platform, Pressable, Share, View, useWindowDimensions } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -55,8 +56,8 @@ export default function MemoryScreen() {
           <View style={{ width, aspectRatio: 4 / 3, backgroundColor: "#111" }}>
             <Image source={photo(memory.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel={`${className(memory.classId)} class photo`} />
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.6)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 60 }} />
-            <Text style={{ position: "absolute", left: 12, bottom: 8, color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "800", fontStyle: "italic", letterSpacing: 0.5 }}>#WEAREFITNESS7</Text>
-            <Text style={{ position: "absolute", right: 12, bottom: 10, color: "rgba(255,255,255,0.85)", fontSize: 7, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase" }}>
+            <Text style={{ position: "absolute", left: 12, bottom: 8, color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "600", fontStyle: "italic" }}>#WEAREFITNESS7</Text>
+            <Text style={{ position: "absolute", right: 12, bottom: 10, color: "rgba(255,255,255,0.85)", fontSize: 7, fontWeight: "700" }}>
               {className(memory.classId)} | {dateStamp(memory.date)} | {clock(memory.time)}
             </Text>
           </View>
@@ -68,7 +69,7 @@ export default function MemoryScreen() {
       <View style={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 20 }}>
         <PressScale onPress={share} disabled={!memory} scale={0.97} accessibilityRole="button" accessibilityLabel="Share memory">
           <LinearGradient colors={["#ff3e6c", "#ff6b6b"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 46, borderRadius: 999, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 1.2 }}>SHARE MEMORY</Text>
+            <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>Share memory</Text>
           </LinearGradient>
         </PressScale>
       </View>

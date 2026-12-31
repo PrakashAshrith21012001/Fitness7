@@ -76,10 +76,10 @@ export default function TrackerHome() {
         <HT size={12} color={hm.sub}>{sub}</HT>
       </View>
       {action === "plus" ? (
-        <PlusBtn label={a11y} color="#8e8e93" onPress={onAction} />
+        <PlusBtn label={a11y} color={hm.faint} onPress={onAction} />
       ) : (
         <Pressable onPress={() => { tap(); onAction(); }} accessibilityRole="button" accessibilityLabel={a11y} hitSlop={10} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="sync-outline" size={20} color="#8e8e93" />
+          <Ionicons name="sync-outline" size={20} color={hm.faint} />
         </Pressable>
       )}
     </Pressable>
@@ -212,7 +212,7 @@ export default function TrackerHome() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16 }}>
               <View style={{ flexDirection: "row" }}>
                 {(["restaurant", "flame", "moon", "footsteps", "water"] as const).map((n, i) => (
-                  <View key={n} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginLeft: i ? -6 : 0, borderWidth: 1, borderColor: hm.line }}>
+                  <View key={n} style={{ width: 24, height: 24, borderRadius: 20, backgroundColor: hm.card, alignItems: "center", justifyContent: "center", marginLeft: i ? -6 : 0, borderWidth: 1, borderColor: hm.line }}>
                     <Ionicons name={n} size={12} color={[hm.orange, hm.red, hm.sleepBlue, hm.purple, hm.blue][i]} />
                   </View>
                 ))}
@@ -243,7 +243,7 @@ export default function TrackerHome() {
             <PlusBtn label="Track a meal" onPress={meal.show} />
           </View>
 
-          <Pressable onPress={() => { tap(); go("/food/snaps"); }} accessibilityRole="button" accessibilityLabel="Browse all your past snaps in one place" style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f3f4f6", borderRadius: 12, padding: 12, marginTop: 14 }, pressed && { opacity: 0.85 }]}>
+          <Pressable onPress={() => { tap(); go("/food/snaps"); }} accessibilityRole="button" accessibilityLabel="Browse all your past snaps in one place" style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: hm.chip, borderRadius: 20, padding: 12, marginTop: 14 }, pressed && { opacity: 0.85 }]}>
             <SnapStack thumbs={snaps.slice(0, 3).map((s) => s.thumb)} />
             <HT size={13} weight="500" style={{ flex: 1 }}>{snaps.length ? `Browse all your ${snaps.length} past snap${snaps.length === 1 ? "" : "s"} in one place` : "Browse all your past snaps\nin one place"}</HT>
             <Ionicons name="arrow-forward" size={20} color={hm.ink} />
@@ -257,7 +257,7 @@ export default function TrackerHome() {
             {macro("Carbs", t.carbsG, tg.carbsG)}
             {macro("Fibre", t.fibreG, tg.fibreG)}
           </View>
-          <Pressable onPress={() => { tap(); go(`/food/insights${q}`); }} accessibilityRole="button" accessibilityLabel="Your meal ideas are ready. Open insights" style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: hm.tealSoft, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, marginTop: 16 }, pressed && { opacity: 0.85 }]}>
+          <Pressable onPress={() => { tap(); go(`/food/insights${q}`); }} accessibilityRole="button" accessibilityLabel="Your meal ideas are ready. Open insights" style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: hm.tealSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginTop: 16 }, pressed && { opacity: 0.85 }]}>
             <Ionicons name="restaurant-outline" size={14} color={hm.teal} />
             <HT size={12} weight="500" color={hm.teal} style={{ flex: 1 }}>{day.personal ? "Your meal plan is ready!" : "Add your numbers for a personal plan"}</HT>
             <Ionicons name="arrow-forward-circle-outline" size={20} color={hm.teal} />
@@ -270,7 +270,7 @@ export default function TrackerHome() {
             <View key={i}>{r}</View>
           ))}
           <Pressable onPress={() => { tap(); setMoreOpen(true); }} accessibilityRole="button" accessibilityLabel="Track more" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#f2f3f5", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: hm.chip, alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="add" size={20} color={hm.teal} />
             </View>
             <HT size={15} weight="500" color={hm.teal}>Track More</HT>
@@ -353,11 +353,11 @@ function TopBar({ date, onDate, onAvatar, plan, onPlan }: { date: string; onDate
       <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={{ width: 32, height: 40, justifyContent: "center" }}>
         <Ionicons name="chevron-back" size={22} color={hm.ink} />
       </Pressable>
-      <Pressable onPress={onAvatar} accessibilityRole="button" accessibilityLabel="My profile" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#eceef2", alignItems: "center", justifyContent: "center" }}>
+      <Pressable onPress={onAvatar} accessibilityRole="button" accessibilityLabel="My profile" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: hm.chip, alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="person-outline" size={18} color={hm.ink2} />
       </Pressable>
       <View style={{ flex: 1 }} />
-      <Pressable onPress={onPlan} accessibilityRole="button" accessibilityLabel={plan ? `${plan} plan` : "Join Fitness 7"} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: hm.teal, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#fff" }}>
+      <Pressable onPress={onPlan} accessibilityRole="button" accessibilityLabel={plan ? `${plan} plan` : "Join Fitness 7"} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: hm.teal, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: hm.card }}>
         <Ionicons name="ribbon-outline" size={14} color={hm.teal} />
         <HT size={12} weight="500" color={hm.teal}>{plan ? `${plan} member` : "Join Fitness 7"}</HT>
       </Pressable>

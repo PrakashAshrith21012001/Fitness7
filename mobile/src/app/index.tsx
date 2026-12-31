@@ -45,7 +45,7 @@ export default function Welcome() {
           style={{ width: 220, height: 105, resizeMode: "contain" }}
           accessibilityLabel={brand.fullName}
         />
-        <Body size="micro" style={{ marginTop: 22, letterSpacing: 2.4, color: colors.muted }}>
+        <Body size="micro" style={{ marginTop: 22, color: colors.muted }}>
           {brand.tagline.toUpperCase()}
         </Body>
       </Animated.View>

@@ -33,6 +33,7 @@ export const gymPhotos = {
  */
 const CAMPAIGN: Record<string, ImageSourcePropType> = {
   "treks-hero": require("@/assets/photos/treks-hero.webp"),
+  "treks-front": require("@/assets/photos/treks-front.webp"),
   "hero-bottle": require("@/assets/photos/home/hero-bottle.webp"),
   "hero-trek": require("@/assets/photos/home/hero-trek.webp"),
   "hero-pt": require("@/assets/photos/home/hero-pt.webp"),
@@ -84,4 +85,11 @@ export function photo(name: string): ImageSourcePropType {
 
 export function trekPhoto(trek: Pick<Trek, "image">): ImageSourcePropType {
   return trek.image && /^https?:/.test(trek.image) ? { uri: trek.image } : gymPhotos.trek;
+}
+
+/** A real photo of the dish, for the few we have. */
+export function foodPhoto(name: string): ImageSourcePropType | undefined {
+  if (/ragi dosa/i.test(name)) return photo("recipe-ragi-dosa");
+  if (/bibimbap/i.test(name)) return photo("recipe-oats-bibimbap");
+  return undefined;
 }

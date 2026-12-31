@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { TextInput } from "@/components/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,20 +8,26 @@ import { TRACKER_MEALS, macrosFor, mealIdeas, pct, type MealSlot } from "@f7/con
 import { today } from "@/state/session";
 import { useFood, type DraftItem, type FoodEntry } from "@/state/food";
 import { useTracker } from "@/state/tracker";
+import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "@/components/Text";
+import { Image } from "@/components/Img";
+import { IconBtn, PETAL } from "@/components/look";
 import { ArcRing, Btn, Card, Divider, HMSheet, HT, PlusBtn, Wash, hm, hmShadow, tap } from "@/components/hm";
-import { DateChip, DateSheet, MealPickerSheet, TrackerTabBar, useMealPicker } from "@/components/TrackerKit";
-import { fmt, useTrackerDay } from "@/lib/tracker-day";
+import { DateSheet, MealPickerSheet, TrackerTabBar, useMealPicker } from "@/components/TrackerKit";
+import { foodPhoto } from "@/lib/photos";
+import { dayLabel, fmt, useTrackerDay } from "@/lib/tracker-day";
 import { SwipeRow } from "@/components/extras";
 
 function toDraft(e: FoodEntry): DraftItem {
   return { name: e.name, foodId: e.foodId, grams: e.grams, portionLabel: e.portionLabel ?? `${e.grams} g`, kcal: e.kcal, proteinG: e.proteinG, carbsG: e.carbsG, fatG: e.fatG, confidence: e.confidence, source: e.source, needsConfirm: false };
 }
 
+const MEAL_ICON: Record<MealSlot, keyof typeof Ionicons.glyphMap> = { breakfast: "cafe-outline", morning_snack: "nutrition-outline", lunch: "restaurant-outline", snacks: "leaf-outline", dinner: "moon-outline" };
+
 /**
- * Diet — the day by meal: the calorie arc, Insights / Recipes / Snap,
- * then Breakfast · Morning Snack · Lunch · Evening Snack · Dinner with
- * "352 of 375 Cal ⊕", each food with ⋮ (edit, move, delete) and Save as
- * Meal. Empty snacks show healthy suggestions you can add in one tap.
+ * The day in calories: what is eaten and what is left, the three macros, then
+ * one pill for each meal. A tap opens the meal: swipe or ⋮ a food, save the
+ * plate, or, when it is empty, add an idea in one tap.
  */
 export default function DietDay() {
   const router = useRouter();
@@ -54,121 +61,145 @@ export default function DietDay() {
     setRemoved(e);
   };
 
-  const chip = (icon: keyof typeof Ionicons.glyphMap, label: string, go: () => void) => (
-    <Pressable key={label} onPress={() => { tap(); go(); }} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderRadius: 12, paddingVertical: 10, paddingLeft: 10, paddingRight: 18 }, hmShadow, pressed && { opacity: 0.85 }]}>
-      <View style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: "#1c1c1e", alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={icon} size={16} color="#fff" />
-      </View>
-      <HT size={14} weight="500">{label}</HT>
+  const left = Math.max(0, Math.round(day.targets.kcal - t.kcal));
+  const past = t.kcal > day.targets.kcal * 1.1;
+  const hour = new Date().getHours();
+  const now: MealSlot = hour < 10 ? "breakfast" : hour < 12 ? "morning_snack" : hour < 16 ? "lunch" : hour < 19 ? "snacks" : "dinner";
+  const [openMeal, setOpenMeal] = useState<MealSlot | null>(now);
+  const macros: [string, number, number, readonly [string, string]][] = [
+    ["Protein", t.proteinG, day.targets.proteinG, PETAL.green],
+    ["Carbs", t.carbsG, day.targets.carbsG, PETAL.orange],
+    ["Fat", t.fatG, day.targets.fatG, PETAL.violet],
+  ];
+  const link = (icon: keyof typeof Ionicons.glyphMap, label: string, go: () => void) => (
+    <Pressable key={label} onPress={() => { tap(); go(); }} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: hm.card }, hmShadow, pressed && { opacity: 0.8 }]}>
+      <Ionicons name={icon} size={17} color={hm.ink} />
+      <HT size={14.5} weight="500">{label}</HT>
     </Pressable>
   );
 
   return (
     <Wash>
-      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, flexDirection: "row", alignItems: "center" }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="chevron-back" size={24} color={hm.ink} />
-        </Pressable>
-        <View style={{ flex: 1, alignItems: "center" }}>
-          <DateChip date={date} onPress={() => setDateOpen(true)} />
-        </View>
-        <Pressable onPress={() => router.push("/food/setup")} accessibilityRole="button" accessibilityLabel="Tracker settings" hitSlop={8} style={{ width: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="settings-sharp" size={20} color={hm.ink} />
-        </Pressable>
-        <Pressable onPress={() => setMore(true)} accessibilityRole="button" accessibilityLabel="More options" hitSlop={8} style={{ width: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="ellipsis-horizontal" size={20} color={hm.ink} />
-        </Pressable>
-      </View>
-
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-        <Card style={{ marginHorizontal: 12, marginTop: 8 }} padding={14}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-            <ArcRing size={52} stroke={3.5} progress={pct(t.kcal, day.targets.kcal)} over={t.kcal > day.targets.kcal * 1.1}>
-              <Ionicons name="restaurant-outline" size={20} color={hm.orange} />
-            </ArcRing>
-            <View style={{ flex: 1 }}>
-              <HT size={17} weight="500">{fmt(t.kcal)} of {fmt(day.targets.kcal)}</HT>
-              <HT size={12} color={hm.sub}>Cal Eaten</HT>
-            </View>
-            <Pressable onPress={() => router.push(`/food/insights${q}` as never)} accessibilityRole="button" accessibilityLabel="Open insights" hitSlop={8} style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: hm.orangeSoft, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="stats-chart" size={16} color={hm.orange} />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingBottom: 16 }}>
+          <IconBtn icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+          <View style={{ flex: 1 }}>
+            <Text accessibilityRole="header" style={{ color: hm.ink, fontSize: 25, lineHeight: 29, fontWeight: "600", letterSpacing: -0.4 }}>Calories</Text>
+            <Pressable onPress={() => { tap(); setDateOpen(true); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <HT size={14} color={hm.sub}>{dayLabel(date)}</HT>
+              <Ionicons name="chevron-down" size={13} color={hm.sub} />
             </Pressable>
           </View>
-        </Card>
+          <IconBtn icon="stats-chart-outline" label="Open insights" onPress={() => router.push(`/food/insights${q}` as never)} />
+          <IconBtn icon="ellipsis-horizontal" label="More options" onPress={() => setMore(true)} />
+        </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 12, paddingVertical: 14 }}>
-          {chip("stats-chart", "Insights", () => router.push(`/food/insights${q}` as never))}
-          {chip("restaurant", "Recipes", () => router.push("/food/recipes"))}
-          {chip("camera", "Snap", () => router.push(`/food/snap${q}` as never))}
-          {chip("bookmark", "My Meals", () => router.push(`/food/meals${q}` as never))}
-        </ScrollView>
+        <Card style={{ marginHorizontal: 16 }} padding={20}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flex: 1 }}>
+              <HT size={15} color={hm.sub}>Eaten</HT>
+              <Text style={{ color: hm.ink, fontSize: 48, lineHeight: 54, fontWeight: "600", letterSpacing: -1.6 }}>{fmt(t.kcal)}</Text>
+              <HT size={15} color={hm.sub}>of {fmt(day.targets.kcal)} Cal</HT>
+            </View>
+            <ArcRing size={132} stroke={16} progress={pct(t.kcal, day.targets.kcal)} over={past}>
+              <Text style={{ color: hm.ink, fontSize: 25, lineHeight: 28, fontWeight: "600" }}>{past ? `+${fmt(Math.round(t.kcal - day.targets.kcal))}` : fmt(left)}</Text>
+              <HT size={13} color={hm.sub}>{past ? "over" : "left"}</HT>
+            </ArcRing>
+          </View>
+        </Card>
+        <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, marginTop: 12 }}>
+          {macros.map(([name, have, goal, c]) => (
+            <View key={name} accessible accessibilityLabel={`${name}, ${Math.round(have)} of ${Math.round(goal)} grams`} style={[{ flex: 1, backgroundColor: hm.card, borderRadius: 22, padding: 14 }, hmShadow]}>
+              <HT size={13} color={hm.sub}>{name}</HT>
+              <HT size={18} weight="600">{Math.round(have)} g</HT>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: hm.track, marginTop: 8, overflow: "hidden" }}>
+                <LinearGradient colors={[c[1], c[0]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, goal ? (have / goal) * 100 : 0)}%`, height: 8, borderRadius: 4 }} />
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 20, paddingRight: 16, marginTop: 22, marginBottom: 12 }}>
+          <HT size={20} weight="600" style={{ flex: 1 }}>Meals</HT>
+          {link("camera-outline", "Snap", () => router.push(`/food/snap${q}` as never))}
+        </View>
 
         {TRACKER_MEALS.map((m) => {
           const list = day.byMeal[m.id];
           const mt = day.mealTotals[m.id];
           const budget = day.mealBudgets[m.id];
           const over = mt.kcal > budget * 1.1;
-          const ideas = list.length ? [] : mealIdeas(m.id);
+          const open = openMeal === m.id;
+          const ideas = list.length || !open ? [] : mealIdeas(m.id);
+          const pic = list.map((e) => foodPhoto(e.name)).find(Boolean);
           return (
-            <View key={m.id} style={{ marginBottom: 18 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}>
-                <HT size={16} weight="500" style={{ flex: 1 }}>{m.label}</HT>
-                <HT size={12} color={over ? hm.red : hm.sub}>{fmt(mt.kcal)} of {fmt(budget)} Cal</HT>
-                <PlusBtn label={`Add to ${m.label}`} filled onPress={() => meal.go(m.id)} />
+            <View key={m.id} style={[{ marginHorizontal: 16, marginBottom: 10, backgroundColor: hm.card, borderRadius: 34, borderCurve: "continuous" }, hmShadow]}>
+              <View style={{ flexDirection: "row", alignItems: "center", padding: 7, paddingRight: 12 }}>
+                <Pressable onPress={() => { tap(); setOpenMeal(open ? null : m.id); }} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open} accessibilityLabel={`${m.label}, ${fmt(mt.kcal)} of ${fmt(budget)} calories`} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 13 }}>
+                  <View style={{ width: 72, height: 54, borderRadius: 27, overflow: "hidden", backgroundColor: hm.chip, alignItems: "center", justifyContent: "center" }}>
+                    {pic ? <Image source={pic} style={{ width: 72, height: 54 }} resizeMode="cover" /> : <Ionicons name={MEAL_ICON[m.id]} size={21} color={hm.sub} />}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <HT size={16.5} weight="600">{m.label}</HT>
+                    <HT size={13} color={hm.sub} numberOfLines={1}>{list.length ? list.map((e) => e.name).join(", ") : `About ${fmt(budget)} Cal`}</HT>
+                  </View>
+                  {list.length ? <Text style={{ color: over ? hm.red : hm.ink, fontSize: 17, fontWeight: "600", marginRight: 10 }}>{fmt(mt.kcal)}<Text style={{ fontSize: 12.5, fontWeight: "400", color: over ? hm.red : hm.sub }}> Cal</Text></Text> : null}
+                </Pressable>
+                <Pressable onPress={() => { tap(); meal.go(m.id); }} accessibilityRole="button" accessibilityLabel={`Add to ${m.label}`} hitSlop={6} style={({ pressed }) => [{ width: 42, height: 42, borderRadius: 21, backgroundColor: list.length ? hm.chip : hm.orange, alignItems: "center", justifyContent: "center" }, pressed && { opacity: 0.8 }]}>
+                  <Ionicons name="add" size={21} color={list.length ? hm.ink : "#212121"} />
+                </Pressable>
               </View>
-              {list.length ? (
-                <Card style={{ marginHorizontal: 12, marginTop: 6 }} padding={0}>
-                  {list.map((e, i) => (
+              {open && list.length ? (
+                <View style={{ paddingHorizontal: 10, paddingBottom: 8, overflow: "hidden", borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
+                  {list.map((e) => (
                     <View key={e.id}>
-                      {i ? <Divider style={{ marginLeft: 14 }} /> : null}
+                      <Divider style={{ marginLeft: 14 }} />
                       <SwipeRow label={e.name} bg={hm.card} onDelete={() => del(e)}>
-                      <Pressable onPress={() => { tap(); setMenu(e); }} accessibilityRole="button" accessibilityLabel={`${e.name}, ${e.portionLabel ?? ""}, ${e.kcal} calories. Options`} style={{ flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 4, minHeight: 58 }}>
-                        <View style={{ flex: 1 }}>
-                          <HT size={14} numberOfLines={1}>{e.name}</HT>
-                          <HT size={11} color={hm.sub}>{e.portionLabel ?? `${e.grams} g`}</HT>
-                        </View>
-                        <HT size={12} color={hm.sub}>{fmt(e.kcal)} Cal</HT>
-                        <View style={{ width: 34, alignItems: "center" }}>
-                          <Ionicons name="ellipsis-vertical" size={16} color={hm.ink} />
-                        </View>
-                      </Pressable>
+                        <Pressable onPress={() => { tap(); setMenu(e); }} accessibilityRole="button" accessibilityLabel={`${e.name}, ${e.portionLabel ?? ""}, ${e.kcal} calories. Options`} style={{ flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 2, minHeight: 56 }}>
+                          <View style={{ flex: 1 }}>
+                            <HT size={15} weight="500" numberOfLines={1}>{e.name}</HT>
+                            <HT size={12.5} color={hm.sub}>{e.portionLabel ?? `${e.grams} g`}</HT>
+                          </View>
+                          <HT size={13.5} color={hm.sub}>{fmt(e.kcal)} Cal</HT>
+                          <View style={{ width: 36, alignItems: "center" }}><Ionicons name="ellipsis-vertical" size={16} color={hm.ink} /></View>
+                        </Pressable>
                       </SwipeRow>
                     </View>
                   ))}
-                  <Divider />
-                  <Pressable onPress={() => { tap(); setMealName(`My ${m.label} ${list[0].name.split(" ")[0]}`); setSaving(m.id); }} accessibilityRole="button" accessibilityLabel={`Save ${m.label} as a meal`} style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 14, minHeight: 50 }}>
-                    <HT size={14} weight="500" style={{ flex: 1 }}>Save as Meal</HT>
-                    <Ionicons name="chevron-forward" size={18} color={hm.ink} />
+                  <Divider style={{ marginLeft: 14 }} />
+                  <Pressable onPress={() => { tap(); setMealName(`My ${m.label} ${list[0].name.split(" ")[0]}`); setSaving(m.id); }} accessibilityRole="button" accessibilityLabel={`Save ${m.label} as a meal`} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14 }}>
+                    <Ionicons name="bookmark-outline" size={17} color={hm.ink} />
+                    <HT size={14.5} weight="500" style={{ flex: 1 }}>Save as Meal</HT>
                   </Pressable>
-                </Card>
-              ) : (
-                <View style={{ marginTop: 6 }}>
-                  <HT size={12} color={hm.sub} style={{ marginHorizontal: 16, marginBottom: 8 }}>
-                    {m.id === "morning_snack" || m.id === "snacks" ? "Hey, here are some Healthy Snack Suggestions for you" : `Nothing tracked for ${m.label} yet — here are a few ideas`}
-                  </HT>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 12, paddingBottom: 4 }}>
+                </View>
+              ) : null}
+              {ideas.length ? (
+                <View style={{ paddingBottom: 16 }}>
+                  <HT size={13} color={hm.sub} style={{ marginHorizontal: 20, marginTop: 4, marginBottom: 8 }}>A few ideas. One tap adds the plate.</HT>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14 }}>
                     {ideas.map((idea) => (
-                      <Card key={idea.title} padding={12} style={{ width: 210, borderLeftWidth: 3, borderLeftColor: hm.orange }}>
-                        <HT size={13} weight="600" numberOfLines={1}>{idea.title}</HT>
-                        <HT size={11} color={hm.sub} numberOfLines={2} style={{ marginTop: 2, minHeight: 30 }}>{idea.items.map((x) => `${x.food.name} (${x.label})`).join(", ")}</HT>
+                      <View key={idea.title} style={{ width: 216, backgroundColor: hm.bg, borderRadius: 22, padding: 14 }}>
+                        <HT size={14.5} weight="600" numberOfLines={1}>{idea.title}</HT>
+                        <HT size={12.5} color={hm.sub} numberOfLines={2} style={{ marginTop: 3, minHeight: 34 }}>{idea.items.map((x) => `${x.food.name} (${x.label})`).join(", ")}</HT>
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
-                          <HT size={12} weight="500" style={{ flex: 1 }}>{fmt(idea.kcal)} Cal · {Math.round(idea.proteinG)} g protein</HT>
+                          <HT size={13} weight="500" style={{ flex: 1 }}>{fmt(idea.kcal)} Cal, {Math.round(idea.proteinG)} g protein</HT>
                           <PlusBtn label={`Add ${idea.title} to ${m.label}`} onPress={() => addItems(idea.items.map((x) => ({ name: x.food.name, foodId: x.food.id, grams: x.grams, portionLabel: x.label, ...macrosFor(x.food, x.grams), confidence: 1, source: "table" as const, needsConfirm: false })), m.id, date)} />
                         </View>
-                      </Card>
+                      </View>
                     ))}
                   </ScrollView>
                 </View>
-              )}
+              ) : null}
             </View>
           );
         })}
-      </ScrollView>
 
-      <Pressable onPress={() => { tap(); router.push(`/food/snap${q}` as never); }} accessibilityRole="button" accessibilityLabel="Snap a plate" style={[{ position: "absolute", right: 16, bottom: insets.bottom + 76, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#1c1c1e", borderRadius: 22, paddingHorizontal: 16, height: 44 }, hmShadow]}>
-        <Ionicons name="camera" size={16} color="#fff" />
-        <HT size={14} weight="600" color="#fff">Snap</HT>
-      </Pressable>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, paddingHorizontal: 16, paddingVertical: 12 }}>
+          {link("bookmark-outline", "My meals", () => router.push(`/food/meals${q}` as never))}
+          {link("book-outline", "Recipes", () => router.push("/food/recipes"))}
+          {link("options-outline", "Targets", () => router.push("/food/setup"))}
+        </ScrollView>
+      </ScrollView>
 
       <TrackerTabBar active="diet" onPlus={meal.show} date={date} />
       <MealPickerSheet open={meal.open} onClose={meal.close} day={day} onPick={meal.go} />
@@ -196,7 +227,7 @@ export default function DietDay() {
 
       <HMSheet open={!!saving} onClose={() => setSaving(null)} title="Save as Meal">
         <HT size={13} color={hm.sub}>Save these {saving ? day.byMeal[saving].length : 0} foods as one meal. Next time it's one tap under My Meals.</HT>
-        <TextInput value={mealName} onChangeText={setMealName} maxLength={60} placeholder="Meal name" placeholderTextColor={hm.faint} accessibilityLabel="Meal name" style={{ borderWidth: 1, borderColor: "#d6d8dd", borderRadius: 8, paddingHorizontal: 12, height: 46, fontSize: 15, color: hm.ink, marginTop: 12 }} />
+        <TextInput value={mealName} onChangeText={setMealName} maxLength={60} placeholder="Meal name" placeholderTextColor={hm.faint} accessibilityLabel="Meal name" style={{ borderWidth: 1, borderColor: hm.line, borderRadius: 8, paddingHorizontal: 12, height: 46, fontSize: 15, color: hm.ink, marginTop: 12 }} />
         <Btn
           label="Save"
           disabled={!mealName.trim()}
@@ -222,7 +253,7 @@ export default function DietDay() {
       </HMSheet>
 
       {removed ? (
-        <View accessibilityLiveRegion="polite" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#1c1c1e", borderRadius: 12, paddingLeft: 16, flexDirection: "row", alignItems: "center" }}>
+        <View accessibilityLiveRegion="polite" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#111", borderRadius: 20, paddingLeft: 16, flexDirection: "row", alignItems: "center" }}>
           <HT size={14} color="#fff" numberOfLines={1} style={{ flex: 1 }}>{removed.name} removed</HT>
           <Pressable onPress={() => { const e = removed; setRemoved(null); void addItems([toDraft(e)], e.meal, e.date); }} accessibilityRole="button" accessibilityLabel={`Undo removing ${removed.name}`} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 18 }}>
             <HT size={14} weight="700" color="#7fe0c4">Undo</HT>
@@ -231,7 +262,7 @@ export default function DietDay() {
       ) : null}
 
       {savedNote ? (
-        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#1c1c1e", borderRadius: 10, padding: 12 }}>
+        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#111", borderRadius: 16, padding: 12 }}>
           <HT size={13} color="#fff" center>{savedNote}</HT>
         </View>
       ) : null}

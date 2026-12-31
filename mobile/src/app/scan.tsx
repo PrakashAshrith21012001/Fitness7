@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -89,4 +90,4 @@ export default function ScanScreen() {
     </View>
   );
 }
-const s = StyleSheet.create({ title: { color: "#fff", fontSize: 20, fontWeight: "800" }, body: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, marginTop: 6 } });
+const s = StyleSheet.create({ title: { color: "#fff", fontSize: 20, fontWeight: "600" }, body: { color: "rgba(255,255,255,0.8)", fontSize: 15, lineHeight: 22, marginTop: 6 } });

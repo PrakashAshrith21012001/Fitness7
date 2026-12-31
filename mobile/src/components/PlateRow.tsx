@@ -58,7 +58,7 @@ export function PlateRow({
       accessibilityLabel={label}
       hitSlop={6}
       style={({ pressed }) => [
-        { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.limeSoft : "transparent", opacity: disabled ? 0.35 : 1 },
+        { width: 32, height: 32, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.limeSoft : "transparent", opacity: disabled ? 0.35 : 1 },
       ]}
     >
       <Ionicons name={icon} size={18} color={colors.white} />

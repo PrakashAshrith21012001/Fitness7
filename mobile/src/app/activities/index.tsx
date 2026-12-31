@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { CLASS_DURATION_MIN } from "@f7/content";
@@ -38,7 +39,7 @@ export default function PastActivities() {
           onBack={back}
           right={
             <Pressable onPress={() => router.push("/chat")} accessibilityRole="button" accessibilityLabel="Help" hitSlop={10} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: "center" }}>
-              <Text style={{ color: colors.white, fontSize: 12, fontWeight: "800", letterSpacing: 1 }}>HELP</Text>
+              <Text style={{ color: colors.white, fontSize: 12, fontWeight: "600" }}>HELP</Text>
             </Pressable>
           }
         />
@@ -58,7 +59,7 @@ export default function PastActivities() {
             {g.items.map((b) => (
               <Pane key={b.id} padding={0} style={{ marginBottom: 12, overflow: "hidden" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12 }}>
-                  <View style={{ width: 56, height: 56, borderRadius: 8, overflow: "hidden", backgroundColor: colors.surface2 }}>
+                  <View style={{ width: 56, height: 56, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}>
                     <Image source={classPhoto(b.classId)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -70,7 +71,7 @@ export default function PastActivities() {
                   </View>
                 </View>
                 <Pressable onPress={() => router.push({ pathname: "/activities/memory", params: { id: b.id } })} accessibilityRole="button" accessibilityLabel={`Highlight of ${className(b.classId)}`} style={({ pressed }) => [{ minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface2, borderTopWidth: 1, borderTopColor: colors.line }, pressed && { opacity: 0.7 }]}>
-                  <Text style={{ color: colors.white, fontSize: 12, fontWeight: "800", letterSpacing: 1 }}>HIGHLIGHT</Text>
+                  <Text style={{ color: colors.white, fontSize: 12, fontWeight: "600" }}>Highlight</Text>
                 </Pressable>
               </Pane>
             ))}

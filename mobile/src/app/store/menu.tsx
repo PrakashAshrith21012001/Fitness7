@@ -68,7 +68,7 @@ export default function MenuPage() {
       <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: panelW, backgroundColor: sc.bg, transform: [{ translateX: x }] }}>
         <View style={{ paddingTop: insets.top + 4, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Pressable onPress={() => close(() => router.push("/(tabs)/store"))} accessibilityRole="button" accessibilityLabel="Store home" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
-            <ST size={16} weight="800">Fitness 7 store</ST>
+            <ST size={16} weight="600">Fitness 7 store</ST>
           </Pressable>
           <Pressable onPress={() => close()} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close" size={24} color={sc.ink} />
@@ -77,7 +77,7 @@ export default function MenuPage() {
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
           {storeMenu.map((s) => (
             <View key={s.title} style={{ marginBottom: 22 }}>
-              <ST size={14} weight="800" style={{ marginBottom: 8 }}>{s.title}</ST>
+              <ST size={14} weight="600" style={{ marginBottom: 8 }}>{s.title}</ST>
               {s.items.map((it) => (
                 <Pressable key={it} onPress={() => go(s.title, it)} accessibilityRole="link" accessibilityLabel={it} style={({ pressed }) => [{ minHeight: 32, justifyContent: "center" }, pressed && { opacity: 0.6 }]}>
                   <ST size={13} muted>{it}</ST>
@@ -86,10 +86,10 @@ export default function MenuPage() {
             </View>
           ))}
           <Pressable onPress={() => close(() => router.push("/store/account"))} accessibilityRole="link" accessibilityLabel="Account" style={{ minHeight: 44, justifyContent: "center", borderTopWidth: 1, borderTopColor: sc.line }}>
-            <ST size={14} weight="800">Account</ST>
+            <ST size={14} weight="600">Account</ST>
           </Pressable>
           <Pressable onPress={() => close(() => router.push("/store/orders"))} accessibilityRole="link" accessibilityLabel="Orders" style={{ minHeight: 44, justifyContent: "center" }}>
-            <ST size={14} weight="800">Orders</ST>
+            <ST size={14} weight="600">Orders</ST>
           </Pressable>
         </ScrollView>
       </Animated.View>

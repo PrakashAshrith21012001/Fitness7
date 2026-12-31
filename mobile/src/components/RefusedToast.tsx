@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/Text";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { onRefused, type Op } from "@/lib/outbox";
@@ -23,7 +24,7 @@ export function RefusedToast() {
   if (!text) return null;
   return (
     <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOutDown.duration(160)} pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 96 }}>
-      <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={{ backgroundColor: "#ffffff", borderRadius: 14, paddingHorizontal: 18, paddingVertical: 15 }}>
+      <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={{ backgroundColor: "#ffffff", borderRadius: 22, paddingHorizontal: 18, paddingVertical: 15 }}>
         <Text style={{ color: "#121316", fontSize: 15, fontWeight: "700" }}>{text}</Text>
       </View>
     </Animated.View>

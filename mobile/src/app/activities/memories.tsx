@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -40,7 +41,7 @@ export default function Memories() {
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-back" size={24} color={LIGHT.ink} />
         </Pressable>
-        <Text style={{ flex: 1, textAlign: "center", color: LIGHT.ink, fontSize: 17, fontWeight: "800", marginRight: 40 }}>Memories</Text>
+        <Text style={{ flex: 1, textAlign: "center", color: LIGHT.ink, fontSize: 17, fontWeight: "600", marginRight: 40 }}>Memories</Text>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 32 }}>
         {months.length === 0 ? (
@@ -52,14 +53,14 @@ export default function Memories() {
         ) : null}
         {months.map((mo) => (
           <View key={mo.key}>
-            <Text style={{ color: LIGHT.ink, fontSize: 15, fontWeight: "800", marginTop: 16, marginBottom: 10, paddingHorizontal: 4 }}>{mo.key}</Text>
+            <Text style={{ color: LIGHT.ink, fontSize: 15, fontWeight: "600", marginTop: 16, marginBottom: 10, paddingHorizontal: 4 }}>{mo.key}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
               {mo.items.map((m) => (
                 <PressScale key={m.id} onPress={() => router.push({ pathname: "/activities/memory", params: { id: m.id } })} scale={0.97} accessibilityRole="button" accessibilityLabel={`${className(m.classId)} memory, ${shortDay(m.date)}`} style={{ width: "48%", flexGrow: 1, marginBottom: 6 }}>
                   <View style={{ aspectRatio: 4 / 3, borderRadius: 6, overflow: "hidden", backgroundColor: LIGHT.tile }}>
                     <Image source={photo(m.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
                   </View>
-                  <Text style={{ color: LIGHT.ink, fontSize: 12, fontWeight: "800", marginTop: 6 }} numberOfLines={1}>{className(m.classId)}</Text>
+                  <Text style={{ color: LIGHT.ink, fontSize: 12, fontWeight: "600", marginTop: 6 }} numberOfLines={1}>{className(m.classId)}</Text>
                   <Text style={{ color: LIGHT.muted, fontSize: 11, lineHeight: 15 }} numberOfLines={2}>
                     {shortDay(m.date)}, {clock(m.time)}, {CENTRE}
                   </Text>

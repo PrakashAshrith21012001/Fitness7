@@ -1,4 +1,5 @@
-import { Pressable, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import { TextInput } from "@/components/Text";
 import * as Haptics from "expo-haptics";
 import { radius, type } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";

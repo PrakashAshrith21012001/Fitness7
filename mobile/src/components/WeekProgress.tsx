@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Platform, Pressable, Share, Text, View } from "react-native";
+import { Platform, Pressable, Share, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -102,8 +103,8 @@ export function WeekProgress({ weekStart, onPrev, onNext, canNext }: { weekStart
               {tape({ bottom: -4, right: -10 })}
             </View>
           </View>
-          <Pressable onPress={shareMoment} disabled={!moment} accessibilityRole="button" accessibilityLabel="Share moment" style={{ marginTop: 12, minHeight: 40, borderRadius: 8, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center", opacity: moment ? 1 : 0.5 }}>
-            <Text style={{ color: colors.white, fontSize: 12, fontWeight: "800", letterSpacing: 1 }}>SHARE</Text>
+          <Pressable onPress={shareMoment} disabled={!moment} accessibilityRole="button" accessibilityLabel="Share moment" style={{ marginTop: 12, minHeight: 40, borderRadius: 14, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center", opacity: moment ? 1 : 0.5 }}>
+            <Text style={{ color: colors.white, fontSize: 12, fontWeight: "600" }}>SHARE</Text>
           </Pressable>
         </Pane>
       </View>
@@ -122,7 +123,7 @@ export function WeekProgress({ weekStart, onPrev, onNext, canNext }: { weekStart
             const on = muscles.includes(m);
             return (
               <View key={m} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? colors.successSoft : colors.surface, borderWidth: 1, borderColor: on ? "rgba(61,220,132,0.4)" : colors.line }}>
-                <Text style={{ color: on ? colors.success : colors.muted, fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{MUSCLE_LABEL[m]}</Text>
+                <Text style={{ color: on ? colors.success : colors.muted, fontSize: 11.5, fontWeight: "600" }}>{MUSCLE_LABEL[m]}</Text>
               </View>
             );
           })}
@@ -136,9 +137,9 @@ export function WeekProgress({ weekStart, onPrev, onNext, canNext }: { weekStart
           {empty ? <P>None this week</P> : null}
           {classesDone.map(([cid, n]) => (
             <PressScale key={cid} onPress={() => router.push(`/class/${cid}`)} scale={0.96} accessibilityRole="button" accessibilityLabel={`${className(cid)} ${n} classes`} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, minHeight: 32, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }}>
-              <Text style={{ color: colors.white, fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{className(cid)}</Text>
-              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
-                <Text style={{ color: colors.white, fontSize: 11, fontWeight: "800" }}>{n}</Text>
+              <Text style={{ color: colors.white, fontSize: 11.5, fontWeight: "600" }}>{className(cid)}</Text>
+              <View style={{ width: 20, height: 20, borderRadius: 16, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ color: colors.white, fontSize: 11, fontWeight: "600" }}>{n}</Text>
               </View>
             </PressScale>
           ))}
@@ -157,7 +158,7 @@ export function WeekProgress({ weekStart, onPrev, onNext, canNext }: { weekStart
                 <View key={b.ws} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end" }} accessibilityLabel={`${dayMonthCaps(b.ws)}: ${b.n} classes`}>
                   <Text style={{ color: colors.white, fontSize: 13, fontWeight: "700", marginBottom: 4 }}>{b.n}</Text>
                   <View style={{ width: 12, height: hgt, borderRadius: 3, backgroundColor: CORAL, opacity: b.n ? 1 : 0.35 }} />
-                  <Text style={{ color: cur ? colors.pink : colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 0.4, marginTop: 8 }}>{dayMonthCaps(b.ws)}</Text>
+                  <Text style={{ color: cur ? colors.pink : colors.muted, fontSize: 11.5, fontWeight: "600", marginTop: 8 }}>{dayMonthCaps(b.ws)}</Text>
                 </View>
               );
             })}

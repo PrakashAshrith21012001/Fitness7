@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
@@ -103,7 +104,7 @@ export default function SquadScreen() {
               </Pressable>
             </View>
           </View>
-          <Text style={{ color: W, fontSize: 20, fontWeight: "800", textAlign: "center", marginTop: 14 }}>{squadCopy.title.replace("This week's", offset === 0 ? "This week's" : "Weekly")}</Text>
+          <Text style={{ color: W, fontSize: 20, fontWeight: "600", textAlign: "center", marginTop: 14 }}>{squadCopy.title.replace("This week's", offset === 0 ? "This week's" : "Weekly")}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 6 }}>
             <Pressable onPress={() => setOffset((o) => Math.max(-5, o - 1))} accessibilityRole="button" accessibilityLabel="Previous week" hitSlop={12}>
               <Ionicons name="chevron-back" size={16} color={W} />
@@ -180,10 +181,10 @@ export default function SquadScreen() {
                 <Avatar initials={r.initials} tint={r.tint} size={46} />
                 <View>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                    <Text style={{ color: W, fontSize: 16, fontWeight: "800" }}>{r.name}</Text>
+                    <Text style={{ color: W, fontSize: 16, fontWeight: "600" }}>{r.name}</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.45)" }}>
                       <Ionicons name="star-half-outline" size={11} color="#e8c46a" />
-                      <Text style={{ color: "#e8d7a6", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>RANK {r.rank}</Text>
+                      <Text style={{ color: "#e8d7a6", fontSize: 12, fontWeight: "600" }}>Rank {r.rank}</Text>
                     </View>
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
@@ -197,7 +198,7 @@ export default function SquadScreen() {
               <View style={{ flexDirection: "row", marginTop: 10 }}>
                 <View style={{ width: 2, marginLeft: 22, marginRight: 22, backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 1 }} />
                 <View style={{ flex: 1 }}>
-                  <View style={{ backgroundColor: CARD, borderRadius: 14, overflow: "hidden" }}>
+                  <View style={{ backgroundColor: CARD, borderRadius: 22, overflow: "hidden" }}>
                     <View style={{ flexDirection: "row" }}>
                       <Stat label="Activities" value={String(r.n)} green />
                       <Stat label="KCal" value="--" />
@@ -214,7 +215,7 @@ export default function SquadScreen() {
                       <View style={{ height: 300, margin: r.me ? 0 : 0, backgroundColor: "#000" }}>
                         <Image source={photo(r.moment.photo)} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
                         <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.9)"]} locations={[0.55, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
-                        <Text style={{ position: "absolute", left: 14, bottom: 14, color: W, fontSize: 15, fontWeight: "800" }}>{r.moment.caption}</Text>
+                        <Text style={{ position: "absolute", left: 14, bottom: 14, color: W, fontSize: 15, fontWeight: "600" }}>{r.moment.caption}</Text>
                       </View>
                     ) : null}
                   </View>
@@ -234,7 +235,7 @@ export default function SquadScreen() {
 
         {/* ---------- upcoming classes of the squad ---------- */}
         <View style={{ marginTop: 44 }}>
-          <Text style={{ color: W, fontSize: 18, fontWeight: "800", paddingHorizontal: 16, marginBottom: 14 }}>Upcoming classes of the squad</Text>
+          <Text style={{ color: W, fontSize: 18, fontWeight: "600", paddingHorizontal: 16, marginBottom: 14 }}>Upcoming classes of the squad</Text>
           <FlatList
             data={upcoming}
             keyExtractor={(c) => c.id}
@@ -249,11 +250,11 @@ export default function SquadScreen() {
               const joined = !!isBooked(item.classId, item.date, item.time);
               const people = squadMembers.filter((m) => item.memberIds.includes(m.id));
               return (
-                <View style={{ width: SCREEN_W - 48, backgroundColor: CARD, borderRadius: 14, overflow: "hidden" }}>
+                <View style={{ width: SCREEN_W - 48, backgroundColor: CARD, borderRadius: 22, overflow: "hidden" }}>
                   <View style={{ flexDirection: "row", gap: 14, padding: 14 }}>
-                    <Image source={classPhoto(item.classId)} style={{ width: 84, height: 84, borderRadius: 8 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+                    <Image source={classPhoto(item.classId)} style={{ width: 84, height: 84, borderRadius: 14 }} resizeMode="cover" accessibilityIgnoresInvertColors />
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: W, fontSize: 17, fontWeight: "800" }} numberOfLines={1}>{className(item.classId)}</Text>
+                      <Text style={{ color: W, fontSize: 17, fontWeight: "600" }} numberOfLines={1}>{className(item.classId)}</Text>
                       <Text style={{ color: W, fontSize: 13, marginTop: 4 }}>{item.label}</Text>
                       <Text style={{ color: MUTED, fontSize: 12, marginTop: 4 }}>{brand.name} TS Square</Text>
                       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
@@ -267,7 +268,7 @@ export default function SquadScreen() {
                     </View>
                   </View>
                   <PressScale onPress={() => join(item.classId, item.date, item.time)} scale={0.98} accessibilityRole="button" accessibilityLabel={`${joined ? "Joined" : "Join"} ${className(item.classId)} ${item.label}`} style={{ height: 46, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" }}>
-                    <Text style={{ color: joined ? "#7dff6a" : W, fontSize: 13, fontWeight: "800", letterSpacing: 1 }}>{joined ? "JOINED ✓" : "JOIN"}</Text>
+                    <Text style={{ color: joined ? "#7dff6a" : W, fontSize: 13, fontWeight: "600" }}>{joined ? "Joined ✓" : "Join"}</Text>
                   </PressScale>
                 </View>
               );
@@ -282,22 +283,22 @@ export default function SquadScreen() {
 
         {/* ---------- footer ridge ---------- */}
         <View style={{ marginTop: 50 }}>
-          <Text style={{ color: W, fontSize: 13, fontWeight: "800", textAlign: "center", marginBottom: -20, zIndex: 2 }}>{squadCopy.footer}</Text>
+          <Text style={{ color: W, fontSize: 13, fontWeight: "600", textAlign: "center", marginBottom: -20, zIndex: 2 }}>{squadCopy.footer}</Text>
           <Ridges width={SCREEN_W} height={170} variant="footer" />
         </View>
       </ScrollView>
 
       {/* ---------- sticky add friends ---------- */}
       <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 12 }}>
-        <PressScale onPress={() => shareText(`Join my squad at ${brand.name}! ${referText(member?.name)}`)} scale={0.98} accessibilityRole="button" accessibilityLabel={squadCopy.addFriends} style={{ height: 52, borderRadius: 8, backgroundColor: W, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: "#ff3e3e", fontSize: 14, fontWeight: "800", letterSpacing: 1 }}>{squadCopy.addFriends.toUpperCase()}</Text>
+        <PressScale onPress={() => shareText(`Join my squad at ${brand.name}! ${referText(member?.name)}`)} scale={0.98} accessibilityRole="button" accessibilityLabel={squadCopy.addFriends} style={{ height: 52, borderRadius: 14, backgroundColor: W, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: "#212121", fontSize: 14, fontWeight: "600" }}>{squadCopy.addFriends}</Text>
         </PressScale>
       </View>
 
       <DevicesSheet open={devices} onClose={() => setDevices(false)} />
       <Sheet open={squadsOpen} onClose={() => setSquadsOpen(false)} bg="#173f2e">
         <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
-          <Text style={{ color: W, fontSize: 20, fontWeight: "800" }}>My squads</Text>
+          <Text style={{ color: W, fontSize: 20, fontWeight: "600" }}>My squads</Text>
           {squads.map((s) => (
             <Pressable
               key={s.id}
@@ -325,8 +326,8 @@ export default function SquadScreen() {
               <Ionicons name="chevron-forward" size={18} color={MUTED} />
             </Pressable>
           ))}
-          <Pressable onPress={() => shareText(`Start a squad with me at ${brand.name}! ${referText(member?.name)}`)} accessibilityRole="button" accessibilityLabel="Create a squad" style={{ marginTop: 16, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: W, fontWeight: "800", letterSpacing: 1 }}>CREATE A SQUAD</Text>
+          <Pressable onPress={() => shareText(`Start a squad with me at ${brand.name}! ${referText(member?.name)}`)} accessibilityRole="button" accessibilityLabel="Create a squad" style={{ marginTop: 16, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ color: W, fontWeight: "600" }}>Create a squad</Text>
           </Pressable>
         </View>
       </Sheet>
@@ -337,7 +338,7 @@ export default function SquadScreen() {
 function Avatar({ initials, tint, size }: { initials: string; tint: string; size: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint, alignItems: "center", justifyContent: "center", borderWidth: size > 24 ? 2 : 1, borderColor: "rgba(255,255,255,0.8)" }}>
-      <Text style={{ color: W, fontSize: Math.max(8, size * 0.32), fontWeight: "800" }}>{initials}</Text>
+      <Text style={{ color: "#1b1d1e", fontSize: Math.max(10, size * 0.32), fontWeight: "600" }}>{initials}</Text>
     </View>
   );
 }
@@ -346,7 +347,7 @@ function Stat({ label, value, green }: { label: string; value: string; green?: b
   return (
     <View style={{ flex: 1, alignItems: "center", paddingVertical: 12 }}>
       <Text style={{ color: MUTED, fontSize: 12 }}>{label}</Text>
-      <Text style={{ color: green ? "#3ddc84" : W, fontSize: 22, fontWeight: "800", marginTop: 4 }}>{value}</Text>
+      <Text style={{ color: green ? "#3ddc84" : W, fontSize: 22, fontWeight: "600", marginTop: 4 }}>{value}</Text>
     </View>
   );
 }

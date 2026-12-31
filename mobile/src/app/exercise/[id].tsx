@@ -1,5 +1,6 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEvent } from "expo";
@@ -7,17 +8,25 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { exerciseById, MUSCLE_LABEL } from "@f7/content";
-import { CultButton, H, Label, P, T } from "@/components/cult";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
+import { exerciseById, MUSCLE_LABEL, type Exercise } from "@f7/content";
+import { P } from "@/components/cult";
+import { PressScale } from "@/components/motion";
+import { IconBtn } from "@/components/look";
+import { GlassSlider } from "@/components/GlassSlider";
+import { OnPhoto } from "@/theme/ThemeProvider";
+import { useLifts } from "@/lib/lifts";
+import { today } from "@/state/session";
 import { classPhoto } from "@/lib/photos";
 
 /**
- * The exercise video — cult's full-screen player: black page, a white 16:9
- * video band in the middle with a spinner while it loads, the name, the
- * volume, the muscles and the cue under it, and NEXT EXERCISE cycling
- * through the block.
+ * One exercise at a time. The film plays behind warm glass; you set the weight
+ * and reps, press the round button when a set is done, and the rest is counted
+ * for you. Sets are remembered, so next time it starts where you left off.
  */
 
+const REST = 60;
 const VIDEO = require("@/assets/video/gym.mp4");
 
 class VideoBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -50,9 +59,9 @@ function Player() {
   }, [player]);
   return (
     <View style={{ flex: 1 }}>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />
+      <VideoView player={player} style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />
       {status !== "readyToPlay" ? (
-        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "#f2f2f2" }]}>
+        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "#7a1d08" }]}>
           <ActivityIndicator color="#9aa1b8" />
         </View>
       ) : null}
@@ -80,51 +89,90 @@ export default function ExerciseScreen() {
     );
   }
   const { exercise, block, workout } = found;
-  const idx = block.exercises.findIndex((e) => e.id === exercise.id);
-  const next = block.exercises[(idx + 1) % block.exercises.length];
+  // the whole workout runs through, block after block
+  const all = workout.blocks.flatMap((b) => b.exercises);
+  const at = all.findIndex((e) => e.id === exercise.id);
+  const prev = all[at - 1];
+  const next = all[at + 1];
 
-  const poster = (
-    <View style={{ flex: 1, backgroundColor: "#f2f2f2" }}>
-      <Image source={classPhoto("strength")} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
-    </View>
+  const poster = <Image source={classPhoto("strength")} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />;
+  return <Set key={exercise.id} poster={poster} exercise={exercise} title={`${workout.focus} day`} part={`${block.title}, ${all.findIndex((e) => e.id === exercise.id) + 1} of ${all.length}`} onPrev={prev ? () => setCur(prev.id) : undefined} onNext={next ? () => setCur(next.id) : close} last={!next} onClose={close} />;
+}
+
+function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: { poster: ReactNode; exercise: Exercise; title: string; part: string; onPrev?: () => void; onNext: () => void; last: boolean; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { book, addSet } = useLifts();
+  const m = /(\d+)\s*×\s*(\d+)\s*(s)?/.exec(exercise.volume);
+  const sets = m ? Number(m[1]) : 1;
+  const timed = !!m?.[3] || !m;
+  const before = book[exercise.id]?.at(-1);
+  const [kg, setKg] = useState<number | null>(null);
+  const [reps, setReps] = useState(m ? Number(m[2]) : 12);
+  const [done, setDone] = useState(0);
+  const [rest, setRest] = useState(0);
+  const weight = kg ?? before?.kg ?? 0;
+  useEffect(() => {
+    if (!rest) return;
+    const t = setTimeout(() => {
+      if (rest === 1) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setRest(rest - 1);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [rest]);
+  const finish = () => {
+    if (rest) return setRest(0);
+    if (done >= sets) return onNext();
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    addSet(exercise.id, weight, reps);
+    setDone(done + 1);
+    if (done + 1 < sets) setRest(REST);
+  };
+  const all = done >= sets;
+  const say = rest ? `Rest and take a slow breath. Next set in 0:${String(rest).padStart(2, "0")}` : all ? (last ? "That was the last one. Well done." : "All sets done. On to the next.") : exercise.cue;
+  const round = (icon: keyof typeof Ionicons.glyphMap, label: string, onPress: (() => void) | undefined, big?: boolean) => (
+    <PressScale onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={label} style={{ width: big ? 78 : 64, height: big ? 78 : 64, borderRadius: 40, backgroundColor: big ? "#fff" : "rgba(255,255,255,0.2)", borderWidth: big ? 0 : 1, borderColor: "rgba(255,255,255,0.35)", alignItems: "center", justifyContent: "center" }}>
+      <Ionicons name={icon} size={big ? 30 : 21} color={big ? "#b32a0c" : "#fff"} />
+    </PressScale>
   );
-
   return (
-    <View style={{ flex: 1, backgroundColor: "#000" }}>
+    <View style={{ flex: 1, backgroundColor: "#7a1d08" }}>
       <StatusBar style="light" />
-      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", zIndex: 2 }}>
-        <View style={{ paddingLeft: 8 }}>
-          <Label color="rgba(255,255,255,0.6)">{workout.focus} · {block.title}</Label>
-        </View>
-        <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="close" size={26} color="#fff" />
-        </Pressable>
+      <View style={StyleSheet.absoluteFill}>
+        {poster}
+        <VideoBoundary fallback={null}><Player /></VideoBoundary>
       </View>
-
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <View style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#f2f2f2" }}>
-            <VideoBoundary fallback={poster}>
-              <Player key={exercise.id} />
-            </VideoBoundary>
+      <LinearGradient pointerEvents="none" colors={["rgba(120,18,4,0.6)", "rgba(255,90,30,0.2)", "rgba(150,28,6,0.88)", "rgba(110,16,2,0.97)"]} locations={[0, 0.36, 0.66, 1]} style={StyleSheet.absoluteFill} />
+      <OnPhoto>
+        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <IconBtn glass icon="chevron-down" label="Close" onPress={onClose} />
+          <View style={{ flex: 1, alignItems: "center" }}>
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}>{title}</Text>
+            <Text style={{ color: "#fff", fontSize: 13.5 }}>{part}</Text>
           </View>
+          <View style={{ width: 44 }} />
         </View>
-
-        <View style={{ paddingHorizontal: 20, paddingTop: 22 }}>
-          <H size={24} style={{ color: "#fff" }}>{exercise.name}</H>
-          <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700", marginTop: 6 }}>{exercise.volume}</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-            {exercise.muscles.map((m) => (
-              <View key={m} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" }}>
-                <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" }}>{MUSCLE_LABEL[m]}</Text>
-              </View>
-            ))}
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 20, paddingTop: 60, paddingBottom: Math.max(insets.bottom, 14) + 16 }} showsVerticalScrollIndicator={false}>
+          <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }} accessible accessibilityLabel={`${done} of ${sets} sets done`}>
+            {Array.from({ length: sets }, (_, k) => <View key={k} style={{ width: k === done ? 34 : 24, height: 5, borderRadius: 3, backgroundColor: k < done ? "#fff" : "rgba(255,255,255,0.35)" }} />)}
+            <Text style={{ color: "#fff", fontSize: 14.5, fontWeight: "600", marginLeft: 6 }}>{all ? "Done" : `Set ${done + 1} of ${sets}`}</Text>
           </View>
-          <T style={{ marginTop: 16, color: "rgba(255,255,255,0.8)", fontWeight: "500" }}>{exercise.cue}</T>
-          <P style={{ marginTop: 8, color: "rgba(255,255,255,0.5)" }}>{idx + 1} of {block.exercises.length} · {block.title}</P>
-          <CultButton label="Next exercise" icon="chevron-forward" variant="white" style={{ marginTop: 24 }} onPress={() => setCur(next.id)} />
-        </View>
-      </ScrollView>
+          <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 36, lineHeight: 40, fontWeight: "600", letterSpacing: -0.6, marginTop: 12 }}>{exercise.name}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: "#fff", fontSize: 16, lineHeight: 22, marginTop: 6, minHeight: 44 }}>{say}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8, marginBottom: 16 }}>
+            {exercise.muscles.map((x) => <View key={x} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.18)" }}><Text style={{ color: "#fff", fontSize: 13, fontWeight: "500" }}>{MUSCLE_LABEL[x]}</Text></View>)}
+          </View>
+          <View style={{ gap: 10 }}>
+            <GlassSlider label="Weight" value={weight} min={0} max={150} step={2.5} text={weight ? `${weight} kg` : "Body weight"} onChange={setKg} />
+            <GlassSlider label={timed ? "Seconds" : "Reps"} value={reps} min={timed ? 10 : 1} max={timed ? 120 : 30} step={timed ? 5 : 1} text={timed ? `${reps} s` : String(reps)} onChange={setReps} />
+          </View>
+          {before && before.date !== today() ? <Text style={{ color: "#fff", fontSize: 13.5, marginTop: 10 }}>Last time: {before.kg ? `${before.kg} kg` : "body weight"}, {before.reps} {timed ? "seconds" : "reps"}</Text> : null}
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 18, marginTop: 20 }}>
+            {round("play-skip-back", "Exercise before", onPrev)}
+            {round(rest ? "play" : all ? "arrow-forward" : "checkmark", rest ? "Skip the rest" : all ? (last ? "Finish" : "Next exercise") : "Set done", finish, true)}
+            {round("play-skip-forward", last ? "Finish" : "Next exercise", onNext)}
+          </View>
+        </ScrollView>
+      </OnPhoto>
     </View>
   );
 }

@@ -1,7 +1,9 @@
-import { colors, radius, spacing } from "@f7/content";
+import { colors, radius as base, spacing } from "@f7/content";
 import { Platform } from "react-native";
 
-export { colors, radius, spacing };
+/** Rounder than the website: 24 on every card. */
+export const radius = { ...base, lg: 24 } as const;
+export { colors, spacing };
 
 export const font = {
   /**
@@ -19,20 +21,20 @@ export const font = {
 };
 
 export const type = {
-  hero: { fontSize: 36, lineHeight: 40, letterSpacing: -0.8 },
-  h1: { fontSize: 28, lineHeight: 33, letterSpacing: -0.6 },
-  h2: { fontSize: 22, lineHeight: 27, letterSpacing: -0.4 },
+  hero: { fontSize: 38, lineHeight: 42, letterSpacing: -0.8 },
+  h1: { fontSize: 30, lineHeight: 35, letterSpacing: -0.5 },
+  h2: { fontSize: 23, lineHeight: 28, letterSpacing: -0.3 },
   title: { fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
-  body: { fontSize: 15, lineHeight: 22 },
-  small: { fontSize: 13, lineHeight: 18 },
-  micro: { fontSize: 12, lineHeight: 16, letterSpacing: 0 },
+  body: { fontSize: 15.5, lineHeight: 22 },
+  small: { fontSize: 14, lineHeight: 19 },
+  micro: { fontSize: 13, lineHeight: 17, letterSpacing: 0 },
 } as const;
 
 export const shadow = {
   /** Primary button lift — neutral, not a coloured glow */
   lime: {
-    shadowColor: "#000",
-    shadowOpacity: 0.18,
+    shadowColor: "#ff6d10",
+    shadowOpacity: 0.26,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
     elevation: 5,

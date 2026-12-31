@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
+import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { brand, faqs, trainers, transformCopy, wa } from "@f7/content";
-import { useColors } from "@/theme/ThemeProvider";
+import { OnPhoto, useColors } from "@/theme/ThemeProvider";
 import { CultButton, H, Label, NavyPage, P, Pane, Segmented, T } from "@/components/cult";
 import { PressScale } from "@/components/motion";
 import { TodayTile } from "@/components/TodayTile";
@@ -38,10 +39,10 @@ export default function Transform() {
 
   const header = (
     <View style={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 48 }}>
-        <H size={20}>Weight Loss</H>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 56 }}>
+        <H size={27}>Weight loss</H>
         <Pressable onPress={talk} accessibilityRole="button" accessibilityLabel="Talk to us on WhatsApp" hitSlop={10} style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={{ color: colors.white, fontWeight: "800", fontSize: 12, letterSpacing: 1 }}>TALK TO US</Text>
+          <Text style={{ color: colors.white, fontWeight: "600", fontSize: 15 }}>Talk to us</Text>
         </Pressable>
       </View>
       <Segmented<Tab> items={transformCopy.tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />
@@ -52,22 +53,13 @@ export default function Transform() {
     <View style={{ flex: 1 }}>
       <NavyPage header={header} contentStyle={{ paddingBottom: insets.bottom + 170 }}>
         {/* ---------- hero ---------- */}
-        <View style={{ height: 400 }}>
-          <Image source={heroPhoto} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
-          <LinearGradient pointerEvents="none" colors={["rgba(9,12,28,0.1)", "rgba(9,12,28,0.35)", colors.black]} locations={[0, 0.55, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
-          <View style={{ position: "absolute", right: 16, top: 40, alignItems: "flex-end" }}>
-            <Text style={{ color: colors.gold, fontSize: 44, lineHeight: 44, fontWeight: "900", letterSpacing: -1, fontStyle: "italic" }}>PRICE</Text>
-            <Text style={{ color: "#fff", fontSize: 44, lineHeight: 44, fontWeight: "900", letterSpacing: -1, fontStyle: "italic" }}>DROP</Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
-              <View style={{ width: 22, height: 1, backgroundColor: "#fff" }} />
-              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800", letterSpacing: 3 }}>SALE</Text>
-              <View style={{ width: 22, height: 1, backgroundColor: "#fff" }} />
-            </View>
-          </View>
+        <View style={{ height: 400, marginHorizontal: 16, marginTop: 4, borderRadius: 34, overflow: "hidden" }}>
+          <Image source={heroPhoto} style={{ width: "100%", height: "100%" }} resizeMode="cover" contentPosition="top" accessibilityIgnoresInvertColors />
+          <LinearGradient pointerEvents="none" colors={["rgba(16,14,12,0.1)", "rgba(16,14,12,0.35)", "rgba(16,14,12,0.86)"]} locations={[0, 0.55, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           <View style={{ position: "absolute", left: 16, right: 16, bottom: 16, alignItems: "center" }}>
             <P style={{ color: "rgba(255,255,255,0.8)" }}>{heroSub}</P>
             <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", textAlign: "center", marginTop: 8 }}>
-              ₹800 <Text style={{ fontWeight: "900" }}>gift card</Text>
+              ₹800 <Text style={{ fontWeight: "600" }}>gift card</Text>
               {"\n"}+ FREE 1-Month Extension
             </Text>
             <GhostSmall label={`Explore ${brand.name} Transform Plus`} icon="sparkles-outline" onPress={() => router.push("/membership")} style={{ marginTop: 16 }} />
@@ -76,7 +68,7 @@ export default function Transform() {
 
         {/* ---------- what you get ---------- */}
         <View style={{ paddingHorizontal: 16, marginTop: GAP }}>
-          <Label style={{ textAlign: "center", color: colors.white, fontSize: 13 }}>What you get</Label>
+          <H size={20}>What you get</H>
           <View style={{ gap: 10, marginTop: 16 }}>
             {transformCopy.whatYouGet.map((x, i) => (
               <Pane key={x.title} onPress={talk} accessibilityLabel={`${x.title}. ${x.sub}`} style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -101,15 +93,17 @@ export default function Transform() {
         {/* ---------- coach ---------- */}
         <View style={{ paddingHorizontal: 16, marginTop: GAP - 12 }}>
           <H size={20} style={{ marginBottom: 12 }}>Your coach</H>
-          <PressScale onPress={talk} scale={0.985} accessibilityRole="button" accessibilityLabel={`${coach.name}, ${coach.role}`} style={{ borderRadius: 14, overflow: "hidden", height: 300, backgroundColor: colors.surface2 }}>
-            <Image source={classPhoto("personal")} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
-            <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(6,8,20,0.92)"]} locations={[0.3, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <PressScale onPress={talk} scale={0.985} accessibilityRole="button" accessibilityLabel={`${coach.name}, ${coach.role}`} style={{ borderRadius: 22, overflow: "hidden", height: 300, backgroundColor: colors.surface2 }}>
+            <Image source={classPhoto("personal")} style={{ width: "100%", height: "100%" }} resizeMode="cover" contentPosition="top" accessibilityIgnoresInvertColors />
+            <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(16,12,10,0.92)"]} locations={[0.3, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+            <OnPhoto>
             <View style={{ position: "absolute", left: 16, right: 16, bottom: 16 }}>
-              <Label color={colors.gold}>{coach.role} · {coach.experienceYears}+ yrs</Label>
-              <Text style={{ color: "#fff", fontSize: 24, fontWeight: "900", letterSpacing: 1.5, textTransform: "uppercase", marginTop: 4 }}>{coach.name}</Text>
+              <Label color="#ffc766">{coach.role} · {coach.experienceYears}+ yrs</Label>
+              <Text style={{ color: "#fff", fontSize: 24, fontWeight: "600", marginTop: 4 }}>{coach.name}</Text>
               <P style={{ color: "rgba(255,255,255,0.8)", marginTop: 4 }} numberOfLines={2}>{coach.bio}</P>
               <P style={{ color: "rgba(255,255,255,0.7)", marginTop: 4 }}>{coach.specialities.join(" • ")}</P>
             </View>
+            </OnPhoto>
           </PressScale>
         </View>
 
@@ -118,7 +112,7 @@ export default function Transform() {
           <Pane onPress={() => router.push("/membership")} accessibilityLabel={`Starting at ${transformCopy.priceFrom}`} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View>
               <P>Starting at</P>
-              <Text style={{ color: "#fff", fontSize: 24, fontWeight: "900" }}>{transformCopy.priceFrom.split(" ")[0]}<Text style={{ fontSize: 13, fontWeight: "600" }}> / month</Text></Text>
+              <Text style={{ color: colors.white, fontSize: 24, fontWeight: "600" }}>{transformCopy.priceFrom.split(" ")[0]}<Text style={{ fontSize: 13, fontWeight: "600" }}> / month</Text></Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.white} />
           </Pane>
