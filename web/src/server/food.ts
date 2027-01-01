@@ -1,5 +1,5 @@
 import "server-only";
-import { matchFood, macrosFor, type MealSlot, type FoodSource } from "@f7/content";
+import { matchFood, macrosFor, warmFoodSearch, type MealSlot, type FoodSource } from "@f7/content";
 
 /**
  * Shared plumbing for /api/food/parse and /api/food/photo:
@@ -113,6 +113,7 @@ export function sanitise(items: unknown, source: "model" | "photo"): FoodItem[] 
     let estimate: boolean | undefined;
     let src: FoodSource = source;
 
+    warmFoodSearch(); // typing slips are matched by the search index
     const m = matchFood(name);
     if (m && m.kind === "food" && m.food && m.score >= 0.9) {
       const mac = macrosFor(m.food, grams);

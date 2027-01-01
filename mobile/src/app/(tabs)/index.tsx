@@ -80,7 +80,9 @@ export default function Home() {
     { id: "steps", name: "Steps", value: fmt(steps), part: steps / 8000, colors: PETAL.cyan, onPress: () => router.push("/food") },
     { id: "sleep", name: "Sleep", value: slept ? `${Math.floor(slept / 60)} h${slept % 60 ? ` ${slept % 60}` : ""}` : "Log it", part: slept / 480, colors: PETAL.violet, onPress: () => router.push("/food/sleep") },
   ];
-  const nextClass = classesNext[0];
+  // a class booked for earlier today has already happened
+  const clock = `${String(hour).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`;
+  const nextClass = classesNext.find((b) => b.date > t0 || (b.date === t0 && b.time >= clock));
   const nextMeal = hour < 11 ? "breakfast" : hour < 16 ? "lunch" : hour < 19 ? "evening-snack" : "dinner";
   const mealWord = { breakfast: "breakfast", lunch: "lunch", "evening-snack": "evening snack", dinner: "dinner" }[nextMeal];
   const mealDone = (day.byMeal as Record<string, unknown[]>)[nextMeal]?.length > 0;

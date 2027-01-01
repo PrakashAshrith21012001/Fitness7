@@ -124,7 +124,7 @@ eq("workout goal 73 kg ≈ 290", workoutGoalKcal(73), 290);
 /* recipes */
 const mb = recipeNutrition(RECIPES.find((r) => r.id === "masale-bhat")!, fibrePer100)!;
 eq("masala bhat per 100 g from table", mb.per100.kcal, FOOD_BY_ID["masale-bhat"].per100.kcal);
-eq("search recipes by ingredient", searchRecipes("ragi").map((r) => r.id).sort(), ["ragi-dosa", "ragi-kanji"]);
+ok("search recipes by ingredient", ["ragi-dosa", "ragi-kanji"].every((id) => searchRecipes("ragi").some((r) => r.id === id)));
 ok("similar recipes same category first", similarRecipes(RECIPES[0]).slice(0, 2).every((r) => r.category === RECIPES[0].category));
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -330,7 +330,7 @@ export default function TrackerHome() {
           ["camera-outline", "Snap a plate", "/food/snap"],
           ["create-outline", "Describe a meal", "/food/add"],
           ["analytics-outline", "Today's insights", `/food/insights${q}`],
-          ["book-outline", "Healthy recipes", "/food/recipes"],
+          ["book-outline", "Recipes", "/food/recipes"],
           ["bookmark-outline", "My meals", "/food/meals"],
           ["settings-outline", "Tracker setup", "/food/setup"],
         ] as const).map(([icon, l, p]) => (

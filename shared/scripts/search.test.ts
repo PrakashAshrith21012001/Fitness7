@@ -21,7 +21,7 @@ const cases: [string, string][] = [
   ["chicken breast", "chicken-breast"], ["whey", "whey"], ["protein shake", "protein-shake"], ["oats", "oats"], ["peanut butter", "peanut-butter"],
   ["jalebi", "jalebi"], ["gulab jamun", "gulab-jamun"], ["kulfi", "kulfi"], ["mysore pak", "mysore-pak"], ["jigarthanda", "madurai-jigarthanda"],
   ["idli sambar", "idli-sambar"], ["rajma chawal", "rajma-chawal"], ["meals", "rice-sambar-plate"], ["biryani raita", "~"],
-  ["kuzhambu", "~kuzhambu"], ["kulambu", "~kuzhambu"], ["vatha kulambu", "sundakkai-vathal-kuzhambu"], ["meen kulambu", "~fish"], ["nethili fry", "nethili-fry"],
+  ["kuzhambu", "~kuzhambu"], ["kulambu", "~kuzhambu"], ["vatha kulambu", "vatha-kuzhambu"], ["meen kulambu", "~fish"], ["nethili fry", "nethili-fry"],
   ["ragi", "~ragi"], ["kambu koozh", "kambu-koozh"], ["pongal", "pongal"], ["ven pongal", "pongal"], ["sakkarai pongal", "sakkarai-pongal"],
   ["puttu", "puttu"], ["appam", "appam"], ["idiyappam", "idiyappam"], ["kerala parotta", "~kerala"], ["beef fry", "~beef"],
   ["2 idli", "idli"], ["idli 3", "idli"], ["half plate biryani", "chicken-biryani"], ["150g chicken breast", "chicken-breast"],
@@ -32,7 +32,7 @@ const cases: [string, string][] = [
   ["lassi", "lassi"], ["mango lassi", "mango-lassi-glass"], ["butter chicken", "butter-chicken"], ["dal makhani", "dal-makhani"], ["pav bhaji", "pav-bhaji"], ["misal", "~misal"],
   ["kothu", "~kothu"], ["kari dosa", "~kari-dosa"], ["nattu kozhi", "~nattu"], ["pallipalayam", "~pallipalayam"], ["kozhukattai", "~kozhukattai"], ["thatte idli", "~thatte"],
   ["sundal", "sundal"], ["murukku", "murukku"], ["badam milk", "badam-milk"], ["rose milk", "juice-rose-milk"], ["nungu", "~nungu"], ["sabja", "sabja-seeds"],
-  ["green tea", "black-tea"], ["black coffee", "black-coffee"], ["cold coffee", "chocolate-shake"], ["oats with milk", "oats"], ["overnight oats", "~overnight"], ["muesli", "~muesli"],
+  ["green tea", "green-tea"], ["black coffee", "black-coffee"], ["cold coffee", "cold-coffee"], ["oats with milk", "oats"], ["overnight oats", "~overnight"], ["muesli", "~muesli"],
   ["egg white omelette", "egg-white-omelette"], ["2 eggs", "egg"], ["3 boiled eggs", "egg"], ["1 cup rice", "rice"], ["200 ml milk", "milk"], ["1 scoop whey", "whey"],
 ];
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { parseLocal, slotForHour, type MealSlot } from "@f7/content";
+import { parseLocal, slotForHour, warmFoodSearch, type MealSlot } from "@f7/content";
 import { userFromRequest } from "@/server/supabase";
 import { LIMITS, LIMIT_MESSAGE, bump, usedToday } from "@/server/food-limits";
 import { LOG_ITEMS_TOOL, textSystem } from "@/server/food-prompts";
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
   const hour = typeof body.memberContext?.hour === "number" ? body.memberContext.hour : new Date().getUTCHours() + 5.5;
   const defaultSlot: MealSlot = slotForHour(Math.floor(hour) % 24);
 
+  warmFoodSearch(); // so typing slips ("biriyani", "chiken") are read too
   const local = parseLocal(text);
   const items: FoodItem[] = local.items.map((i) => ({ ...i, source: "table" as const }));
   let mealSlot: MealSlot = local.mealSlot ?? defaultSlot;

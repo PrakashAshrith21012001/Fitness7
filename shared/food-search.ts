@@ -17,7 +17,7 @@
  *     always stays above a fuzzy guess, whatever the history says.
  *  5. "Did you mean …" when nothing matches well.
  *
- * Runs on the phone in a few milliseconds over ~2,000 foods; no network.
+ * Runs on the phone in a few milliseconds over ~3,300 foods; no network.
  */
 import { COMBOS, FOODS, FOOD_BY_ID, STOP, UNITS, readQuantity, registerFuzzy, tokens, type Combo, type Food, type FoodCategory, type Unit } from "./foods";
 import type { MealSlot } from "./supabase-types";
@@ -403,7 +403,36 @@ const EVERYDAY: Record<string, string> = {
 /** "Toor dal, raw", "Basmati rice, uncooked" — ingredients rank under dishes unless you ask for raw. */
 const RAW = /\braw\b|\buncooked\b/i;
 
+let exactNames: Map<string, string> | null = null;
+const plainName = (s: string) => s.toLowerCase().replace(/[^a-z0-9%.]+/g, " ").trim();
+
+/** The food whose name, or other name, is exactly this text. */
+export function foodNamed(text: string): Food | undefined {
+  if (!exactNames) {
+    exactNames = new Map();
+    for (const f of FOODS) for (const a of [f.name, ...f.aliases]) if (!exactNames.has(plainName(a))) exactNames.set(plainName(a), f.id);
+  }
+  return FOOD_BY_ID[exactNames.get(plainName(text)) ?? ""];
+}
+
+/**
+ * Whatever a member types, a food with exactly that name is on the list, even
+ * when a word in it could also be a number, a measure or a filter ("7 cup
+ * cake", "cup corn", "green gram", "veg curry").
+ */
 export function searchFood(query: string, opts: SearchOptions = {}): SearchResult {
+  const res = searchWords(query, opts);
+  const name = plainName(query);
+  const food = foodNamed(query);
+  if (!food || res.hits.some((h) => h.id === food.id) || (opts.veg !== undefined && food.veg !== opts.veg)) return res;
+  const hit: SearchHit = { kind: "food", id: food.id, food, text: 1.17, score: 1.2, via: "exact", matched: food.name };
+  // a raw ingredient or a one-word nickname joins the list; a dish by its full name leads it
+  const lead = name.includes(" ") || !res.hits.length;
+  const hits = lead ? [hit, ...res.hits] : [...res.hits.slice(0, 3), hit, ...res.hits.slice(3)];
+  return { ...res, hits: hits.slice(0, opts.limit ?? 12), ...(lead ? { qty: null, unit: null, unitWord: null, intent: undefined, didYouMean: undefined } : {}) };
+}
+
+function searchWords(query: string, opts: SearchOptions = {}): SearchResult {
   const { docs, keys, vocab } = build();
   const limit = opts.limit ?? 12;
   const raw = query.toLowerCase();
@@ -533,5 +562,6 @@ export const UNIT_WORDS = Object.keys(UNITS);
 
 /** Build the index ahead of the first keystroke (Add screen calls this on open). */
 export function warmFoodSearch() {
+  registerFuzzy(bestFuzzy); // a bundler may have dropped the line above with the unused parts of this package
   build();
 }

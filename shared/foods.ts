@@ -16,6 +16,7 @@
  */
 
 import { EXTRA_COMBOS, EXTRA_ROWS } from "./food-data";
+import { rows as MORE_ROWS, MORE_NONVEG, MORE_TAKES } from "./food-data/more";
 
 export type FoodCategory =
   | "breakfast"
@@ -411,7 +412,11 @@ const BASE: Row[] = [
 /** "Brown rice (cooked)" → "brown rice"; single words are left to explicit aliases so "chicken" never silently means one dish. */
 function autoAlias(name: string): string[] {
   const stripped = name.replace(/\s*\(.*?\)/g, "").replace(/\s*\/.*$/, "").trim().toLowerCase();
-  return stripped.split(" ").length >= 2 ? [stripped] : [];
+  // "Kudal kuzhambu (goat intestine)" is also found by all its words together
+  const whole = name.toLowerCase().replace(/[^a-z0-9%.]+/g, " ").trim();
+  const out = stripped.split(" ").length >= 2 ? [stripped] : [];
+  if (/[(/]/.test(name) && whole !== stripped) out.push(whole);
+  return out;
 }
 
 /** A bare word that could mean several dishes: pick the everyday one, but flag it. */
@@ -426,15 +431,28 @@ const R: Row[] = (() => {
     seen.add(r[0]);
     out.push(r);
   }
+  // One name, one dish. A dish from the second wave owns its own name; any other name it shares stays with the older row.
+  const key = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  const late = new Set(MORE_ROWS);
+  const names = new Set<string>(MORE_TAKES);
+  for (const r of MORE_ROWS) names.add(key(r[1]));
+  const taken = new Set<string>();
+  for (const r of out) {
+    if (late.has(r)) continue;
+    r[9] = r[9].filter((a) => !names.has(key(a)));
+    taken.add(key(r[1]));
+    for (const a of r[9]) taken.add(key(a));
+  }
+  for (const r of out) if (late.has(r)) r[9] = r[9].filter((a) => !taken.has(key(a)) && (taken.add(key(a)), true));
   return out;
 })();
 
 const BASE_IDS = new Set(BASE.map((r) => r[0]));
 const NONVEG_WORD = /\b(chicken|mutton|lamb|goat|fish|prawn|shrimp|crab|squid|egg|eggs|omelette|beef|pork|keema|kheema|nethili|meen|kozhi|murgh|anda|liver|bacon|ham|salami|sausage|pepperoni|tuna|salmon|seer|pomfret|sardine|mackerel|anchovy|lobster|oyster|clam|mussel|duck|turkey|quail|kaadai|nandu|eral|era|chemmeen|kheema|haleem|nihari|paya|bheja|kebab|tikka|tandoori chicken|biryani chicken|shawarma)(s|es)?\b/i;
-const VEG_OVERRIDE = /\b(veg|paneer|soya|tofu|mushroom|gobi|aloo|chana|rajma|dal|egg-?less|eggless|vegan|jackfruit)\b/i;
+const VEG_OVERRIDE = /\b(goat (?:cheese|milk)|veg|paneer|soya|tofu|mushroom|gobi|aloo|chana|rajma|dal|egg-?less|eggless|vegan|jackfruit|hara bhara)\b/i;
 
 function isVeg(id: string, name: string, category: FoodCategory): boolean {
-  if (category === "nonveg" || category === "egg") return false;
+  if (category === "nonveg" || category === "egg" || MORE_NONVEG.has(id)) return false;
   const text = `${id.replace(/-/g, " ")} ${name}`;
   if (NONVEG_WORD.test(text) && !(VEG_OVERRIDE.test(text) && !/\b(chicken|mutton|fish|prawn|egg)\b/i.test(text))) return false;
   return true;
@@ -491,10 +509,10 @@ const MOVE: Record<string, string> = {
   "groundnut oil": "groundnut-oil", "peanut oil": "groundnut-oil", "kadalai ennai": "groundnut-oil", "gingelly oil": "gingelly-oil", "sesame oil": "gingelly-oil", "nallennai": "gingelly-oil",
   "coconut oil": "coconut-oil", "thengai ennai": "coconut-oil", "sunflower oil": "sunflower-oil", "olive oil": "olive-oil",
   // base clean-ups
-  "chilli chicken": "chilli-chicken-dry", pongal: "pongal", subway: "sub-chicken-tikka", "subway chicken": "sub-chicken-tikka", "cold coffee": "chocolate-shake", "gobi manchurian": "manchurian", "veg manchurian": "manchurian",
+  "chilli chicken": "chilli-chicken-dry", pongal: "pongal", subway: "sub-chicken-tikka", "subway chicken": "sub-chicken-tikka", "gobi manchurian": "manchurian", "veg manchurian": "manchurian",
   "poori masala": "poori-masala", kichdi: "khichdi", "cabbage poriyal": "cabbage-poriyal", "beans poriyal": "beans-poriyal", "beetroot poriyal": "beetroot-poriyal",
-  "chicken salna": "chicken-curry", "lime water": "lime-water", "oats with milk": "oats", "oats milk": "oats", "oats kanji": "oats", "chicken tikka": "chicken-tikka",
-  "white sauce pasta": "penne-alfredo", "alfredo pasta": "penne-alfredo", "red sauce pasta": "penne-arrabbiata", "arrabiata pasta": "penne-arrabbiata",
+  "lime water": "lime-water", "oats with milk": "oats", "oats milk": "oats", "chicken tikka": "chicken-tikka",
+  "alfredo pasta": "penne-alfredo", "arrabiata pasta": "penne-arrabbiata",
   "mac and cheese": "mac-cheese-baked", "mushroom soup": "cream-of-mushroom-soup", "tomato soup": "cream-of-tomato-soup", "club sandwich": "veg-club-sandwich",
 };
 /** A bare generic word on a specific row ("chicken" on chicken lasagna) — only the everyday food keeps it. */

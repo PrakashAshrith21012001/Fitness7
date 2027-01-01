@@ -247,7 +247,7 @@ export default function DietDay() {
       <HMSheet open={more} onClose={() => setMore(false)} title="More">
         <MenuRow icon="analytics-outline" label="Today's insights" onPress={() => { setMore(false); router.push(`/food/insights${q}` as never); }} />
         <MenuRow icon="bookmark-outline" label="My meals" onPress={() => { setMore(false); router.push(`/food/meals${q}` as never); }} />
-        <MenuRow icon="book-outline" label="Healthy recipes" onPress={() => { setMore(false); router.push("/food/recipes"); }} />
+        <MenuRow icon="book-outline" label="Recipes" onPress={() => { setMore(false); router.push("/food/recipes"); }} />
         <MenuRow icon="create-outline" label="Describe a meal in words" onPress={() => { setMore(false); router.push(`/food/add${dq ? `?${dq.slice(1)}` : ""}` as never); }} />
         <MenuRow icon="settings-outline" label="Tracker setup" onPress={() => { setMore(false); router.push("/food/setup"); }} />
       </HMSheet>

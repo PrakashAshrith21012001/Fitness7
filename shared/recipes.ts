@@ -4,20 +4,37 @@
  * Nutrition per 100 g comes from the matching cooked dish in the food table
  * (`foodId`), so a recipe and the food you log from it always agree. Method
  * and ingredients are written for a home kitchen in Tamil Nadu: oil kept to
- * a teaspoon or two per serving, no ready-mix powders.
+ * a teaspoon or two per serving, no ready-mix powders. The first recipes are
+ * written out below; the rest are one line each in recipe-data/.
  */
 import { FOOD_BY_ID, macrosFor, type Food } from "./foods";
+import { searchFood } from "./food-search";
+import { BREAKFAST, KUZHAMBU, SABZI_SOUTH } from "./recipe-data/south";
+import { RICE, ROTI } from "./recipe-data/rice";
+import { CHICKEN, EGG, FISH, MUTTON } from "./recipe-data/nonveg";
+import { CHUTNEY, JUICE, PROTEIN, SABZI_NORTH, SALAD, SNACK, SOUP, SWEET } from "./recipe-data/veg";
 
-export type RecipeCategory = "sabzi" | "roti" | "rice" | "salad" | "juice" | "breakfast" | "protein";
+export type RecipeCategory =
+  | "breakfast" | "kuzhambu" | "sabzi" | "rice" | "roti" | "chicken" | "mutton" | "fish" | "egg"
+  | "protein" | "snack" | "soup" | "salad" | "chutney" | "sweet" | "juice";
 
 export const RECIPE_CATEGORIES: { id: RecipeCategory; label: string; tint: string; photo?: string }[] = [
-  { id: "sabzi", label: "Sabzis, Dals and Curries", tint: "#c2410c" },
+  { id: "breakfast", label: "Breakfast & Tiffin", tint: "#7c3aed", photo: "recipe-ragi-dosa" },
+  { id: "kuzhambu", label: "Kuzhambu, Sambar & Rasam", tint: "#b45309" },
+  { id: "sabzi", label: "Poriyal, Kootu, Dal & Curries", tint: "#c2410c" },
+  { id: "rice", label: "Rice, Biryani & Millets", tint: "#0f766e" },
   { id: "roti", label: "Rotis & Parathas", tint: "#a16207" },
-  { id: "rice", label: "Rice Based Dishes", tint: "#0f766e" },
-  { id: "salad", label: "Salads", tint: "#4d7c0f" },
-  { id: "juice", label: "Fruits and Juices", tint: "#be185d" },
-  { id: "breakfast", label: "South Indian Breakfast", tint: "#7c3aed", photo: "recipe-ragi-dosa" },
-  { id: "protein", label: "High Protein", tint: "#1d4ed8" },
+  { id: "chicken", label: "Chicken", tint: "#b91c1c" },
+  { id: "mutton", label: "Mutton", tint: "#7f1d1d" },
+  { id: "fish", label: "Fish & Seafood", tint: "#0369a1" },
+  { id: "egg", label: "Egg", tint: "#ca8a04" },
+  { id: "protein", label: "High Protein & Gym Meals", tint: "#1d4ed8" },
+  { id: "snack", label: "Snacks & Evening Tiffin", tint: "#9a3412" },
+  { id: "soup", label: "Soups", tint: "#be123c" },
+  { id: "salad", label: "Salads & Raitas", tint: "#4d7c0f" },
+  { id: "chutney", label: "Chutneys, Podis & Pickles", tint: "#15803d" },
+  { id: "sweet", label: "Sweets & Payasam", tint: "#a21caf" },
+  { id: "juice", label: "Juices, Smoothies & Drinks", tint: "#be185d" },
 ];
 
 export type HealthyRecipe = {
@@ -36,7 +53,7 @@ export type HealthyRecipe = {
   photo?: string;
 };
 
-export const RECIPES: HealthyRecipe[] = [
+const WRITTEN: HealthyRecipe[] = [
   // Rice
   { id: "masale-bhat", name: "Masala Bhat", category: "rice", foodId: "masale-bhat", minutes: 25, serves: 3, servingG: 200, ingredients: ["1 cup rice (washed, soaked 15 min)", "1 cup mixed vegetables — beans, carrot, peas, brinjal", "1 onion, sliced", "2 tsp goda masala", "1 tsp oil", "½ tsp mustard, ½ tsp cumin, a pinch of hing", "Curry leaves, coriander, salt", "2 cups water"], steps: ["Heat oil, add mustard and cumin. When they splutter, add hing, curry leaves and onion; cook till soft.", "Add the vegetables and goda masala; stir 2 minutes.", "Add rice, salt and water. Bring to a boil, cover and cook on low for 12 minutes (or 2 whistles).", "Rest 5 minutes, fluff, finish with coriander."] },
   { id: "matar-pulao", name: "Peas Corn Pulao", category: "rice", foodId: "matar-pulao", minutes: 30, serves: 3, servingG: 180, ingredients: ["1 cup basmati rice, soaked 20 min", "½ cup green peas", "½ cup sweet corn", "1 onion, sliced", "1 bay leaf, 2 cloves, 1 small cinnamon", "1 tsp ghee", "Salt, 1¾ cups water"], steps: ["Warm ghee, add the whole spices and onion; cook till golden.", "Add peas and corn, then the drained rice; stir gently for a minute.", "Add water and salt, cover and cook on low 12 minutes.", "Rest covered 5 minutes before serving."] },
@@ -75,9 +92,25 @@ export const RECIPES: HealthyRecipe[] = [
   { id: "chicken-breast", name: "Pepper Grilled Chicken", category: "protein", foodId: "chicken-breast", minutes: 25, serves: 2, servingG: 150, ingredients: ["2 chicken breasts", "1 tsp crushed pepper, ginger-garlic paste, lemon, salt", "1 tsp oil"], steps: ["Marinate 15 minutes.", "Grill or pan-sear 6–7 minutes a side till cooked through; rest 3 minutes."] },
 ];
 
+/** One line of recipe-data → a recipe. The food's own id is the recipe's id. */
+function read(category: RecipeCategory, text: string): HealthyRecipe[] {
+  const split = (s: string, by: string) => s.split(by).map((x) => x.trim()).filter(Boolean);
+  return split(text, "\n").map((line) => {
+    const [foodId, name, minutes, serves, servingG, ingredients, steps] = line.split("|").map((x) => x.trim());
+    return { id: foodId, name, category, foodId, minutes: Number(minutes), serves: Number(serves), servingG: Number(servingG), ingredients: split(ingredients, ";"), steps: split(steps, "/") };
+  });
+}
+
+export const RECIPES: HealthyRecipe[] = [
+  ...WRITTEN,
+  ...read("breakfast", BREAKFAST), ...read("kuzhambu", KUZHAMBU), ...read("sabzi", SABZI_SOUTH), ...read("sabzi", SABZI_NORTH),
+  ...read("rice", RICE), ...read("roti", ROTI), ...read("chicken", CHICKEN), ...read("mutton", MUTTON), ...read("fish", FISH), ...read("egg", EGG),
+  ...read("protein", PROTEIN), ...read("snack", SNACK), ...read("soup", SOUP), ...read("salad", SALAD), ...read("chutney", CHUTNEY), ...read("sweet", SWEET), ...read("juice", JUICE),
+];
+
 export const RECIPE_BY_ID: Record<string, HealthyRecipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
-export type RecipeNutrition = { per100: { kcal: number; protein: number; fats: number; carbs: number; fibre: number }; perServing: { kcal: number; grams: number } };
+export type RecipeNutrition = { per100: { kcal: number; protein: number; fats: number; carbs: number; fibre: number }; perServing: { kcal: number; protein: number; grams: number } };
 
 export function recipeFood(r: HealthyRecipe): Food | undefined {
   return FOOD_BY_ID[r.foodId];
@@ -90,7 +123,7 @@ export function recipeNutrition(r: HealthyRecipe, fibrePer100: (f: Food) => numb
   const s = macrosFor(f, r.servingG);
   return {
     per100: { kcal: f.per100.kcal, protein: f.per100.protein, fats: f.per100.fat, carbs: f.per100.carbs, fibre: fibrePer100(f) },
-    perServing: { kcal: s.kcal, grams: r.servingG },
+    perServing: { kcal: s.kcal, protein: Math.round(s.proteinG), grams: r.servingG },
   };
 }
 
@@ -98,16 +131,62 @@ export function recipesIn(cat: RecipeCategory): HealthyRecipe[] {
   return RECIPES.filter((r) => r.category === cat);
 }
 
-export function searchRecipes(q: string): HealthyRecipe[] {
-  const k = q.trim().toLowerCase();
-  if (!k) return RECIPES;
-  return RECIPES.filter((r) => r.name.toLowerCase().includes(k) || r.ingredients.some((i) => i.toLowerCase().includes(k)));
+export type RecipeDiet = "veg" | "egg" | "nonveg";
+const NONVEG_CAT: RecipeCategory[] = ["chicken", "mutton", "fish"];
+
+export function recipeDiet(r: HealthyRecipe): RecipeDiet {
+  if (NONVEG_CAT.includes(r.category)) return "nonveg";
+  const all = `${r.name} ${r.ingredients.join(" ")}`.toLowerCase();
+  if (/\b(chicken|mutton|fish|tuna|prawns?|nethili|crab)\b/.test(all)) return "nonveg";
+  return /\beggs?\b/.test(all) ? "egg" : "veg";
 }
 
-/** Same category first, then anything else with similar calories. */
+/** Quick filters above the recipe list. Protein and calories are for one serving. */
+export const RECIPE_FILTERS: { id: string; label: string; test: (r: HealthyRecipe) => boolean }[] = [
+  { id: "veg", label: "Veg", test: (r) => recipeDiet(r) === "veg" },
+  { id: "egg", label: "Egg", test: (r) => recipeDiet(r) === "egg" },
+  { id: "nonveg", label: "Non-veg", test: (r) => recipeDiet(r) === "nonveg" },
+  { id: "quick", label: "Under 20 min", test: (r) => r.minutes <= 20 },
+  { id: "protein", label: "20 g+ protein", test: (r) => (servingOf(r)?.proteinG ?? 0) >= 20 },
+  { id: "light", label: "Under 250 Cal", test: (r) => (servingOf(r)?.kcal ?? 999) <= 250 },
+];
+
+function servingOf(r: HealthyRecipe) {
+  const f = recipeFood(r);
+  return f ? macrosFor(f, r.servingG) : null;
+}
+
+/** The recipe for a food in the tracker, if we have one. */
+export function recipeForFood(foodId: string): HealthyRecipe | undefined {
+  return RECIPES.find((r) => r.foodId === foodId);
+}
+
+/**
+ * Every word must be in the recipe's name, its food's other names or its
+ * ingredients. Name matches come first, then the dishes the food search finds
+ * (so "kulambu", "biriyani" and typing slips work), then ingredient matches.
+ */
+export function searchRecipes(q: string): HealthyRecipe[] {
+  const words = q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (!words.length) return RECIPES;
+  const has = (text: string) => words.every((w) => text.includes(w));
+  const close = new Map(searchFood(q, { limit: 40, combos: false }).hits.filter((h) => h.text >= 0.8).map((h, i) => [h.id, i]));
+  const rank = (r: HealthyRecipe): number => {
+    if (has(r.name.toLowerCase())) return 0;
+    const near = close.get(r.foodId);
+    if (near !== undefined) return 1 + near / 100;
+    const f = recipeFood(r);
+    if (f && has(`${f.name} ${f.aliases.join(" ")}`.toLowerCase())) return 2;
+    return has(`${r.name} ${r.ingredients.join(" ")}`.toLowerCase()) ? 3 : -1;
+  };
+  return RECIPES.map((r) => ({ r, n: rank(r) })).filter((x) => x.n >= 0).sort((a, b) => a.n - b.n).map((x) => x.r);
+}
+
+/** Same category first, then the same diet, then similar calories. */
 export function similarRecipes(r: HealthyRecipe, n = 6): HealthyRecipe[] {
   const kcal = FOOD_BY_ID[r.foodId]?.per100.kcal ?? 0;
+  const diet = recipeDiet(r);
   return RECIPES.filter((x) => x.id !== r.id)
-    .sort((a, b) => Number(b.category === r.category) - Number(a.category === r.category) || Math.abs((FOOD_BY_ID[a.foodId]?.per100.kcal ?? 0) - kcal) - Math.abs((FOOD_BY_ID[b.foodId]?.per100.kcal ?? 0) - kcal))
+    .sort((a, b) => Number(b.category === r.category) - Number(a.category === r.category) || Number(recipeDiet(b) === diet) - Number(recipeDiet(a) === diet) || Math.abs((FOOD_BY_ID[a.foodId]?.per100.kcal ?? 0) - kcal) - Math.abs((FOOD_BY_ID[b.foodId]?.per100.kcal ?? 0) - kcal))
     .slice(0, n);
 }

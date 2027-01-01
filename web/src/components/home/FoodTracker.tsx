@@ -24,7 +24,7 @@ const FEATURES = [
   { icon: MessageSquareText, title: "Type it like you'd say it", body: "“2 idli, sambar and a filter coffee” becomes three logged items." },
   { icon: Camera, title: "Snap your plate", body: "Take a photo and the app reads what's on it. You confirm, it logs." },
   { icon: PieChart, title: "Five meals, one budget", body: "Breakfast to dinner with your own calorie and protein targets." },
-  { icon: Lightbulb, title: "Insights & 29 recipes", body: "Where the calories came from, healthier swaps and simple recipes." },
+  { icon: Lightbulb, title: "Insights & 500+ recipes", body: "Where the calories came from, healthier swaps and simple recipes." },
   { icon: Scale, title: "Weight, sleep, water, steps", body: "One home screen, with weekly trends your coach can see." },
 ];
 

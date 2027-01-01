@@ -40,7 +40,7 @@ for (const f of FOODS) {
   if (protein + carbs + fat > 101) problems.push(`${f.id}: macros sum ${protein + carbs + fat} g per 100 g`);
   if (!(f.portion.grams > 0)) problems.push(`${f.id}: no portion grams`);
   const calc = 4 * protein + 4 * carbs + 9 * fat;
-  const alcohol = /beer|whisky|wine|rum|vodka|gin|brandy|spirit|cocktail|toddy|feni|liqueur|alcohol/i.test(`${f.id} ${f.name}`);
+  const alcohol = /tequila|champagne|breezer|beer|whisky|wine|rum|vodka|gin|brandy|spirit|cocktail|toddy|feni|liqueur|alcohol/i.test(`${f.id} ${f.name}`);
   if (!alcohol && kcal > 40 && Math.abs(calc - kcal) / kcal > 0.15) warn.push(`${f.id}: kcal ${kcal} vs macros ${Math.round(calc)} (${Math.round(((calc - kcal) / kcal) * 100)}%)`);
 }
 

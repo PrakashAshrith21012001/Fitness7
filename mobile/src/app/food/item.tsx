@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { COMBO_BY_ID, FOOD_BY_ID, MEAL_LABEL, UNITS, fibrePer100, gramsFor, isMealSlot, macrosFor, type Food, type MealSlot } from "@f7/content";
+import { COMBO_BY_ID, FOOD_BY_ID, MEAL_LABEL, UNITS, fibrePer100, gramsFor, isMealSlot, macrosFor, recipeForFood, type Food, type MealSlot } from "@f7/content";
 import { today } from "@/state/session";
 import { useFood, type DraftItem } from "@/state/food";
 import { Btn, Card, Divider, Footer, HMSheet, HT, LockedRows, hm, tap } from "@/components/hm";
@@ -63,6 +63,8 @@ export default function FoodItem() {
   const [picker, setPicker] = useState<null | "qty" | "measure">(null);
   const [times, setTimes] = useState(1);
   const [busy, setBusy] = useState(false);
+
+  const how = food ? recipeForFood(food.id) : undefined;
 
   if (!food && !combo) {
     return (
@@ -207,6 +209,17 @@ export default function FoodItem() {
         <Card padding={14}>
           <LockedRows title="MicroNutrients Breakdown" line="Iron, calcium, vitamins and more are on the way for the Indian food table." rows={5} />
         </Card>
+
+        {how ? (
+          <Pressable onPress={() => { tap(); router.push(`/food/recipe?id=${how.id}` as never); }} accessibilityRole="button" accessibilityLabel={`How to cook ${how.name}, ${how.minutes} minutes`} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 14, borderRadius: 20, backgroundColor: hm.card }}>
+            <Ionicons name="book-outline" size={20} color={hm.ink} />
+            <View style={{ flex: 1 }}>
+              <HT size={14} weight="500">How to cook it</HT>
+              <HT size={12} color={hm.sub} style={{ marginTop: 2 }}>{how.name} · {how.minutes} min</HT>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={hm.faint} />
+          </Pressable>
+        ) : null}
 
         {food ? (
           <HT size={11} color={hm.sub} style={{ marginTop: 16 }}>

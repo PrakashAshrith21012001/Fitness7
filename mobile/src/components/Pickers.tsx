@@ -31,7 +31,7 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             style={{ flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: on ? colors.green : "transparent" }}
           >
-            <Body size="small" style={{ fontWeight: "700", color: on ? colors.onAccent : colors.white }}>
+            <Body size={options.length > 4 ? "micro" : "small"} style={{ fontWeight: "700", textAlign: "center", color: on ? colors.onAccent : colors.white }}>
               {o.label}
             </Body>
           </Pressable>

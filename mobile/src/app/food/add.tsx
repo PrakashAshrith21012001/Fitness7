@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FOOD_BY_ID, FOODS, fmtKcal, searchFood, warmFoodSearch, type Combo, type Food, type MealSlot, type SearchHit } from "@f7/content";
+import { FOOD_BY_ID, FOODS, fmtKcal, foodNamed, searchFood, warmFoodSearch, type Combo, type Food, type MealSlot, type SearchHit } from "@f7/content";
 import { radius, type } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";
 import { useSession, today } from "@/state/session";
@@ -75,7 +75,7 @@ export default function AddFood() {
   }, []);
 
   const query = q.trim();
-  const sentence = query.length >= 2 && looksLikeSentence(query);
+  const sentence = query.length >= 2 && looksLikeSentence(query) && !foodNamed(query); // "7 cup cake" is one dish, not 7 cups
 
   /* ---- budget for this meal ---- */
   const date = today();
