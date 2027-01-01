@@ -72,6 +72,7 @@ function Gate() {
         <Stack.Screen name="trek/dates" options={slide} />
         <Stack.Screen name="class/[id]" options={slide} />
         <Stack.Screen name="booking/[id]" options={slide} />
+        <Stack.Screen name="body" options={{ animation: "fade_from_bottom" }} />
         <Stack.Screen name="exercise/[id]" options={{ presentation: "fullScreenModal", animation: "fade" }} />
         <Stack.Screen name="activities/index" options={slide} />
         <Stack.Screen name="squad/index" options={slide} />

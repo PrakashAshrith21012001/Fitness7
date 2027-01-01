@@ -45,6 +45,8 @@ export type DraftItem = {
   source: FoodSource;
   needsConfirm: boolean;
   estimate?: boolean;
+  /** photo items: where it sits in the picture, 0–1 */
+  at?: { x: number; y: number };
 };
 
 export type ParseResponse = {
@@ -363,13 +365,13 @@ export function FoodProvider({ children }: { children: ReactNode }) {
     [memberId, member?.goal],
   );
 
+  /** No login needed: the number on the profile says whose photo it is, as it does for the check-in QR. */
   const analysePhoto = useCallback(
     async (imageBase64: string, hint?: string): Promise<ParseResponse> => {
-      const canApi = apiConfigured && isConfigured && memberId && !memberId.startsWith("local-");
-      if (!canApi) throw new Error("Photo logging needs an account and a connection. Type the meal instead.");
-      return api<ParseResponse>("/api/food/photo", { body: { imageBase64, hint, hour: new Date().getHours() }, timeoutMs: 50_000 });
+      if (!apiConfigured) throw new Error("Photo reading needs a connection. Type the meal instead.");
+      return api<ParseResponse>("/api/food/photo", { body: { imageBase64, hint, hour: new Date().getHours() }, headers: member?.phone ? { "x-f7-phone": member.phone } : undefined, timeoutMs: 50_000 });
     },
-    [memberId],
+    [member?.phone],
   );
 
   const value = useMemo<Ctx>(

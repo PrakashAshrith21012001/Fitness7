@@ -17,26 +17,31 @@ import { FoodItemRow } from "@/components/FoodItemRow";
 import { Chips } from "@/components/Pickers";
 import { Body, LimeButton } from "@/components/ui";
 import { ScreenHeader } from "@/components/Screen";
-import { WorkingBar } from "@/components/extras";
+import { SnapScan, useCountUp } from "@/components/SnapScan";
+import { api, apiConfigured } from "@/lib/api";
+
+/** In the browser version, only phones and tablets have a camera worth opening. */
+const TOUCH = Platform.OS === "web" && typeof navigator !== "undefined" && navigator.maxTouchPoints > 0;
 
 const FIXTURE_ITEMS: DraftItem[] = [
-  { name: "White rice (cooked)", foodId: "rice", grams: 220, portionLabel: "220 g", kcal: 286, proteinG: 5.9, carbsG: 61.6, fatG: 0.7, confidence: 0.82, source: "photo", needsConfirm: false, estimate: false },
-  { name: "Sambar", foodId: "sambar", grams: 140, portionLabel: "140 ml", kcal: 91, proteinG: 4.2, carbsG: 13.3, fatG: 2.2, confidence: 0.78, source: "photo", needsConfirm: false, estimate: true },
-  { name: "Curd", foodId: "curd", grams: 120, portionLabel: "120 g", kcal: 72, proteinG: 3.7, carbsG: 3.6, fatG: 4.8, confidence: 0.8, source: "photo", needsConfirm: false, estimate: false },
-  { name: "Papad / appalam (fried)", foodId: "papad", grams: 24, portionLabel: "2 × papad", kcal: 101, proteinG: 3.8, carbsG: 10.8, fatG: 4.6, confidence: 0.7, source: "photo", needsConfirm: true, estimate: true },
+  { name: "White rice (cooked)", foodId: "rice", grams: 220, portionLabel: "220 g", kcal: 286, proteinG: 5.9, carbsG: 61.6, fatG: 0.7, confidence: 0.82, source: "photo", needsConfirm: false, estimate: false, at: { x: 0.42, y: 0.5 } },
+  { name: "Sambar", foodId: "sambar", grams: 140, portionLabel: "140 ml", kcal: 91, proteinG: 4.2, carbsG: 13.3, fatG: 2.2, confidence: 0.78, source: "photo", needsConfirm: false, estimate: true, at: { x: 0.7, y: 0.3 } },
+  { name: "Curd", foodId: "curd", grams: 120, portionLabel: "120 g", kcal: 72, proteinG: 3.7, carbsG: 3.6, fatG: 4.8, confidence: 0.8, source: "photo", needsConfirm: false, estimate: false, at: { x: 0.72, y: 0.66 } },
+  { name: "Papad / appalam (fried)", foodId: "papad", grams: 24, portionLabel: "2 × papad", kcal: 101, proteinG: 3.8, carbsG: 10.8, fatG: 4.6, confidence: 0.7, source: "photo", needsConfirm: true, estimate: true, at: { x: 0.25, y: 0.2 } },
 ];
 
 /**
  * Snap it. Camera or gallery → resized on the phone (≤1024 px JPEG) →
- * "Analyse" → the same editable list as Type it, each line with a confidence
- * pill. Nothing is saved until "Looks right — add". The photo itself is never
- * stored anywhere.
+ * read at once by Claude on the gym's server → the same editable list as Type it, each line with a confidence
+ * pill. Nothing is saved until "Looks right — add". The gym's server
+ * passes the photo on to Claude and keeps nothing; a thumbnail stays on the phone.
  */
 export default function SnapFood() {
   const colors = useColors();
   const router = useRouter();
   const { member } = useSession();
   const { analysePhoto, addItems, defaultSlot } = useFood();
+  const params = useLocalSearchParams<{ fixture?: string; meal?: string; date?: string }>();
   const [uri, setUri] = useState<string | null>(null);
   const [b64, setB64] = useState<string | null>(null);
   const [hint, setHint] = useState("");
@@ -45,7 +50,13 @@ export default function SnapFood() {
   const [plate, setPlate] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  const params = useLocalSearchParams<{ fixture?: string; meal?: string; date?: string }>();
+  const [closed, setClosed] = useState(false);
+  // ask before anyone takes a photo, not after
+  useEffect(() => {
+    if (!apiConfigured || params.fixture === "1") return;
+    api<{ ready: boolean }>("/api/food/photo", { timeoutMs: 12_000 }).then((r) => setClosed(r.ready === false)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [slot, setSlot] = useState<MealSlot>(isMealSlot(params.meal) ? params.meal : defaultSlot());
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today();
   const { addSnap } = useTracker();
@@ -68,7 +79,7 @@ export default function SnapFood() {
     setItems(null);
     setPlate(null);
     try {
-      if (from === "camera") {
+      if (from === "camera" && Platform.OS !== "web") {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (!perm.granted) {
           setNote("Camera permission is off — allow it in your phone's settings, or pick from the gallery.");
@@ -86,19 +97,20 @@ export default function SnapFood() {
       const out = await manipulateAsync(asset.uri, [{ resize: landscape ? { width: 1024 } : { height: 1024 } }], { compress: 0.8, format: SaveFormat.JPEG, base64: true });
       setUri(out.uri);
       setB64(out.base64 ?? null);
+      if (out.base64) void analyse(out.base64); // straight to it; a hint can still be added and tried again
     } catch {
       setNote("Couldn't open that photo. Try another one.");
     }
   };
 
-  const analyse = async () => {
-    if (!b64 || busy) return;
+  const analyse = async (data = b64) => {
+    if (!data || busy) return;
     setBusy(true);
     setNote(null);
     setFailed(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     try {
-      const res = await analysePhoto(b64, hint.trim() || undefined);
+      const res = await analysePhoto(data, hint.trim() || undefined);
       setItems(res.items);
       setPlate(res.plateDescription ?? null);
       setNote(res.notes);
@@ -113,6 +125,7 @@ export default function SnapFood() {
   };
 
   const total = (items ?? []).reduce((a, b) => a + b.kcal, 0);
+  const shownTotal = useCountUp(Math.round(total));
   const label = MEALS.find((m) => m.id === slot)?.label.toLowerCase() ?? slot;
 
   const save = async () => {
@@ -152,25 +165,34 @@ export default function SnapFood() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 160 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {!uri ? (
         <>
+          {closed ? (
+            <View style={{ marginBottom: 14, borderRadius: radius.lg, backgroundColor: colors.surface, padding: 16 }}>
+              <Body muted={false} style={{ fontWeight: "600" }}>Photo reading opens soon</Body>
+              <Body size="small" style={{ marginTop: 4 }}>The gym is switching it on. Until then, type what you ate and it counts the same.</Body>
+              <LimeButton label="Type the meal" icon="create-outline" onPress={() => router.replace(`/food/add?meal=${slot}` as never)} style={{ marginTop: 14 }} />
+            </View>
+          ) : null}
+          {!closed ? (
+            <>
           <View style={{ flexDirection: "row", gap: 10 }}>
-            {Platform.OS !== "web" ? source("Camera", "camera-outline", () => pick("camera")) : null}
+            {Platform.OS !== "web" || TOUCH ? source("Take a photo", "camera-outline", () => pick("camera")) : null}
             {source("Gallery", "images-outline", () => pick("library"))}
           </View>
           <Body size="small" style={{ marginTop: 14 }}>
-            Shoot from above with the whole plate in frame. A spoon or a tumbler next to it helps with portion size. The photo is analysed and then discarded — it's never stored.
+            Shoot from above with the whole plate in frame. A spoon or a tumbler next to it helps with portion size. Your photo goes to Claude, an AI service, to be read. The gym doesn't keep it; only a small copy stays on this phone.
           </Body>
+            </>
+          ) : null}
         </>
       ) : (
         <>
-          <View style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }}>
-            <Image source={{ uri }} style={{ width: "100%", aspectRatio: 4 / 3 }} resizeMode="cover" accessibilityLabel="Your photo" />
-          </View>
+          <SnapScan uri={uri} busy={busy} items={items} hideCalories={hide} />
           <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
-            <Pressable onPress={() => pick("library")} accessibilityRole="button" accessibilityLabel="Choose another photo" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 4 }}>
+            <Pressable disabled={busy} onPress={() => pick("library")} accessibilityRole="button" accessibilityLabel="Choose another photo" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 4 }}>
               <Body size="small" style={{ color: colors.lime, fontWeight: "600" }}>Change photo</Body>
             </Pressable>
           </View>
-          {!items ? (
+          {!items?.length && !busy ? (
             <>
               <View style={{ marginTop: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingHorizontal: 14 }}>
                 <TextInput
@@ -182,7 +204,7 @@ export default function SnapFood() {
                   style={{ minHeight: 48, color: colors.white, ...type.body }}
                 />
               </View>
-              {busy ? <WorkingBar /> : <LimeButton label={failed ? "Try again" : "Analyse"} icon={failed ? "refresh" : "sparkles"} onPress={analyse} style={{ marginTop: 14 }} />}
+              <LimeButton label={failed || note ? "Try again" : "Read this photo"} icon={failed || note ? "refresh" : "sparkles"} onPress={() => void analyse()} style={{ marginTop: 14 }} />
             </>
           ) : null}
         </>
@@ -228,7 +250,7 @@ export default function SnapFood() {
         <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line }}>
           {!hide ? (
             <Body size="small" style={{ textAlign: "center", marginBottom: 10 }}>
-              {items.length} item{items.length === 1 ? "" : "s"} · {fmtKcal(total)} kcal
+              {items.length} item{items.length === 1 ? "" : "s"} · {fmtKcal(shownTotal)} kcal
             </Body>
           ) : null}
           <LimeButton label={`Looks right — add to ${label}`} icon="checkmark" onPress={save} />

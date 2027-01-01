@@ -1,5 +1,5 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -17,6 +17,8 @@ import { IconBtn } from "@/components/look";
 import { GlassSlider } from "@/components/GlassSlider";
 import { OnPhoto } from "@/theme/ThemeProvider";
 import { useLifts } from "@/lib/lifts";
+import { BodyFigure } from "@/components/BodyFigure";
+import { fromBehind, litFrom } from "@/lib/body";
 import { today } from "@/state/session";
 import { classPhoto } from "@/lib/photos";
 
@@ -101,6 +103,7 @@ export default function ExerciseScreen() {
 
 function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: { poster: ReactNode; exercise: Exercise; title: string; part: string; onPrev?: () => void; onNext: () => void; last: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const { height: tall } = useWindowDimensions();
   const { book, addSet } = useLifts();
   const m = /(\d+)\s*×\s*(\d+)\s*(s)?/.exec(exercise.volume);
   const sets = m ? Number(m[1]) : 1;
@@ -151,7 +154,14 @@ function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: {
           </View>
           <View style={{ width: 44 }} />
         </View>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 20, paddingTop: 60, paddingBottom: Math.max(insets.bottom, 14) + 16 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 20, paddingTop: 20, paddingBottom: Math.max(insets.bottom, 14) + 16 }} showsVerticalScrollIndicator={false}>
+          {/* every set you finish lights the muscle you worked */}
+          {tall >= 700 ? (
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 14 }}>
+              <LinearGradient colors={["rgba(24,8,4,0)", "rgba(24,8,4,0.62)", "rgba(24,8,4,0)"]} style={{ position: "absolute", left: -20, right: -20, top: -30, bottom: -10 }} pointerEvents="none" />
+              <BodyFigure height={Math.min(330, tall - insets.top - insets.bottom - 540)} back={fromBehind(exercise.muscles)} lit={{ ...litFrom(exercise.muscles.slice(1), done ? 0.3 + 0.3 * (done / sets) : 0), ...litFrom(exercise.muscles.slice(0, 1), done ? 0.5 + 0.5 * (done / sets) : 0) }} label={`${done} of ${sets} sets, ${MUSCLE_LABEL[exercise.muscles[0]].toLowerCase()} ${done ? "lit" : "not lit yet"}`} />
+            </View>
+          ) : null}
           <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }} accessible accessibilityLabel={`${done} of ${sets} sets done`}>
             {Array.from({ length: sets }, (_, k) => <View key={k} style={{ width: k === done ? 34 : 24, height: 5, borderRadius: 3, backgroundColor: k < done ? "#fff" : "rgba(255,255,255,0.35)" }} />)}
             <Text style={{ color: "#fff", fontSize: 14.5, fontWeight: "600", marginLeft: 6 }}>{all ? "Done" : `Set ${done + 1} of ${sets}`}</Text>

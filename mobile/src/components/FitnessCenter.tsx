@@ -53,6 +53,10 @@ export function FitnessCenter() {
         <ActionTile icon="list-outline" label={"Workout\nPlan"} width={90} tint="#7aa2ff" onPress={() => router.push("/plan")} />
       </View>
 
+      <View style={{ marginTop: 20, paddingHorizontal: 16 }}>
+        <PillRow icon="body-outline" title="Light up your body" sub="Tick your sets and watch each muscle glow" right={<Dot icon="chevron-forward" />} onPress={() => router.push("/body?tab=train")} />
+      </View>
+
       <MuscleOvals />
 
       <View style={{ marginTop: GAP, paddingHorizontal: 16 }}>

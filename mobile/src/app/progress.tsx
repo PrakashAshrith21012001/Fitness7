@@ -13,6 +13,8 @@ import { Body, Card, Display, Eyebrow, LimeButton } from "@/components/ui";
 import { Screen } from "@/components/Screen";
 import { Sheet } from "@/components/Sheet";
 import { WheelPicker } from "@/components/parts";
+import { PillRow, Dot } from "@/components/look";
+import { useRouter } from "expo-router";
 import { MonthDays } from "@/components/extras";
 
 const KG = Array.from({ length: 171 }, (_, i) => i + 30);
@@ -25,6 +27,7 @@ const TENTHS = Array.from({ length: 10 }, (_, i) => i);
  */
 export default function Progress() {
   const colors = useColors();
+  const router = useRouter();
   const { theme } = useTheme();
   const { member, logWeight } = useSession();
   const { totals } = useFood();
@@ -98,6 +101,10 @@ export default function Progress() {
       <Card style={{ marginTop: 12 }}>
         <MonthDays checkins={member.checkins} />
       </Card>
+
+      <View style={{ marginTop: 12 }}>
+        <PillRow icon="body-outline" title="Your week in seven bodies" sub="Blue is water, orange is training" right={<Dot icon="chevron-forward" />} onPress={() => router.push("/body?tab=week")} />
+      </View>
 
       {/* Weight */}
       <Card style={{ marginTop: 16 }}>

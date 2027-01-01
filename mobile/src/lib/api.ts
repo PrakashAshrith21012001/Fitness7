@@ -19,13 +19,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
+export async function api<T>(path: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown; timeoutMs?: number; headers?: Record<string, string> } = {}): Promise<T> {
   if (!API_URL) throw new ApiError(0, "No API URL configured.");
   const token = await accessToken();
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? (init.body ? "POST" : "GET"),
     headers: {
       "content-type": "application/json",
+      ...init.headers,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     body: init.body ? JSON.stringify(init.body) : undefined,

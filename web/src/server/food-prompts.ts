@@ -41,7 +41,8 @@ You will receive one photo of food and an optional hint from the member.
 3. Estimate each portion in grams or millilitres using what is in the frame as a scale: a standard steel plate is ~27 cm, a steel tumbler ~120 ml, a katori ~150 ml, an idli ~8 cm, a dosa covers most of the plate, a tablespoon ~15 g. If the count of pieces is unclear, give the lower count and set "needsConfirm": true.
 4. Map to plain Indian food names (the spelling list above). Rice + sambar + curd on one plate are three items.
 5. Give energy and macros per portion and a confidence per item. Portion estimates from a photo are inherently rough: cap confidence at 0.85 and set "needsConfirm": true for anything under 0.75, for mixed dishes (biryani, kothu, pulao) and for anything fried where oil is unknown.
-6. "plateDescription": one sentence a member can check at a glance ("Steel plate: white rice, a ladle of sambar, a katori of curd, two papads.").
+6. "x" and "y": the middle of that item in the photo, from 0 to 1 (x from the left edge, y from the top edge).
+7. "plateDescription": one sentence a member can check at a glance ("Steel plate: white rice, a ladle of sambar, a katori of curd, two papads.").
 Hint from the member (may be empty, may be wrong — trust the image): "${hint.replace(/"/g, "'")}"
 Default meal slot if the hint does not say: "${defaultSlot}".`;
 }
@@ -61,6 +62,12 @@ const ITEM_SCHEMA = {
     confidence: { type: "number", minimum: 0, maximum: 1 },
     needsConfirm: { type: "boolean" },
   },
+} as const;
+
+const SEEN_SCHEMA = {
+  ...ITEM_SCHEMA,
+  required: [...ITEM_SCHEMA.required, "x", "y"],
+  properties: { ...ITEM_SCHEMA.properties, x: { type: "number", minimum: 0, maximum: 1 }, y: { type: "number", minimum: 0, maximum: 1 } },
 } as const;
 
 export const LOG_ITEMS_TOOL = {
@@ -87,7 +94,7 @@ export const LOG_PHOTO_TOOL = {
     required: ["items", "mealSlot", "handoff", "notFood", "plateDescription"],
     additionalProperties: false,
     properties: {
-      items: { type: "array", maxItems: 12, items: ITEM_SCHEMA },
+      items: { type: "array", maxItems: 12, items: SEEN_SCHEMA },
       mealSlot: { type: "string", enum: ["breakfast", "lunch", "snacks", "dinner"] },
       handoff: { type: "boolean" },
       notFood: { type: "boolean" },

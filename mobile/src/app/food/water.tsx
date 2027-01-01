@@ -6,6 +6,7 @@ import { last7 } from "@f7/content";
 import { useSession, today } from "@/state/session";
 import { useDay } from "@/state/day";
 import { Card, HMHeader, HMSheet, HT, WeekBars, hm, tap } from "@/components/hm";
+import { BodyFigure } from "@/components/BodyFigure";
 import { dayLabel, weekdayLetter } from "@/lib/tracker-day";
 
 /** Water — tap a glass to fill up to it, ± a glass, the goal, and the last 7 days. */
@@ -37,6 +38,10 @@ export default function Water() {
             <Pressable onPress={() => setGoalOpen(true)} accessibilityRole="button" accessibilityLabel={`Goal ${goal} glasses. Change`} hitSlop={8}>
               <HT size={13} weight="500" color={hm.teal}>Edit goal</HT>
             </Pressable>
+          </View>
+          <View style={{ alignItems: "center", marginTop: 14, paddingTop: 14, paddingBottom: 10, borderRadius: 24, backgroundColor: "#1a1e20" }}>
+            <BodyFigure height={300} water={glasses / goal} label={`Your body, ${Math.min(100, Math.round((glasses / goal) * 100))}% full of today's water`} />
+            <HT size={13} color="#ffffff" style={{ marginTop: 8 }}>{glasses >= goal ? "Full. That's today's water done." : `${goal - glasses} more to fill it`}</HT>
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
             {Array.from({ length: slots }, (_, i) => {

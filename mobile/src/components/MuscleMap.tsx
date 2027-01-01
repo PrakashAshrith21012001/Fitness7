@@ -1,19 +1,15 @@
 import { View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import type { MuscleGroup } from "@f7/content";
+import { BodyFigure, SHAPE } from "@/components/BodyFigure";
+import { litFrom } from "@/lib/body";
 
 /**
- * The cult.fit muscle map: two stylised silhouettes (front and back), every
- * muscle region its own path. Regions in `muscles` light up green with a
- * soft outer glow; the rest stay a dark translucent grey so the body still
- * reads. `MuscleMapMini` is the single front figure the class page uses for
- * "Focus for Today", lit in blue-cyan.
- *
- * Every figure lives in a 200 × 400 viewBox. Left-side regions are authored
- * once and mirrored with a transform, so the two halves always match.
+ * `MuscleMap` shows the week's muscles on the app's own body, front and back.
+ * `MuscleMapMini` is the small line figure the class page uses for "Focus for
+ * Today", lit in blue-cyan, in a 200 × 400 viewBox with the right side mirrored.
  */
 
-const GREEN = "#3ddc84";
 const BODY_FILL = "rgba(128,138,146,0.16)";
 const BODY_STROKE = "rgba(128,138,146,0.5)";
 const DARK_REGION = "rgba(128,138,146,0.12)";
@@ -40,18 +36,6 @@ const FRONT: Partial<Record<MuscleGroup, Region[]>> = {
   calves: [{ side: "left", d: "M64,320 C72,316 84,318 86,326 L82,376 C78,382 68,382 64,376 Z" }],
 };
 
-const BACK: Partial<Record<MuscleGroup, Region[]>> = {
-  shoulders: [{ side: "left", d: "M58,72 C64,68 72,70 72,78 C70,90 64,98 56,100 C46,98 44,86 48,78 Z" }],
-  "upper-back": [{ side: "centre", d: "M76,68 L124,68 L134,80 L120,118 L100,124 L80,118 L66,80 Z" }],
-  lats: [{ side: "left", d: "M66,96 L82,122 L88,162 C80,168 68,164 62,146 Z" }],
-  "lower-back": [{ side: "centre", d: "M88,152 L112,152 L112,192 C108,198 92,198 88,192 Z" }],
-  triceps: [{ side: "left", d: "M46,104 C54,101 60,106 58,118 L52,144 C46,148 40,144 40,136 L42,114 Z" }],
-  forearms: [{ side: "left", d: "M40,150 C46,147 52,151 51,160 L42,204 C38,208 30,206 30,198 L35,158 Z" }],
-  glutes: [{ side: "left", d: "M64,198 C78,192 96,196 98,206 L96,238 C88,246 68,244 62,230 Z" }],
-  hamstrings: [{ side: "left", d: "M62,248 C74,242 92,246 94,254 L90,318 C84,324 68,324 62,314 Z" }],
-  calves: [{ side: "left", d: "M62,328 C72,322 84,326 86,334 L82,378 C76,384 66,384 62,378 Z" }],
-};
-
 function Figure({ regions, lit, tint, glow, width }: { regions: Partial<Record<MuscleGroup, Region[]>>; lit: Set<MuscleGroup>; tint: string; glow: boolean; width: number }) {
   const entries = Object.entries(regions) as [MuscleGroup, Region[]][];
   const draw = (r: Region, key: string, on: boolean) => {
@@ -72,14 +56,13 @@ function Figure({ regions, lit, tint, glow, width }: { regions: Partial<Record<M
   );
 }
 
-export function MuscleMap({ muscles, width = 220, glow = true, tint = GREEN }: { muscles: MuscleGroup[]; width?: number; glow?: boolean; tint?: string }) {
-  const lit = new Set(muscles);
-  const gap = 12;
-  const w = Math.floor((width - gap) / 2);
+export function MuscleMap({ muscles, width = 220 }: { muscles: MuscleGroup[]; width?: number }) {
+  const h = Math.floor((width - 12) / 2 / SHAPE);
+  const lit = litFrom(muscles);
   return (
-    <View accessibilityRole="image" accessibilityLabel={muscles.length ? `Muscles trained: ${muscles.join(", ")}` : "No muscles trained yet"} style={{ width, flexDirection: "row", gap, justifyContent: "center" }}>
-      <Figure regions={FRONT} lit={lit} tint={tint} glow={glow} width={w} />
-      <Figure regions={BACK} lit={lit} tint={tint} glow={glow} width={w} />
+    <View accessible accessibilityRole="image" accessibilityLabel={muscles.length ? `Muscles trained: ${muscles.join(", ")}` : "No muscles trained yet"} style={{ width, flexDirection: "row", gap: 12, justifyContent: "center" }}>
+      <BodyFigure height={h} lit={lit} ring={false} />
+      <BodyFigure height={h} lit={lit} ring={false} back />
     </View>
   );
 }

@@ -21,11 +21,11 @@ services:
       - key: NEXT_PUBLIC_SITE_URL
         value: https://fitness7gym.in
       - key: ASSISTANT_MODEL
-        value: claude-haiku-4-5-20251001
+        value: claude-haiku-5-5
       - key: FOOD_TEXT_MODEL          # /api/food/parse — text, tool-use, cheap
-        value: claude-haiku-4-5-20251001
+        value: claude-haiku-5-5
       - key: FOOD_PHOTO_MODEL         # /api/food/photo — vision
-        value: claude-sonnet-4-5
+        value: claude-sonnet-5-6
 
       # ---- Secrets: Render asks for these on the Blueprint creation screen ----
       # Anthropic console → API keys

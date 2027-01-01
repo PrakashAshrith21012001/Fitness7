@@ -14,6 +14,7 @@ import { useTracker } from "@/state/tracker";
 import { fmt, shortDate, useTrackerDay } from "@/lib/tracker-day";
 import { useTr } from "@/lib/lang";
 import { DayWheel, Dot, IconBtn, PETAL, PillRow, softShadow, type Petal } from "@/components/look";
+import { BodyCard } from "@/components/BodyCard";
 import { WeekCard } from "@/components/WeekCard";
 import { className, useBookings } from "@/state/bookings";
 import { ActivitySheet } from "@/components/ActivitySheet";
@@ -127,6 +128,7 @@ export default function Home() {
 
         <SectionHead title="Today" style={{ marginTop: 20, marginBottom: 6, paddingHorizontal: 20 }} />
         <DayWheel petals={petals} onAdd={() => router.push("/food/log")} />
+        <BodyCard />
 
         <View style={{ marginTop: 20, backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 20, paddingBottom: 22, paddingHorizontal: 16, gap: 10 }}>
           <H size={20} style={{ paddingHorizontal: 4, marginBottom: 4 }}>Your plan</H>

@@ -7,7 +7,7 @@ import { HANDOFF_NOTE, callTool, sanitise, slotFrom, type FoodItem } from "@/ser
 
 export const runtime = "nodejs";
 
-const MODEL = process.env.FOOD_TEXT_MODEL ?? "claude-haiku-4-5-20251001";
+const MODEL = process.env.FOOD_TEXT_MODEL ?? "claude-haiku-5-5";
 
 type Body = { text?: string; memberContext?: { goal?: string; targetKcal?: number; hour?: number } };
 type ToolOut = { items: unknown; mealSlot?: string; handoff?: boolean; notes?: string };

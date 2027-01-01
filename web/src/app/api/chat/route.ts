@@ -15,13 +15,13 @@ function limited(ip: string) {
   return recent.length > 20;
 }
 
-const MODEL = process.env.ASSISTANT_MODEL ?? "claude-haiku-4-5-20251001";
+const MODEL = process.env.ASSISTANT_MODEL ?? "claude-haiku-5-5";
 
 async function askClaude(messages: Msg[]): Promise<string | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch(`${process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: {
         "x-api-key": key,
@@ -30,8 +30,9 @@ async function askClaude(messages: Msg[]): Promise<string | null> {
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 300,
+        max_tokens: 1500, // thinking counts towards the limit
         system: SYSTEM_PROMPT,
+        ...(/-4(-|$)/.test(MODEL) ? {} : { output_config: { effort: "low" } }),
         messages: messages.slice(-10),
       }),
       signal: AbortSignal.timeout(12_000),

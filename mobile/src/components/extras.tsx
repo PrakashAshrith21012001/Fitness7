@@ -136,30 +136,6 @@ export function SwipeRow({ children, onDelete, label, bg }: { children: ReactNod
   );
 }
 
-/* ---------------- a wait with an end in sight ---------------- */
-
-const STEPS: [number, string][] = [[0, "Looking at the plate"], [3500, "Working out the portions"], [9000, "Still going. Full plates take a little longer"]];
-/** For jobs whose length we can't know: it moves fast at first, slows down, and never claims to be finished before it is. */
-export function WorkingBar() {
-  const colors = useColors();
-  const [i, setI] = useState(0);
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.value = withTiming(0.92, { duration: 14000, easing: Easing.out(Easing.poly(3)) });
-    const ts = STEPS.slice(1).map(([ms], k) => setTimeout(() => setI(k + 1), ms));
-    return () => ts.forEach(clearTimeout);
-  }, [p]);
-  const bar = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
-  return (
-    <View style={{ marginTop: 14 }} accessibilityRole="progressbar" accessibilityLiveRegion="polite">
-      <Body muted={false} style={{ fontWeight: "600" }}>{STEPS[i][1]}</Body>
-      <View style={{ height: 6, borderRadius: 3, marginTop: 10, backgroundColor: colors.surface2, overflow: "hidden" }}>
-        <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: colors.lime }, bar]} />
-      </View>
-    </View>
-  );
-}
-
 /* ---------------- the month in one look ---------------- */
 
 const two = (n: number) => String(n).padStart(2, "0");
