@@ -7,8 +7,9 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { AREAS, AREA_LABEL, type Area, type Lit } from "@/lib/body";
 
 /**
- * The body that answers you. Our own athlete, drawn in layers by
- * mobile/scripts/body: a steel body, the same body in water blue, and each
+ * The body that answers you, drawn in layers by mobile/scripts/body from
+ * BodyParts3D (© The Database Center for Life Science, CC BY 4.0; credited in
+ * Settings): a steel body, the same body in water blue, and each
  * muscle area in orange. Water rises from the feet as you drink, an area lights
  * as you finish sets, and the figure turns round when the muscles are behind.
  */

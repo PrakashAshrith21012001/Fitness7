@@ -19,7 +19,7 @@ export const setsIn = (e: Exercise) => Number(/^(\d+)\s*×/.exec(e.volume)?.[1] 
 
 /** Four sets light an area fully; the first set already shows. */
 const FULL = 4;
-const glow = (sets: number) => (sets <= 0 ? 0 : Math.min(1, 0.45 + (0.55 * sets) / FULL));
+const glow = (sets: number) => (sets <= 0 ? 0 : Math.min(1, 0.68 + (0.32 * sets) / FULL));
 
 /** Sets done per area on a day. The first muscle of an exercise counts whole, the helpers half. */
 export function setsByArea(book: LiftBook, date: string): Record<Area, number> {

@@ -1,6 +1,6 @@
 /**
- * Draws the app's body figure from our own athlete (web/public/models/athlete.glb,
- * built from CC0 parts): 13 views from front to back, in layers.
+ * Draws the app's muscle body (see anatomy.py, which writes _body.bin to the repo
+ * root first): 13 views from front to back, in layers.
  *   node mobile/scripts/body/render.mjs <out dir> [degrees,degrees]
  * then: python3 mobile/scripts/body/pack.py <out dir>
  */

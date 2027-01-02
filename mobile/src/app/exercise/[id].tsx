@@ -159,7 +159,7 @@ function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: {
           {tall >= 700 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 14 }}>
               <LinearGradient colors={["rgba(24,8,4,0)", "rgba(24,8,4,0.62)", "rgba(24,8,4,0)"]} style={{ position: "absolute", left: -20, right: -20, top: -30, bottom: -10 }} pointerEvents="none" />
-              <BodyFigure height={Math.min(330, tall - insets.top - insets.bottom - 540)} back={fromBehind(exercise.muscles)} lit={{ ...litFrom(exercise.muscles.slice(1), done ? 0.3 + 0.3 * (done / sets) : 0), ...litFrom(exercise.muscles.slice(0, 1), done ? 0.5 + 0.5 * (done / sets) : 0) }} label={`${done} of ${sets} sets, ${MUSCLE_LABEL[exercise.muscles[0]].toLowerCase()} ${done ? "lit" : "not lit yet"}`} />
+              <BodyFigure height={Math.min(330, tall - insets.top - insets.bottom - 540)} back={fromBehind(exercise.muscles)} lit={{ ...litFrom(exercise.muscles.slice(1), done ? 0.3 + 0.3 * (done / sets) : 0), ...litFrom(exercise.muscles.slice(0, 1), done ? 0.65 + 0.35 * (done / sets) : 0) }} label={`${done} of ${sets} sets, ${MUSCLE_LABEL[exercise.muscles[0]].toLowerCase()} ${done ? "lit" : "not lit yet"}`} />
             </View>
           ) : null}
           <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }} accessible accessibilityLabel={`${done} of ${sets} sets done`}>

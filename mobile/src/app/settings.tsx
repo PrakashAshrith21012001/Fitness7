@@ -286,6 +286,9 @@ export default function Settings() {
       <Body size="micro" style={{ textAlign: "center", marginTop: 24 }}>
         {`Fitness 7 Gym Unisex · Version ${Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? "1.0"}${Application.nativeBuildVersion ? ` (${Application.nativeBuildVersion})` : ""}`}
       </Body>
+      <Body size="micro" style={{ textAlign: "center", marginTop: 6 }}>
+        Muscle figure adapted from BodyParts3D, © The Database Center for Life Science, CC BY 4.0
+      </Body>
     </Screen>
   );
 }
