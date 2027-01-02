@@ -45,6 +45,12 @@ type ContentBlock = { type: "text"; text: string } | { type: "image"; source: { 
 /** Whether the gym's Claude key is set on the server. The key itself never leaves it. */
 export const claudeReady = () => !!process.env.ANTHROPIC_API_KEY?.trim();
 
+/** A Claude key made for the whole organisation must say which workspace pays. The ID (wrkspc_…) is not a secret. */
+function workspace(): Record<string, string> {
+  const id = process.env.ANTHROPIC_WORKSPACE_ID?.trim();
+  return id && /^wrkspc_\w+$/.test(id) ? { "anthropic-workspace-id": id } : {};
+}
+
 /** Strict tools take the shape but not the limits; `sanitise()` enforces those. */
 function shapeOnly(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(shapeOnly);
@@ -57,8 +63,10 @@ const TROUBLE = "The food reader had a problem. Try again, or type the meal.";
 
 /**
  * One call to Claude that must come back through `tool`. Current models don't
- * accept a forced tool or a temperature, so the tool is strict, the prompt asks
- * for it, and an answer without it is asked for once more.
+ * accept a forced tool or a temperature, so the tool is strict and the prompt
+ * asks for it. Since 5.6 a strict answer can still come back unusable
+ * (schema_enforcement_failed, or no call at all); then we ask once more without
+ * strict. sanitise() checks every value either way.
  */
 export async function callTool<T>(opts: {
   model: string;
@@ -80,12 +88,12 @@ export async function callTool<T>(opts: {
     try {
       res = await fetch(`${process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com"}/v1/messages`, {
         method: "POST",
-        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", ...workspace() },
         body: JSON.stringify({
           model: opts.model,
           max_tokens: opts.maxTokens + 3_000, // thinking counts towards the limit
           system: `${opts.system}\n\nAlways answer by calling the ${opts.tool.name} tool exactly once.`,
-          tools: [{ ...opts.tool, input_schema: shapeOnly(opts.tool.input_schema), strict: true }],
+          tools: [{ ...opts.tool, input_schema: shapeOnly(opts.tool.input_schema), ...(attempt ? {} : { strict: true }) }],
           tool_choice: { type: "auto" },
           // the 4.x models don't know effort; reading a plate needs little of it
           ...(/-4(-|$)/.test(opts.model) ? {} : { output_config: { effort: "low" } }),
@@ -102,6 +110,10 @@ export async function callTool<T>(opts: {
       console.error("food: upstream", res.status, text.slice(0, 300));
       if (res.status === 401 || res.status === 403) return { error: OFF, status: 503 }; // key wrong or switched off
       if (/credit balance/i.test(text)) return { error: OFF, status: 503 };
+      if (/workspace/i.test(text)) {
+        console.error("food: this key covers the whole organisation. Set ANTHROPIC_WORKSPACE_ID (wrkspc_…), or use a key made inside one workspace.");
+        return { error: OFF, status: 503 };
+      }
       if ((res.status === 529 || res.status >= 500) && attempt === 0) continue;
       return { error: res.status === 429 || res.status === 529 ? "The food reader is busy. Try again in a minute." : TROUBLE, status: 502 };
     }
@@ -113,7 +125,7 @@ export async function callTool<T>(opts: {
     inputTokens += json.usage?.input_tokens ?? 0;
     outputTokens += json.usage?.output_tokens ?? 0;
     const block = json.content?.find((c) => c.type === "tool_use" && c.name === opts.tool.name);
-    if (block?.input && json.stop_reason !== "max_tokens") return { input: block.input as T, inputTokens, outputTokens };
+    if (block?.input && json.stop_reason === "tool_use") return { input: block.input as T, inputTokens, outputTokens };
     console.error("food: no usable answer", json.stop_reason);
     if (json.stop_reason === "refusal") break;
   }

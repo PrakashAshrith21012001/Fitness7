@@ -29,6 +29,8 @@ services:
 
       # ---- Secrets: Render asks for these on the Blueprint creation screen ----
       # Anthropic console → API keys
+      - key: ANTHROPIC_WORKSPACE_ID   # only for a key that covers the whole organisation: wrkspc_…
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
 
