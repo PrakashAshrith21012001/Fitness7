@@ -4,9 +4,9 @@ import { Image } from "@/components/Img";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { radius, type } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { Body } from "@/components/ui";
-import { Glass, PressScale, elevation } from "@/components/motion";
+import { Glass, PressScale } from "@/components/motion";
 
 /**
  * The photo-led card the whole app is built on — the pattern in the
@@ -40,8 +40,6 @@ type Props = {
 
 export function PhotoCard({ photo, title, subtitle, meta, chip, corner, onPress, accessibilityLabel, variant = "tile", layout = "plinth", width, height, style, children }: Props) {
   const colors = useColors();
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   const w = width ?? (variant === "tile" ? 168 : undefined);
   const photoH = height ?? (variant === "tile" ? 190 : 220);
   const r = radius.lg;
@@ -65,7 +63,7 @@ export function PhotoCard({ photo, title, subtitle, meta, chip, corner, onPress,
   );
 
   const body = (
-    <View style={[{ width: w, borderRadius: r, overflow: "hidden", backgroundColor: colors.surface, borderWidth: dark ? 1 : 0, borderColor: colors.line }, elevation(dark), style]}>
+    <View style={[{ width: w, borderRadius: r, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }, style]}>
       <View style={{ height: photoH, backgroundColor: colors.surface2 }}>
         <Image source={photo} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityIgnoresInvertColors />
         {layout === "overlay" ? (

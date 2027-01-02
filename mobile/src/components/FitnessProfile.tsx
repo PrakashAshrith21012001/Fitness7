@@ -128,7 +128,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
       {/* ---------- hero band: counters, arc, squad leaderboard on the sunset ridge ---------- */}
       <View style={{ overflow: "hidden", paddingTop: sheet ? 26 : 0, marginHorizontal: sheet ? 0 : 12, borderRadius: sheet ? 0 : 34 }}>
         <View>
-        <LinearGradient pointerEvents="none" colors={["#3d5486", "#56608f", "#97708f", "#d98a95"]} locations={[0, 0.35, 0.72, 1]} style={{ position: "absolute", left: 0, right: 0, top: sheet ? -26 : 0, bottom: 0 }} />
+        <LinearGradient pointerEvents="none" colors={["#1b5a74", "#2b7a93", "#4d94a0", "#6aa7a4"]} locations={[0, 0.35, 0.72, 1]} style={{ position: "absolute", left: 0, right: 0, top: sheet ? -26 : 0, bottom: 0 }} />
         <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Counter value={workoutsTotal} label="Workouts" icon="walk" iconColor="#2ec5ff" onPress={() => go("/activities")} />
@@ -156,18 +156,18 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
           <Ridges width={SCREEN_W} height={96} />
         </View>
         </View>
-        <View style={{ backgroundColor: "#283152" }}>
-          <LinearGradient pointerEvents="none" colors={["#283152", "#1d2342", "#161a33"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+        <View style={{ backgroundColor: "transparent" }}>
+          <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.14)", "rgba(255,255,255,0.06)", "rgba(255,255,255,0.1)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           {/* now quickly access */}
           <View style={{ alignItems: "center", marginTop: 8 }}>
             <View style={{ position: "absolute", left: 24, right: 24, top: 14, height: 40, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: "rgba(255,255,255,0.18)" }} />
-            <View style={{ paddingHorizontal: 18, paddingVertical: 7, borderRadius: 999, backgroundColor: "#283152", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" }}>
+            <View style={{ paddingHorizontal: 18, paddingVertical: 7, borderRadius: 999, backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" }}>
               <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>Now quickly access</Text>
             </View>
           </View>
           <View style={{ flexDirection: "row", justifyContent: "space-around", marginTop: 18, paddingBottom: 18, paddingHorizontal: 24 }}>
             <QuickBox icon="people" tint="#3ddc84" label={"my\nsquad"} onPress={() => go("/squad")} />
-            <QuickBox icon="list" tint="#ff7a6e" label={"workout\nplan"} onPress={() => go("/plan")} />
+            <QuickBox icon="list" tint="rgba(255,255,255,0.5)" label={"workout\nplan"} onPress={() => go("/plan")} />
             <QuickBox icon="barbell" tint="#ff9f43" label={"strength\ntracker"} onPress={() => go("/progress")} />
           </View>
         </View>
@@ -337,7 +337,7 @@ export function FitnessProfile({ sheet, onLeave }: { sheet?: boolean; onLeave?: 
               return (
                 <Pressable key={w.ws} onPress={() => setOffset((o) => o - (5 - i))} accessibilityRole="button" accessibilityLabel={`${w.n} workouts in the week of ${dm(w.ws)}`} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                   <Text style={{ color: colors.white, fontSize: 12, fontWeight: "700", marginBottom: 4 }}>{w.n}</Text>
-                  <View style={{ width: 12, height: Math.max(4, (w.n / maxN) * 84), borderRadius: 2, backgroundColor: cur ? colors.pink : "#ff7a6e" }} />
+                  <View style={{ width: 12, height: Math.max(4, (w.n / maxN) * 84), borderRadius: 2, backgroundColor: cur ? "#ffffff" : "rgba(255,255,255,0.45)" }} />
                 </Pressable>
               );
             })}

@@ -215,7 +215,8 @@ export function healthierSwaps(foodId: string | undefined, n = 3): Swap[] {
   for (const c of FOODS) {
     if (c.id === f.id || c.category !== f.category || c.pop < 2 || c.brand) continue;
     const m = macrosFor(c, c.portion.grams);
-    if (!m.kcal || m.kcal > base.kcal * 0.9) continue;
+    // a real stand-in, not a squeeze of lemon for a banana
+    if (!m.kcal || m.kcal > base.kcal * 0.9 || m.kcal < base.kcal * 0.4) continue;
     const density = m.proteinG / m.kcal;
     if (density < baseDensity) continue;
     out.push({ food: c, kcal: m.kcal, proteinG: m.proteinG, carbsG: m.carbsG, label: c.portion.label });

@@ -160,7 +160,7 @@ export default function SnapFood() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScreenHeader title="Snap it" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 160 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {!uri ? (
@@ -247,7 +247,7 @@ export default function SnapFood() {
       </ScrollView>
 
       {items?.length ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: colors.line }}>
           {!hide ? (
             <Body size="small" style={{ textAlign: "center", marginBottom: 10 }}>
               {items.length} item{items.length === 1 ? "" : "s"} · {fmtKcal(shownTotal)} kcal

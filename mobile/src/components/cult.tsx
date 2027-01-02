@@ -5,11 +5,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { PressScale } from "@/components/motion";
+import { PaneFill, TopBar, type PaneTone } from "@/components/look";
 import { useScrollToTop } from "expo-router/react-navigation";
 import { useTr } from "@/lib/lang";
-import { Mist, softShadow, type MistTone } from "@/components/look";
+import { softShadow } from "@/components/look";
 
 /**
  * cult.fit primitives. Everything on the navy tabs is built from these so
@@ -36,7 +37,6 @@ export function NavyPage({
   contentStyle,
   top = true,
   header,
-  mist = "green",
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -45,17 +45,13 @@ export function NavyPage({
   top?: boolean;
   /** pinned content above the scroller (a header bar) */
   header?: ReactNode;
-  /** the colour in the air at the top */
-  mist?: MistTone;
 }) {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const scroller = useRef<ScrollView>(null);
   useScrollToTop(scroller); // tapping the tab you are on goes back up
   const body = <View style={[{ paddingBottom: insets.bottom + 116 }, contentStyle]}>{children}</View>;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <Mist tone={mist} />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       {top ? <View style={{ height: insets.top }} /> : null}
       {header}
       {scroll ? (
@@ -105,13 +101,15 @@ export function P({ children, style, numberOfLines, size = 14 }: { children: Rea
   );
 }
 
-export function Pane({ children, style, onPress, accessibilityLabel, padding = 14, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number; tint?: string }) {
+export function Pane({ children, style, onPress, accessibilityLabel, padding = 14, tint, tone }: { children: ReactNode; tone?: PaneTone; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number; tint?: string }) {
   const colors = useColors();
-  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint ?? colors.surface, borderRadius: 24, borderCurve: "continuous", padding, borderWidth: 0 }, softShadow, style];
-  if (!onPress) return <View style={base}>{children}</View>;
+  const base: StyleProp<ViewStyle> = [{ backgroundColor: tint, borderRadius: 28, borderCurve: "continuous", padding }, style];
+  const own = StyleSheet.flatten(base);
+  const pane = own.backgroundColor ? null : <PaneFill tone={tone} radius={Number(own.borderRadius)} />;
+  if (!onPress) return <View style={base}>{pane}{children}</View>;
   return (
     <PressScale onPress={onPress} scale={0.98} haptic="selection" accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={base}>
-      {children}
+      {pane}{children}
     </PressScale>
   );
 }
@@ -137,10 +135,8 @@ export function CultButton({
 }) {
   const colors = useColors();
   const tr = useTr();
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   const bg = { pink: colors.green, white: "#ffffff", ghost: "transparent", dark: colors.surface2, green: colors.success }[variant];
-  const fg = { pink: colors.onAccent, white: "#212121", ghost: colors.white, dark: colors.white, green: dark ? "#0b2a1b" : "#ffffff" }[variant];
+  const fg = { pink: colors.onAccent, white: "#15414e", ghost: colors.white, dark: colors.white, green: "#15414e" }[variant];
   return (
     <PressScale
       onPress={onPress}
@@ -287,18 +283,9 @@ export function LinkRow({ label, onPress, sub, icon, right, first }: { label: st
 }
 
 /** Top bar for stack screens on navy: "‹ HRX Workout". */
-export function NavyHeader({ title, right, onBack, transparent }: { title?: string; right?: ReactNode; onBack: () => void; transparent?: boolean }) {
-  const colors = useColors();
+export function NavyHeader({ title, right, onBack }: { title?: string; right?: ReactNode; onBack: () => void }) {
   const insets = useSafeAreaInsets();
-  return (
-    <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: transparent ? "transparent" : undefined }}>
-      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={[{ width: 44, height: 44, borderRadius: 15, borderCurve: "continuous", backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginLeft: 10, marginRight: 8 }, softShadow]}>
-        <Ionicons name="chevron-back" size={20} color={colors.white} />
-      </Pressable>
-      <View style={{ flex: 1 }}>{title ? <H size={20}>{title}</H> : null}</View>
-      {right}
-    </View>
-  );
+  return <TopBar top={insets.top} title={title} onBack={onBack} right={right} />;
 }
 
 /** Uppercase pill tag — "CONFIRMED" (green), "COMPLETED", "LEVEL 3" (gold). */

@@ -45,10 +45,10 @@ export default function CategoryPage() {
   const colW = (width - 24 - 12) / 2;
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
-        <LinearGradient colors={[GREEN, GREEN, "#e9f2ea", sc.bg]} locations={[0, 0.45, 0.85, 1]} style={{ paddingBottom: 12 }}>
+        <LinearGradient colors={["transparent", "transparent", "transparent", "transparent"]} locations={[0, 0.45, 0.85, 1]} style={{ paddingBottom: 12 }}>
           <BackHeader dark title={cat.name} right={<IconButton icon="search-outline" label="Search" color="#fff" onPress={() => router.push("/(tabs)/store")} />} />
           <View style={{ alignItems: "center", paddingTop: 4, paddingBottom: 18 }}>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4 }}>
@@ -67,7 +67,7 @@ export default function CategoryPage() {
             <View style={{ padding: 14, gap: 14 }}>
               {WHY.map((w, i) => (
                 <View key={w.title} style={{ flexDirection: i % 2 ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
-                  <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: cat.tint, alignItems: "center", justifyContent: "center" }}>
+                  <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" }}>
                     <Ionicons name={w.icon} size={26} color={sc.green} />
                   </View>
                   <View style={{ flex: 1, alignItems: i % 2 ? "flex-end" : "flex-start" }}>

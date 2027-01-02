@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { exerciseById, type Exercise } from "@f7/content";
 import { Text } from "@/components/Text";
-import { IconBtn } from "@/components/look";
+import { IconBtn, PaneFill } from "@/components/look";
 import { PressScale } from "@/components/motion";
 import { BodyFigure, BodyMini, SHAPE } from "@/components/BodyFigure";
 import { DrinkBar } from "@/components/DrinkBar";
@@ -30,7 +30,7 @@ import { useTracker } from "@/state/tracker";
 
 type Tab = "today" | "train" | "week";
 const TABS: { id: Tab; label: string }[] = [{ id: "today", label: "Today" }, { id: "train", label: "Train" }, { id: "week", label: "Week" }];
-const DIM = "rgba(255,255,255,0.72)";
+const DIM = "rgba(255,255,255,0.86)";
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /** what each day is measured on */
@@ -64,19 +64,18 @@ export default function BodyScreen() {
   const [tab, setTab] = useState<Tab>(params.tab === "train" || params.tab === "week" ? params.tab : "today");
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   return (
-    <View style={{ flex: 1, backgroundColor: "#15181a" }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <StatusBar style="light" />
-      <LinearGradient pointerEvents="none" colors={["#23282b", "#1a1e20", "#121415"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <OnPhoto>
         <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12 }}>
           <IconBtn glass icon="chevron-back" label="Back" onPress={close} />
-          <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flex: 1, color: "#fff", fontSize: 18, fontWeight: "600" }}>Your body</Text>
-          <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: "rgba(255,255,255,0.09)", borderRadius: 20, padding: 3 }}>
+          <View style={{ flex: 1 }} />
+          <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: "rgba(255,255,255,0.13)", borderWidth: 1, borderColor: "rgba(255,255,255,0.17)", borderRadius: 24, padding: 3 }}>
             {TABS.map((t) => {
               const on = t.id === tab;
               return (
-                <Pressable key={t.id} onPress={() => { Haptics.selectionAsync().catch(() => {}); setTab(t.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4} style={{ height: 38, paddingHorizontal: 14, borderRadius: 17, justifyContent: "center", backgroundColor: on ? "#fff" : "transparent" }}>
-                  <Text style={{ color: on ? "#212121" : "#fff", fontSize: 14, fontWeight: "600" }}>{t.label}</Text>
+                <Pressable key={t.id} onPress={() => { Haptics.selectionAsync().catch(() => {}); setTab(t.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4} style={{ height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: "center", backgroundColor: on ? "#fff" : "transparent" }}>
+                  <Text style={{ color: on ? "#15414e" : "#fff", fontSize: 14, fontWeight: "600" }}>{t.label}</Text>
                 </Pressable>
               );
             })}
@@ -88,6 +87,8 @@ export default function BodyScreen() {
   );
 }
 
+const BIG = { color: "#fff", fontSize: 40, lineHeight: 44, fontWeight: "600", letterSpacing: -0.6 } as const;
+
 /* ---------------- today ---------------- */
 
 function Today({ onTrain }: { onTrain: () => void }) {
@@ -97,12 +98,13 @@ function Today({ onTrain }: { onTrain: () => void }) {
   const { addGlass, removeGlass } = useDay();
   const t = today();
   const d = useDayBody()(t);
-  const figure = Math.max(300, Math.min(520, height - insets.top - insets.bottom - 260));
+  const figure = Math.max(290, Math.min(520, height - insets.top - insets.bottom - 304));
   const left = Math.max(0, d.goal - d.glasses);
   const next = left ? `${left} more ${left === 1 ? "glass" : "glasses"}` : d.sets < 9 && !d.classIds.length ? "your workout" : d.protein < d.proteinGoal ? `${Math.round(d.proteinGoal - d.protein)} g of protein` : !d.mins ? "log last night's sleep" : "";
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 14) + 12 }} showsVerticalScrollIndicator={false}>
-      <Text accessibilityLiveRegion="polite" style={{ color: DIM, fontSize: 15, marginTop: 14 }}>
+      <Text accessibilityRole="header" style={{ ...BIG, marginTop: 14 }}>Your body</Text>
+      <Text accessibilityLiveRegion="polite" style={{ color: DIM, fontSize: 15, marginTop: 4 }}>
         <Text style={{ color: "#fff", fontWeight: "600" }}>{d.done} of 4 done.</Text>{d.done === 4 ? " A full day. Well done." : next ? ` Next: ${next}.` : ""}
       </Text>
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", marginTop: 10 }}>
@@ -184,25 +186,26 @@ function Train() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ height: figure, marginTop: 10, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
-        <Animated.View style={cam}><BodyFigure height={figure - 14} lit={d.lit} water={d.water} back={back} /></Animated.View>
-        <View pointerEvents="none" style={{ position: "absolute", left: 18, top: 8 }}>
-          <Text accessibilityLiveRegion="polite" style={{ color: "#fff", fontSize: 15, fontWeight: "600" }}>{did >= total ? `${split.label} done. Nice work.` : `${did} of ${total} sets`}</Text>
+      <View style={{ paddingHorizontal: 18, marginTop: 14, flexDirection: "row", alignItems: "flex-start", zIndex: 2 }}>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={BIG}>{split.label === "Full body" ? "Full body" : `${split.label} day`}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: "#fff", fontSize: 16, marginTop: 3 }}>{did >= total ? "All sets done. Nice work." : `${did} of ${total} sets done`}</Text>
         </View>
-        <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); setBack((b) => !b); }} accessibilityRole="button" style={{ position: "absolute", right: 14, top: 0, height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.12)" }}>
-          <Ionicons name="sync" size={15} color="#fff" />
-          <Text style={{ color: "#fff", fontSize: 13.5, fontWeight: "500" }}>{back ? "Show the front" : "Show the back"}</Text>
-        </Pressable>
-        {/* what each area has had */}
-        <View pointerEvents="none" style={{ position: "absolute", left: 18, bottom: 30, gap: 8 }}>
-          {planned.map(([a, o]) => (
-            <View key={a}>
-              <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>{AREA_LABEL[a]}</Text>
-              <Text style={{ color: o.done ? "#ffb27a" : DIM, fontSize: 12.5 }}>{o.done} of {o.of} sets</Text>
+        <IconBtn icon="sync-outline" label={back ? "Show the front" : "Show the back"} onPress={() => { Haptics.selectionAsync().catch(() => {}); setBack((b) => !b); }} />
+      </View>
+      <View style={{ height: figure, marginTop: -18, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+        <Animated.View style={cam}><BodyFigure height={figure - 14} lit={d.lit} water={d.water} back={back} /></Animated.View>
+        {/* what each area has had, in glass either side of the body */}
+        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, top: 40, bottom: 10 }}>
+          {planned.map(([a, o], k) => (
+            <View key={a} style={{ position: "absolute", [k % 2 ? "right" : "left"]: 0, top: (k >> 1) * 72 + (k % 2 ? 26 : 0), paddingHorizontal: 13, paddingVertical: 9, borderRadius: 20 }}>
+              <PaneFill tone={o.done ? "blue" : "clear"} radius={20} />
+              <Text style={{ color: "#fff", fontSize: 18, lineHeight: 22, fontWeight: "600" }}>{o.done} of {o.of}</Text>
+              <Text style={{ color: "#fff", fontSize: 13 }}>{AREA_LABEL[a]}</Text>
             </View>
           ))}
         </View>
-        <LinearGradient pointerEvents="none" colors={["rgba(24,27,29,0)", "#1a1d1f"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 34 }} />
+        <LinearGradient pointerEvents="none" colors={["rgba(24,86,106,0)", "rgba(24,86,106,0.96)"]} style={{ position: "absolute", left: "18%", right: "18%", bottom: 0, height: 46 }} />
       </View>
 
       <View>
@@ -210,8 +213,8 @@ function Train() {
           {SPLITS.map((s) => {
             const on = s.id === id;
             return (
-              <Pressable key={s.id} onPress={() => pick(s)} accessibilityRole="button" accessibilityState={{ selected: on }} aria-pressed={on} style={{ height: 42, borderRadius: 21, paddingHorizontal: 18, justifyContent: "center", backgroundColor: on ? "#fff" : "rgba(255,255,255,0.1)" }}>
-                <Text style={{ color: on ? "#212121" : "#fff", fontSize: 15, fontWeight: "600" }}>{s.label}</Text>
+              <Pressable key={s.id} onPress={() => pick(s)} accessibilityRole="button" accessibilityState={{ selected: on }} aria-pressed={on} style={{ height: 42, borderRadius: 21, paddingHorizontal: 18, justifyContent: "center", backgroundColor: on ? "#fff" : "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: on ? "#fff" : "rgba(255,255,255,0.15)" }}>
+                <Text style={{ color: on ? "#15414e" : "#fff", fontSize: 15, fontWeight: "600" }}>{s.label}</Text>
               </Pressable>
             );
           })}
@@ -223,7 +226,8 @@ function Train() {
           const now = book[e.id]?.find((l) => l.date === t)?.sets ?? 0;
           const n = setsIn(e);
           return (
-            <View key={e.id} style={{ borderRadius: 22, borderCurve: "continuous", backgroundColor: "rgba(255,255,255,0.07)", padding: 14, flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View key={e.id} style={{ borderRadius: 28, borderCurve: "continuous", padding: 14, flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <PaneFill tone="dark" />
               <Pressable onPress={() => router.push(`/exercise/${e.id}`)} accessibilityRole="button" accessibilityLabel={`${e.name}, open with weights and rest timer`} style={{ flex: 1 }}>
                 <Text style={{ color: "#fff", fontSize: 15.5, lineHeight: 20, fontWeight: "600" }}>{e.name}</Text>
                 <Text style={{ color: DIM, fontSize: 13, marginTop: 2 }}>{AREA_LABEL[areaOf(e.muscles[0])]}, {e.volume}</Text>
@@ -232,8 +236,8 @@ function Train() {
                 {Array.from({ length: n }, (_, i) => i + 1).map((k) => {
                   const on = now >= k;
                   return (
-                    <PressScale key={k} scale={0.86} haptic="none" onPress={() => mark(e, k, now)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${e.name}, set ${k}`} style={{ width: n > 3 ? 36 : 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : "transparent", borderWidth: 1.5, borderColor: on ? "#ff8127" : "rgba(255,255,255,0.45)" }}>
-                      <Text style={{ color: on ? "#212121" : "#fff", fontSize: 15, fontWeight: "600" }}>{k}</Text>
+                    <PressScale key={k} scale={0.86} haptic="none" onPress={() => mark(e, k, now)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${e.name}, set ${k}`} style={{ width: n > 3 ? 36 : 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : "transparent", borderWidth: 1.5, borderColor: on ? "#ffffff" : "rgba(255,255,255,0.45)" }}>
+                      <Text style={{ color: on ? "#15414e" : "#fff", fontSize: 15, fontWeight: "600" }}>{k}</Text>
                     </PressScale>
                   );
                 })}
@@ -272,7 +276,7 @@ function Week() {
     <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 14) + 20 }} showsVerticalScrollIndicator={false}>
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: "#fff", fontSize: 24, fontWeight: "600" }}>{end === t ? "Last 7 days" : `${fmt(days[0].date)} to ${fmt(end)}`}</Text>
+          <Text style={{ ...BIG, fontSize: 34, lineHeight: 38 }}>{end === t ? "Last 7 days" : `${fmt(days[0].date)} to ${fmt(end)}`}</Text>
           <Text style={{ color: DIM, fontSize: 14, marginTop: 2 }}>{good ? `${good} ${good === 1 ? "day" : "days"} with 3 or more of 4 done` : "Every glass and every set colours a day"}</Text>
         </View>
         <IconBtn glass icon="chevron-back" label="Week before" onPress={() => setEnd(addDays(end, -7))} />

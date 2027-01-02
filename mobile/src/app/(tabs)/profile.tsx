@@ -39,7 +39,7 @@ export default function Profile() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.black }}
+      style={{ backgroundColor: "transparent" }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 112 }}
       showsVerticalScrollIndicator={false}
     >

@@ -7,7 +7,7 @@ import { today } from "@/state/session";
 import { useFood } from "@/state/food";
 import { useTracker, type SavedMeal } from "@/state/tracker";
 import { AddedBar, Btn, Divider, Footer, HT, PlusBtn, hm, hmShadow, tap } from "@/components/hm";
-import { Mist } from "@/components/look";
+
 import { draftFromFood } from "@/lib/food-picks";
 import { fmt } from "@/lib/tracker-day";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -101,8 +101,7 @@ export default function MealLog() {
   const barText = added.length ? `${added[added.length - 1].name.length > 20 ? added[added.length - 1].name.slice(0, 18) + "…" : added[added.length - 1].name}${added.length > 1 ? ` + ${added.length - 1} more food${added.length > 2 ? "s" : ""}` : ""} added` : "";
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <Mist tone="orange" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, paddingBottom: 10, flexDirection: "row", alignItems: "center", gap: 4 }}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-back" size={24} color={hm.ink} />

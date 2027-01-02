@@ -96,7 +96,7 @@ export default function LogActivity() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScreenHeader title="Log activity" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
         {recentActivities.length ? (
@@ -164,7 +164,7 @@ export default function LogActivity() {
       </ScrollView>
 
       {chosen ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 14, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 14, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: colors.line }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
             <Body size="small" muted={false} style={{ fontWeight: "600" }} numberOfLines={1}>{chosen.name} · {minutes} min</Body>
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>

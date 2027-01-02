@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { fmtKcal, shortDate, wa } from "@f7/content";
 import { radius } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { useSession, today } from "@/state/session";
 import { useFood } from "@/state/food";
 import { useDay } from "@/state/day";
@@ -28,7 +28,6 @@ const TENTHS = Array.from({ length: 10 }, (_, i) => i);
 export default function Progress() {
   const colors = useColors();
   const router = useRouter();
-  const { theme } = useTheme();
   const { member, logWeight } = useSession();
   const { totals } = useFood();
   const { waterMl, waterGoal, glassMl, burned, activeMinutes } = useDay();
@@ -258,7 +257,7 @@ export default function Progress() {
       </Card>
 
       <LimeButton label="Ask a coach about your numbers" icon="logo-whatsapp" variant="outline" href={wa.general()} style={{ marginTop: 16 }} />
-      <Sheet open={wheel} onClose={() => setWheel(false)} bg={theme === "dark" ? "#141a33" : "#ffffff"}>
+      <Sheet open={wheel} onClose={() => setWheel(false)} bg={"#173a44"}>
         <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           <Display size="h2">Today's weight</Display>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 }}>

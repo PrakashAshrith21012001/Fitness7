@@ -50,8 +50,8 @@ export default function AccountPage() {
   const initials = `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase() || "F7";
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
       <StoreHeader />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }}>

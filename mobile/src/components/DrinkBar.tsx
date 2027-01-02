@@ -13,13 +13,13 @@ export function DrinkBar({ glasses, goal, onAdd, onRemove }: { glasses: number; 
   const fill = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); onRemove(); }} disabled={!glasses} accessibilityRole="button" accessibilityLabel="Take a glass back" style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center", opacity: glasses ? 1 : 0.4 }}>
+      <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); onRemove(); }} disabled={!glasses} accessibilityRole="button" accessibilityLabel="Take a glass back" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center", opacity: glasses ? 1 : 0.4 }}>
         <Ionicons name="remove" size={22} color="#fff" />
       </Pressable>
       <View style={{ flex: 1 }}>
-        <PressScale haptic="medium" onPress={onAdd} accessibilityRole="button" accessibilityLabel={`Drink a glass, ${glasses} of ${goal} so far`} style={{ height: 52, borderRadius: 18, overflow: "hidden", backgroundColor: "#17435f", justifyContent: "center" }}>
-          <Animated.View style={[{ position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: "#0b74b8" }, fill]} />
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}>
+        <PressScale haptic="medium" onPress={onAdd} accessibilityRole="button" accessibilityLabel={`Drink a glass, ${glasses} of ${goal} so far`} style={{ height: 52, borderRadius: 26, overflow: "hidden", backgroundColor: "rgba(6,30,44,0.5)", justifyContent: "center" }}>
+          <Animated.View style={[{ position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: "#0a6fae" }, fill]} />
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 }}>
             <Text style={{ color: "#fff", fontSize: 16, fontWeight: "600" }}>Drink a glass</Text>
             <Text style={{ color: "#fff", fontSize: 14 }}>{glasses} of {goal}</Text>
           </View>

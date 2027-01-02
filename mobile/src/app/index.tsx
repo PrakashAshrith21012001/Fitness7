@@ -3,7 +3,7 @@ import { Animated, View } from "react-native";
 import { Image } from "@/components/Img";
 import { useRouter } from "expo-router";
 import { brand } from "@f7/content";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { useSession } from "@/state/session";
 import { Body } from "@/components/ui";
 
@@ -14,7 +14,6 @@ import { Body } from "@/components/ui";
  */
 export default function Welcome() {
   const colors = useColors();
-  const { theme } = useTheme();
   const router = useRouter();
   const { ready, member } = useSession();
   const fade = useRef(new Animated.Value(0)).current;
@@ -38,10 +37,10 @@ export default function Welcome() {
   }, [ready, member, router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black, alignItems: "center", justifyContent: "center", padding: 32 }}>
+    <View style={{ flex: 1, backgroundColor: "transparent", alignItems: "center", justifyContent: "center", padding: 32 }}>
       <Animated.View style={{ opacity: fade, transform: [{ translateY: rise }], alignItems: "center" }}>
         <Image
-          source={theme === "dark" ? require("@/assets/brand/logo-dark.png") : require("@/assets/brand/logo-light.png")}
+          source={require("@/assets/brand/logo-dark.png")}
           style={{ width: 220, height: 105, resizeMode: "contain" }}
           accessibilityLabel={brand.fullName}
         />

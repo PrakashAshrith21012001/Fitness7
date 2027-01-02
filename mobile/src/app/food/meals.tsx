@@ -21,8 +21,8 @@ export default function MyMeals() {
   const [added, setAdded] = useState<string[]>([]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <View style={{ backgroundColor: hm.card }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <View>
         <HMHeader title="My Meals" onBack={() => router.back()} />
       </View>
       {state.savedMeals.length ? (

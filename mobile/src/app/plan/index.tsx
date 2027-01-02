@@ -12,7 +12,7 @@ import { CultButton, H, P, T } from "@/components/cult";
 import { Enter } from "@/components/motion";
 import { classPhoto } from "@/lib/photos";
 import { loadPlanAnswers, savePlanAnswers } from "@/components/PlanStore";
-import { Mist } from "@/components/look";
+
 
 /**
  * Smart workout plan questionnaire — cult's flow: progress dashes on top,
@@ -56,8 +56,7 @@ export default function PlanQuestionnaire() {
   const prev = () => setStep((s) => Math.max(0, s - 1));
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <Mist tone="orange" height={420} />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       {/* progress dashes */}
       <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, flexDirection: "row", gap: 4 }} accessibilityRole="progressbar" accessibilityLabel={`Step ${step + 1} of ${total}`}>
         {Array.from({ length: total }).map((_, i) => (

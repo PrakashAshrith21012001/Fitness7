@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TRACKER_MEALS, addDays, type MealSlot } from "@f7/content";
 import { today } from "@/state/session";
-import { HMSheet, HT, PlusBtn, hm, hmShadow, tap, Divider } from "@/components/hm";
+import { HMSheet, HT, PlusBtn, hm, tap, Divider } from "@/components/hm";
 import { dayLabel, fmt, type TrackerDay } from "@/lib/tracker-day";
 
 /**
@@ -30,7 +30,7 @@ export function TrackerTabBar({ active, onPlus, date }: { active: TrackerTab; on
     );
   };
   return (
-    <View style={[{ position: "absolute", left: 28, right: 28, bottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "flex-start", backgroundColor: hm.card, borderRadius: 34, paddingHorizontal: 8, paddingBottom: 5 }, hmShadow, { elevation: 10 }]}>
+    <View style={[{ position: "absolute", left: 28, right: 28, bottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "flex-start", backgroundColor: "rgba(12,34,41,0.94)", borderWidth: 1, borderColor: hm.line, borderRadius: 34, paddingHorizontal: 8, paddingBottom: 5 }]}>
       {item("home", "Home", active === "home" ? "home" : "home-outline", () => router.replace(`/food${q}` as never))}
       {item("diet", "Diet", "restaurant-outline", () => router.replace(`/food/day${q}` as never))}
       <View style={{ flex: 1, alignItems: "center", paddingTop: 6 }}>
@@ -84,7 +84,7 @@ export function DateSheet({ open, onClose, value, onPick }: { open: boolean; onC
 /** The "Today ⌄" chip. */
 export function DateChip({ date, onPress, dark }: { date: string; onPress: () => void; dark?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: dark ? "transparent" : hm.card, borderWidth: dark ? 0 : 1, borderColor: hm.line }}>
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={6} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 17, backgroundColor: dark ? "transparent" : hm.card, borderWidth: dark ? 0 : 1, borderColor: hm.line }}>
       <HT size={13} weight="500" color={dark ? "#fff" : hm.ink}>{dayLabel(date)}</HT>
       <Ionicons name="chevron-down" size={14} color={dark ? "#fff" : hm.ink} />
     </Pressable>

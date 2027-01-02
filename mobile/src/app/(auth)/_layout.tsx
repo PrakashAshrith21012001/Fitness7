@@ -3,5 +3,5 @@ import { useColors } from "@/theme/ThemeProvider";
 
 export default function AuthLayout() {
   const colors = useColors();
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.black } }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} />;
 }

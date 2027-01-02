@@ -2,9 +2,9 @@ import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { radius } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { Body } from "@/components/ui";
-import { PressScale, elevation } from "@/components/motion";
+import { PressScale } from "@/components/motion";
 import { Kcal } from "@/components/Kcal";
 
 /**
@@ -39,8 +39,6 @@ function PlusBadge({ count }: { count: number }) {
 
 export function FoodTile({ name, detail, kcal, icon, count = 0, onAdd }: Props) {
   const colors = useColors();
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   return (
     <PressScale
       onPress={onAdd}
@@ -48,9 +46,8 @@ export function FoodTile({ name, detail, kcal, icon, count = 0, onAdd }: Props) 
       accessibilityRole="button"
       accessibilityLabel={`Add ${name}, ${detail}${kcal != null ? `, ${kcal} kcal` : ""}`}
       style={[
-        { width: 148, borderRadius: radius.lg, borderWidth: dark || count ? 1 : 0, borderColor: count ? colors.accentBorder : colors.line, backgroundColor: count ? colors.limeSoft : colors.surface, padding: 14, minHeight: 150, justifyContent: "space-between" },
-        elevation(dark),
-      ]}
+        { width: 148, borderRadius: radius.lg, borderWidth: 1, borderColor: count ? colors.accentBorder : colors.line, backgroundColor: count ? colors.limeSoft : colors.surface, padding: 14, minHeight: 150, justifyContent: "space-between" },
+              ]}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface2, alignItems: "center", justifyContent: "center" }}>

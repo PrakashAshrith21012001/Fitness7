@@ -38,18 +38,18 @@ export function Stepper({ id, compact, style }: { id: string; compact?: boolean;
   if (n === 0) {
     return (
       <Pressable onPress={() => add(id)} accessibilityRole="button" accessibilityLabel="Add to cart" hitSlop={8} style={({ pressed }) => [{ height: h, minWidth: compact ? 64 : 72, borderRadius: 20, backgroundColor: sc.ink, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 }, shadow.card, pressed && { opacity: 0.7 }, style]}>
-        <Text style={{ color: sc.bg, fontSize: 14, fontWeight: "600" }}>Add</Text>
+        <Text style={{ color: sc.on, fontSize: 14, fontWeight: "600" }}>Add</Text>
       </Pressable>
     );
   }
   return (
     <View style={[{ height: h, minWidth: compact ? 70 : 72, borderRadius: 20, backgroundColor: sc.ink, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 }, shadow.card, style]}>
       <Pressable onPress={() => remove(id)} accessibilityRole="button" accessibilityLabel="Remove one" hitSlop={8} style={{ width: 24, height: h, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name="remove" size={16} color={sc.bg} />
+        <Ionicons name="remove" size={16} color={sc.on} />
       </Pressable>
-      <Text style={{ color: sc.bg, fontSize: 15, fontWeight: "600" }}>{n}</Text>
+      <Text style={{ color: sc.on, fontSize: 15, fontWeight: "600" }}>{n}</Text>
       <Pressable onPress={() => add(id)} accessibilityRole="button" accessibilityLabel="Add one" hitSlop={8} style={{ width: 24, height: h, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name="add" size={16} color={sc.bg} />
+        <Ionicons name="add" size={16} color={sc.on} />
       </Pressable>
     </View>
   );
@@ -119,7 +119,7 @@ export function DealCard({ p, width = 168 }: { p: Product; width?: number }) {
         <View style={{ width, height: width * 1.02, backgroundColor: sc.bg }}>
           <Image source={productImage(p.image)} style={{ width, height: width * 1.02 }} resizeMode="cover" />
           {p.tag === "bestseller" ? (
-            <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: "#111", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+            <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: "rgba(8,24,29,0.72)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
               <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>Bestseller</Text>
             </View>
           ) : null}
@@ -193,13 +193,13 @@ export function CartPill({ bottom = 16 }: { bottom?: number }) {
           <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 11.5 }}>{unlocked ? (nextCoupon > 0 ? `Shop for ${inr(nextCoupon)} more` : "Free delivery + coupon on") : `Shop for ${inr(bill.toFreeDeliveryINR)} more`}</Text>
         </View>
       </Pressable>
-      <Pressable onPress={() => router.push("/store/cart")} accessibilityRole="button" accessibilityLabel={`Cart, ${bill.count} items`} style={[{ backgroundColor: "#ff8127", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 8 }, shadow.card]}>
+      <Pressable onPress={() => router.push("/store/cart")} accessibilityRole="button" accessibilityLabel={`Cart, ${bill.count} items`} style={[{ backgroundColor: "#ffffff", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 8 }, shadow.card]}>
         <View style={{ width: 28, height: 28, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.35)", alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="cart" size={16} color="#212121" />
+          <Ionicons name="cart" size={16} color="#15414e" />
         </View>
         <View>
-          <Text style={{ color: "#212121", fontSize: 13, fontWeight: "600" }}>Cart</Text>
-          <Text style={{ color: "#212121", fontSize: 11.5 }}>{bill.count} item{bill.count === 1 ? "" : "s"}</Text>
+          <Text style={{ color: "#15414e", fontSize: 13, fontWeight: "600" }}>Cart</Text>
+          <Text style={{ color: "#15414e", fontSize: 11.5 }}>{bill.count} item{bill.count === 1 ? "" : "s"}</Text>
         </View>
       </Pressable>
     </View>

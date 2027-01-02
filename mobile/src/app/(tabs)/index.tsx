@@ -13,7 +13,7 @@ import { useDay } from "@/state/day";
 import { useTracker } from "@/state/tracker";
 import { fmt, shortDate, useTrackerDay } from "@/lib/tracker-day";
 import { useTr } from "@/lib/lang";
-import { DayWheel, Dot, IconBtn, PETAL, PillRow, softShadow, type Petal } from "@/components/look";
+import { DayWheel, Dot, IconBtn, Pane as Glass, PETAL, PhotoStack, PhotoTile, PillRow, TodoPill, WhiteBar, softShadow, type Petal } from "@/components/look";
 import { BodyCard } from "@/components/BodyCard";
 import { WeekCard } from "@/components/WeekCard";
 import { className, useBookings } from "@/state/bookings";
@@ -26,9 +26,9 @@ import { FitEditSection, GAP, GhostSmall, SCREEN_W, Scrim, useHorizontalIndex } 
 import { classPhoto, photo, trekPhoto } from "@/lib/photos";
 
 /**
- * Home — the day at a glance. Who you are and this week on top, the wheel of
- * today in the middle (every petal opens the thing it measures), then what is
- * next, the shortcuts, and the reading further down for whoever wants it.
+ * Home — the day at a glance: three things left to do, the next trek, the white
+ * bar to log food, today's body, then the wheel (every petal opens what it
+ * measures), the week, the shortcuts, and the reading further down.
  */
 
 type Tile = { icon: keyof typeof Ionicons.glyphMap; label: string; go: () => void; tint?: string };
@@ -59,7 +59,6 @@ export default function Home() {
 
   const t0 = today();
   const first = (member?.name || "").trim().split(/\s+/)[0] || "there";
-  const initials = (member?.name || "F7").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const renewDays = member?.plan ? daysUntil(member.plan.renewsOn) : null;
@@ -87,7 +86,6 @@ export default function Home() {
   const nextMeal = hour < 11 ? "breakfast" : hour < 16 ? "lunch" : hour < 19 ? "evening-snack" : "dinner";
   const mealWord = { breakfast: "breakfast", lunch: "lunch", "evening-snack": "evening snack", dinner: "dinner" }[nextMeal];
   const mealDone = (day.byMeal as Record<string, unknown[]>)[nextMeal]?.length > 0;
-  const left = Math.max(0, Math.round(day.targets.kcal - day.totals.kcal));
 
   const tiles: Tile[] = [
     { icon: "calendar-outline", label: "book a\nclass", go: () => router.push("/fitness") },
@@ -106,40 +104,53 @@ export default function Home() {
     { icon: "chatbubble-ellipses-outline", label: "ask F7", go: () => router.push("/chat"), tint: colors.pink },
   ];
 
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
   const tileW = (SCREEN_W - 32) / 4;
 
   return (
     <View style={{ flex: 1 }}>
       <NavyPage>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 14 }}>
-          <Pressable onPress={() => router.push("/profile")} accessibilityRole="button" accessibilityLabel="My profile" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ width: 48, height: 48, borderRadius: 16, borderCurve: "continuous", backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: colors.black, fontWeight: "600", fontSize: 17 }}>{initials}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 18 }}>{tr(hello)}</Text>
-              <Text numberOfLines={1} style={{ color: colors.white, fontSize: 19, lineHeight: 24, fontWeight: "600" }}>{first}</Text>
-            </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingTop: 8 }}>
+          <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`${longDate(t0)}. Open your week`} style={({ pressed }) => [{ height: 44, borderRadius: 22, paddingHorizontal: 17, justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line }, pressed && { opacity: 0.75 }]}>
+            <Text style={{ color: "#fff", fontSize: 14.5 }}>{new Date(`${t0}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" })}</Text>
           </Pressable>
+          <View style={{ flex: 1 }} />
           <IconBtn icon="scan-outline" label="Scan to check in" onPress={() => router.push(inToday ? "/checkin" : "/scan")} />
-          <IconBtn icon="notifications-outline" label="Notifications" badge={alerts} onPress={() => router.push(renewSoon ? "/membership" : "/settings")} />
+          {alerts ? <IconBtn icon="notifications-outline" label="Notifications" badge={alerts} onPress={() => router.push("/membership")} /> : null}
+          <IconBtn icon="person-outline" label="My profile" onPress={() => router.push("/profile")} />
         </View>
-        <WeekCard checkins={member?.checkins ?? []} streak={streakDays} done={thisWeek.done} target={thisWeek.target} onPress={() => setSheet(true)} />
+        <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 43, lineHeight: 47, fontWeight: "200", letterSpacing: -0.8, paddingHorizontal: 18, marginTop: 20 }}>{tr(hello)},{"\n"}<Text style={{ fontWeight: "600" }}>{first}</Text></Text>
 
-        <SectionHead title="Today" style={{ marginTop: 20, marginBottom: 6, paddingHorizontal: 20 }} />
-        <DayWheel petals={petals} onAdd={() => router.push("/food/log")} />
+        {/* ---------- today: your plan, the next trek, something to cook ---------- */}
+        <View style={{ flexDirection: "row", gap: 12, paddingHorizontal: 16, marginTop: 22 }}>
+          <Glass tone="green" style={{ flex: 1, padding: 12, paddingTop: 12 }}>
+            <IconBtn icon="arrow-forward" label="Open your day" onPress={() => router.push("/food/day")} style={{ alignSelf: "flex-end" }} />
+            <Text style={{ color: "#fff", fontSize: 25, lineHeight: 29, fontWeight: "300", paddingLeft: 5, marginTop: 14 }}>Your <Text style={{ fontWeight: "600" }}>plan</Text>{"\n"}today</Text>
+            <View style={{ flex: 1, minHeight: 18 }} />
+            <View style={{ gap: 8 }}>
+              <TodoPill text={mealDone ? `${cap(mealWord)} logged` : `Log ${mealWord}`} done={mealDone} onPress={() => router.push(mealDone ? "/food/day" : `/food/log?meal=${nextMeal}`)} />
+              {inToday ? <TodoPill text="You came today" done onPress={() => setSheet(true)} /> : nextClass ? (
+                <TodoPill text={`${className(nextClass.classId)}, ${nextClass.date === t0 ? "" : `${shortDate(nextClass.date)} `}${fmtTime(Number(nextClass.time.slice(0, 2)), Number(nextClass.time.slice(3, 5)))}`} onPress={() => router.push(`/booking/${nextClass.id}`)} />
+              ) : <TodoPill text="Book a class" onPress={() => router.push("/fitness")} />}
+              <TodoPill text={glasses >= glassGoal ? "Water done" : `${glassGoal - glasses} more ${glassGoal - glasses === 1 ? "glass" : "glasses"}`} done={glasses >= glassGoal} onPress={() => router.push("/food/water")} />
+            </View>
+          </Glass>
+          <View style={{ flex: 1, gap: 12 }}>
+            {treksNext[0] ? <PhotoTile photo={trekPhoto(treksNext[0])} title={treksNext[0].title} sub={longDate(treksNext[0].date).replace(/ \d{4}$/, "")} onPress={() => router.push(`/trek/${treksNext[0].id}`)} style={{ height: 182 }} /> : <PhotoTile photo={classPhoto("strength")} title="Book a class" sub="See what's on today" onPress={() => router.push("/fitness")} style={{ height: 182 }} />}
+            <Glass onPress={() => router.push("/food/recipes")} label="Recipes" style={{ height: 146, padding: 13 }}>
+              <PhotoStack photos={[photo("recipe-ragi-dosa"), photo("recipe-one-pot"), photo("recipe-oats-bibimbap")]} size={66} />
+              <Text style={{ color: "#fff", fontSize: 17, fontWeight: "600", marginTop: 9, marginLeft: 2 }}>Recipes</Text>
+            </Glass>
+          </View>
+        </View>
+        <WhiteBar text="What did you eat?" onPress={() => router.push("/food/add")} style={{ marginHorizontal: 16, marginTop: 12 }} />
+
         <BodyCard />
 
-        <View style={{ marginTop: 20, backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 20, paddingBottom: 22, paddingHorizontal: 16, gap: 10 }}>
-          <H size={20} style={{ paddingHorizontal: 4, marginBottom: 4 }}>Your plan</H>
-          {nextClass ? (
-            <PillRow photo={classPhoto(nextClass.classId)} title={className(nextClass.classId)} sub={`${nextClass.date === t0 ? "Today" : shortDate(nextClass.date)}, ${fmtTime(Number(nextClass.time.slice(0, 2)), Number(nextClass.time.slice(3, 5)))}`} right={<Dot on />} onPress={() => router.push(`/booking/${nextClass.id}`)} label={`Your next class, ${className(nextClass.classId)}`} />
-          ) : (
-            <PillRow photo={classPhoto("strength")} title="Book a class" sub="See what's on today" right={<Dot icon="chevron-forward" />} onPress={() => router.push("/fitness")} />
-          )}
-          <PillRow photo={photo("recipe-ragi-dosa")} title={mealDone ? `Your ${mealWord} is logged` : `Log your ${mealWord}`} sub={hideCal ? "Takes a few seconds" : left ? `About ${fmt(left)} calories left today` : "You've reached today's calories"} right={<Dot on={mealDone} />} onPress={() => router.push(mealDone ? "/food/day" : `/food/log?meal=${nextMeal}`)} />
-          {treksNext[0] ? <PillRow photo={trekPhoto(treksNext[0])} title={treksNext[0].title} sub={`${longDate(treksNext[0].date)}, ${treksNext[0].slotsLeft} places left`} right={<Dot icon="chevron-forward" />} onPress={() => router.push(`/trek/${treksNext[0].id}`)} /> : null}
-        </View>
+        <SectionHead title="Your day so far" style={{ marginTop: 28, marginBottom: 6, paddingHorizontal: 20 }} />
+        <DayWheel petals={petals} onAdd={() => router.push("/food/log")} />
+        <View style={{ height: 18 }} />
+        <WeekCard checkins={member?.checkins ?? []} streak={streakDays} done={thisWeek.done} target={thisWeek.target} onPress={() => setSheet(true)} />
 
         <View style={{ height: 24 }} />
         {/* ---------- quick actions ---------- */}

@@ -98,7 +98,7 @@ export default function Chat() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.black }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScreenHeader
         title="Ask F7"
         right={
@@ -189,7 +189,7 @@ export default function Chat() {
           paddingBottom: insets.bottom + 12,
           borderTopWidth: 1,
           borderTopColor: colors.line,
-          backgroundColor: colors.black,
+          backgroundColor: "transparent",
         }}
       >
         <TextInput

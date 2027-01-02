@@ -50,7 +50,7 @@ export default function SleepTracker() {
 
   if (!state.sleepWelcomed) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#141a3c" }}>
+      <View style={{ flex: 1, backgroundColor: "transparent" }}>
         <StatusBar style="light" />
         <Stars width={width} />
         <View style={{ flex: 1, alignItems: "center", paddingTop: insets.top + 90 }}>
@@ -78,10 +78,10 @@ export default function SleepTracker() {
       {right}
     </View>
   );
-  const band = <View style={{ height: 8, backgroundColor: "#121735" }} />;
+  const band = <View style={{ height: 14 }} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.navy }}>
+    <View style={{ flex: 1 }}>
       <StatusBar style="light" />
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, flexDirection: "row", alignItems: "center" }}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
@@ -104,13 +104,13 @@ export default function SleepTracker() {
               <Ionicons name="pencil" size={18} color={hm.sleepBlue} />
             </Pressable>
           </View>
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: "#323b70", marginTop: 10, overflow: "hidden" }}>
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: hm.track, marginTop: 10, overflow: "hidden" }}>
             <View style={{ width: `${Math.min(100, (mins / 60 / goal) * 100)}%`, height: 4, backgroundColor: mins / 60 >= goal ? "#5ad18f" : hm.sleepBlue }} />
           </View>
         </View>
 
         {!log ? (
-          <View style={{ marginHorizontal: 12, backgroundColor: hm.navy2, borderRadius: 12, padding: 16 }}>
+          <View style={{ marginHorizontal: 12, backgroundColor: hm.card, borderRadius: 26, padding: 16 }}>
             <HT size={17} weight="500" color="#fff" center>Hi {name}!</HT>
             <HT size={14} color="rgba(255,255,255,0.75)" center style={{ marginTop: 16 }}>Did you sleep at <HT size={14} weight="600" color="#fff">{fmtClock(state.bed)}</HT>?</HT>
             <HT size={14} color="rgba(255,255,255,0.75)" center style={{ marginTop: 8 }}>Did you wake up at <HT size={14} weight="600" color="#fff">{fmtClock(state.wake)}</HT>?</HT>
@@ -149,7 +149,7 @@ export default function SleepTracker() {
           </Pressable>,
         )}
         {log ? (
-          <View style={{ marginHorizontal: 16, marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: hm.navy2, borderRadius: 12, padding: 14 }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: hm.card, borderRadius: 26, padding: 14 }}>
             <Ionicons name="bed" size={26} color={hm.sleepBlue} />
             <View style={{ flex: 1 }}>
               <HT size={18} weight="500" color="#fff">{fmtDuration(log.mins)}</HT>

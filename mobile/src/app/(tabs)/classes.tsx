@@ -41,7 +41,7 @@ export default function Classes() {
   }, [cat]);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.black }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ backgroundColor: "transparent" }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 112 }} showsVerticalScrollIndicator={false}>
       <Body size="small" style={{ fontWeight: "600" }}>{classes.length} classes · every one coached</Body>
       <Display size="hero" style={{ marginTop: 6 }}>Find your{"\n"}class</Display>
 

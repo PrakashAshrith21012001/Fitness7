@@ -65,7 +65,7 @@ export default function ClassFormat() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <LinearGradient pointerEvents="none" colors={[colors.navyDeep, colors.black, colors.black]} locations={[0, 0.45, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <ScrollView ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
         {/* hero */}
@@ -108,9 +108,9 @@ export default function ClassFormat() {
               const on = d === day;
               const dd = toDate(d);
               return (
-                <Pressable key={d} onPress={() => setDay(d)} accessibilityRole="tab" accessibilityLabel={`${DAY[dd.getDay()]} ${dd.getDate()}`} accessibilityState={{ selected: on }} style={{ width: 52, minHeight: 60, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : colors.surface, borderWidth: 1, borderColor: on ? "#ff8127" : colors.line }}>
-                  <Text style={{ color: on ? "#212121" : colors.white, fontSize: 17, fontWeight: "600" }}>{dd.getDate()}</Text>
-                  <Text style={{ color: on ? "#212121" : colors.muted, fontSize: 13, fontWeight: "500" }}>{DAY[dd.getDay()]}</Text>
+                <Pressable key={d} onPress={() => setDay(d)} accessibilityRole="tab" accessibilityLabel={`${DAY[dd.getDay()]} ${dd.getDate()}`} accessibilityState={{ selected: on }} style={{ width: 52, minHeight: 60, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : colors.surface, borderWidth: 1, borderColor: on ? "#ffffff" : colors.line }}>
+                  <Text style={{ color: on ? "#15414e" : colors.white, fontSize: 17, fontWeight: "600" }}>{dd.getDate()}</Text>
+                  <Text style={{ color: on ? "#15414e" : colors.muted, fontSize: 13, fontWeight: "500" }}>{DAY[dd.getDay()]}</Text>
                 </Pressable>
               );
             })}
@@ -215,7 +215,7 @@ export default function ClassFormat() {
         </View>
       </ScrollView>
 
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: colors.line }}>
         <CultButton label="Book now" variant="pink" onPress={() => scroller.current?.scrollTo({ y: Math.max(0, slotsY.current - 12), animated: true })} />
       </View>
     </View>

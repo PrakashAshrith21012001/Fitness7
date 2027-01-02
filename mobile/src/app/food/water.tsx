@@ -24,8 +24,8 @@ export default function Water() {
   const size = Math.min(64, (width - 64) / 5);
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <View style={{ backgroundColor: hm.card }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <View>
         <HMHeader title={`Water · ${dayLabel(date)}`} onBack={() => router.back()} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 40 }}>
@@ -39,7 +39,7 @@ export default function Water() {
               <HT size={13} weight="500" color={hm.teal}>Edit goal</HT>
             </Pressable>
           </View>
-          <View style={{ alignItems: "center", marginTop: 14, paddingTop: 14, paddingBottom: 10, borderRadius: 24, backgroundColor: "#1a1e20" }}>
+          <View style={{ alignItems: "center", marginTop: 14, paddingTop: 14, paddingBottom: 10, borderRadius: 24, backgroundColor: "rgba(8,24,29,0.4)" }}>
             <BodyFigure height={300} water={glasses / goal} label={`Your body, ${Math.min(100, Math.round((glasses / goal) * 100))}% full of today's water`} />
             <HT size={13} color="#ffffff" style={{ marginTop: 8 }}>{glasses >= goal ? "Full. That's today's water done." : `${goal - glasses} more to fill it`}</HT>
           </View>
@@ -57,9 +57,9 @@ export default function Water() {
             <Pressable onPress={() => { tap(); void removeGlass(date); }} disabled={!glasses} accessibilityRole="button" accessibilityLabel="Remove a glass" style={{ flex: 1, height: 48, borderRadius: 16, borderWidth: 1, borderColor: hm.line, alignItems: "center", justifyContent: "center", opacity: glasses ? 1 : 0.4 }}>
               <Ionicons name="remove" size={22} color={hm.ink} />
             </Pressable>
-            <Pressable onPress={() => { tap(); void addGlass(date); }} accessibilityRole="button" accessibilityLabel="Add a glass" style={{ flex: 2, height: 48, borderRadius: 16, backgroundColor: "#ff8127", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 }}>
-              <Ionicons name="add" size={22} color="#212121" />
-              <HT size={15} weight="600" color="#212121">Add a glass</HT>
+            <Pressable onPress={() => { tap(); void addGlass(date); }} accessibilityRole="button" accessibilityLabel="Add a glass" style={{ flex: 2, height: 48, borderRadius: 16, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 }}>
+              <Ionicons name="add" size={22} color="#15414e" />
+              <HT size={15} weight="600" color="#15414e">Add a glass</HT>
             </Pressable>
           </View>
         </Card>

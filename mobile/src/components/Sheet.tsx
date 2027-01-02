@@ -15,7 +15,7 @@ export function Sheet({
   onClose,
   children,
   full,
-  bg = "#0b0d16",
+  bg = "#173a44",
   style,
 }: {
   open: boolean;
@@ -43,8 +43,8 @@ export function Sheet({
           style={[
             {
               backgroundColor: bg,
-              borderTopLeftRadius: 22,
-              borderTopRightRadius: 22,
+              borderTopLeftRadius: 32,
+              borderTopRightRadius: 32,
               overflow: "hidden",
               paddingBottom: full ? 0 : insets.bottom + 16,
             },

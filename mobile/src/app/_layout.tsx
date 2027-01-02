@@ -1,14 +1,16 @@
-import { Fragment, useEffect } from "react";
+import { useEffect } from "react";
 import { useFonts } from "expo-font";
+import { Urbanist_200ExtraLight } from "@expo-google-fonts/urbanist/200ExtraLight";
 import { Urbanist_300Light } from "@expo-google-fonts/urbanist/300Light";
 import { Urbanist_400Regular } from "@expo-google-fonts/urbanist/400Regular";
 import { Urbanist_500Medium } from "@expo-google-fonts/urbanist/500Medium";
 import { Urbanist_600SemiBold } from "@expo-google-fonts/urbanist/600SemiBold";
 import { Urbanist_700Bold } from "@expo-google-fonts/urbanist/700Bold";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { DarkTheme, ThemeProvider } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
+import { Backdrop, toneFor } from "@/components/Backdrop";
 import { SessionProvider, useSession } from "@/state/session";
 import { FoodProvider } from "@/state/food";
 import { DayProvider } from "@/state/day";
@@ -31,7 +33,6 @@ function Gate() {
   const { ready, member } = useSession();
   const segments = useSegments();
   const router = useRouter();
-  const { colors, theme } = useTheme();
 
   useEffect(() => {
     if (!ready) return;
@@ -54,13 +55,13 @@ function Gate() {
 
   return (
     <>
-      <StatusBar style={theme === "dark" ? "light" : "dark"} />
+      <StatusBar style={"light"} />
       <Stack
-        // the tracker and store read their colours directly, so they start afresh when the theme changes
-        screenLayout={({ children, route }) => <Fragment key={/^(food|store)/.test(route.name) ? theme : "same"}>{children}</Fragment>}
+        // the tabs paint their own landscape, and the store menu slides over the page behind it
+        screenLayout={({ children, route }) => (/^\(tabs\)$|^store\/menu$/.test(route.name) ? children : <Backdrop tone={toneFor(route.name)}>{children}</Backdrop>)}
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.black },
+          contentStyle: { backgroundColor: "transparent" },
           animation: "fade",
         }}
       >
@@ -124,13 +125,16 @@ function Gate() {
   );
 }
 
+const CLEAR = { ...DarkTheme, colors: { ...DarkTheme.colors, background: "transparent", card: "transparent" } };
+
 export default function RootLayout() {
-  const [fonts, failed] = useFonts({ Urbanist_300Light, Urbanist_400Regular, Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold });
+  const [fonts, failed] = useFonts({ Urbanist_200ExtraLight, Urbanist_300Light, Urbanist_400Regular, Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold });
   if (!fonts && !failed) return null;
   return (
     <SafeAreaProvider>
+      {/* every navigator is clear, so the landscape behind it shows */}
+      <ThemeProvider value={CLEAR}>
       <LangProvider>
-      <ThemeProvider>
         <SessionProvider>
           <FoodProvider>
             <DayProvider>
@@ -147,8 +151,8 @@ export default function RootLayout() {
             </DayProvider>
           </FoodProvider>
         </SessionProvider>
-      </ThemeProvider>
       </LangProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

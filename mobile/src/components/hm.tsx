@@ -4,35 +4,22 @@ import { Text } from "@/components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { PaneFill, TopBar, type PaneTone } from "@/components/look";
 import Svg, { Circle, Defs, G, Line, Path, Rect, Stop, LinearGradient as SvgGradient, Text as SvgText, Ellipse } from "react-native-svg";
 import * as Haptics from "expo-haptics";
-import { twoTone } from "@/theme/mode";
-import { Mist } from "@/components/look";
+
 
 /** The calorie tracker's names for the app's colours, in light and dark. */
-export const hm = twoTone(
-  {
-    bg: "#f1f3f5", card: "#ffffff", ink: "#212121", ink2: "#3c4246", sub: "#626970", faint: "#868d93", line: "#e4e8ec", chip: "#eceff2",
-    teal: "#212121", tealSoft: "#ffeedd", tealLine: "#ffd2ab", mint: "#19b97f", orange: "#ff8127", orangeSoft: "#ffeedd", amber: "#ffb02e",
-    yellowCard: "#ffeb8a", yellowInk: "#5e4300", red: "#d8433b", redSoft: "#fdeceb", green: "#0b7a53", purple: "#6b52e0", purpleSoft: "#eeeafd",
-    navy: "#1f2433", navy2: "#2a3044", navyLine: "#3a4158", sleepBlue: "#5b8dff", blue: "#2f7de0", rust: "#ff8127",
-    onDark: "#ffffff", track: "#e6e9ed",
-  },
-  {
-    bg: "#131516", card: "#1e2122", ink: "#f6f7f7", ink2: "#d5dadd", sub: "#a7aeb2", faint: "#8a9196", line: "#2e3335", chip: "#2a2e30",
-    teal: "#f6f7f7", tealSoft: "#3a271a", tealLine: "#5c3c22", orangeSoft: "#3a271a", yellowCard: "#4a3d14", yellowInk: "#ffe08a",
-    red: "#ff7a72", redSoft: "#3a1f1e", green: "#4fe0a3", purple: "#a897ff", purpleSoft: "#2b2740", navy: "#131720", navy2: "#1f2430", navyLine: "#323949",
-    blue: "#7db4ff", onDark: "#212121", track: "#2e3335",
-  },
-);
-
-export const hmShadow = {
-  shadowColor: "#3c4b5a",
-  shadowOpacity: 0.07,
-  shadowRadius: 22,
-  shadowOffset: { width: 0, height: 8 },
-  elevation: 2,
+export const hm = {
+  bg: "transparent", card: "rgba(255,255,255,0.13)", solid: "#173a44", ink: "#ffffff", ink2: "rgba(255,255,255,0.92)", sub: "rgba(255,255,255,0.82)", faint: "rgba(255,255,255,0.72)", line: "rgba(255,255,255,0.17)", chip: "rgba(255,255,255,0.14)",
+  teal: "#ffffff", tealSoft: "rgba(255,255,255,0.2)", tealLine: "rgba(255,255,255,0.4)", mint: "#8fdcae", orange: "#8fdcf2", orangeSoft: "rgba(120,200,228,0.26)", amber: "#f4b26a",
+  yellowCard: "rgba(244,178,106,0.3)", yellowInk: "#ffe0b0", red: "#ffb0a8", redSoft: "rgba(255,120,110,0.22)", green: "#b5f0c0", purple: "#cfc4ff", purpleSoft: "rgba(170,150,255,0.24)",
+  navy: "rgba(10,26,34,0.5)", navy2: "#173a44", navyLine: "rgba(255,255,255,0.2)", sleepBlue: "#9cc0ff", blue: "#9fdcf2", rust: "#ffffff",
+  onDark: "#15414e", track: "rgba(255,255,255,0.2)",
 } as const;
+
+/** Glass has no shadow of its own: on Android one would show through it. */
+export const hmShadow = {} as const;
 
 export function tap() {
   Haptics.selectionAsync().catch(() => {});
@@ -57,8 +44,7 @@ export function HT({ children, size = 14, weight = "400", color = hm.ink, style,
 /** The tracker's soft mint→blush wash behind Home / Diet. */
 export function Wash({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ flex: 1, backgroundColor: hm.bg }, style]}>
-      <Mist tone="orange" />
+    <View style={[{ flex: 1, backgroundColor: "transparent" }, style]}>
       {children}
     </View>
   );
@@ -66,12 +52,13 @@ export function Wash({ children, style }: { children?: ReactNode; style?: StyleP
 
 export function HMHeader({ title, onBack, right, dark, center = true, children }: { title?: ReactNode; onBack?: () => void; right?: ReactNode; dark?: boolean; center?: boolean; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
-  const ink = dark ? "#fff" : hm.ink;
+  const ink = "#fff";
+  if (typeof title === "string" && !children) return <TopBar top={insets.top} title={title} onBack={onBack} right={right} />;
   return (
     <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", minHeight: insets.top + 52 }}>
       {onBack ? (
-        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="chevron-back" size={24} color={ink} />
+        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 44, height: 44, marginLeft: 10, borderRadius: 22, backgroundColor: hm.card, borderWidth: 1, borderColor: hm.line, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="chevron-back" size={20} color={ink} />
         </Pressable>
       ) : (
         <View style={{ width: 44 }} />
@@ -85,20 +72,22 @@ export function HMHeader({ title, onBack, right, dark, center = true, children }
   );
 }
 
-export function Card({ children, style, onPress, accessibilityLabel, padding = 16 }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number }) {
-  const base: StyleProp<ViewStyle> = [{ backgroundColor: hm.card, borderRadius: 24, borderCurve: "continuous", padding }, hmShadow, style];
-  if (!onPress) return <View style={base}>{children}</View>;
+export function Card({ children, style, onPress, accessibilityLabel, padding = 16, tone }: { children: ReactNode; tone?: PaneTone; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; padding?: number }) {
+  const base: StyleProp<ViewStyle> = [{ borderRadius: 28, borderCurve: "continuous", padding }, style];
+  const own = StyleSheet.flatten(base);
+  const pane = own.backgroundColor ? null : <PaneFill tone={tone} radius={Number(own.borderRadius)} />;
+  if (!onPress) return <View style={base}>{pane}{children}</View>;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={({ pressed }) => [base, pressed && { opacity: 0.92 }]}>
-      {children}
+      {pane}{children}
     </Pressable>
   );
 }
 
 /** Full-width deep-teal button — "Next", "Add", "Track For Breakfast". */
 export function Btn({ label, onPress, disabled, tone = "teal", style, icon, small, busy }: { label: string; onPress: () => void; disabled?: boolean; tone?: "teal" | "black" | "white" | "orange" | "red" | "purple" | "navy"; style?: StyleProp<ViewStyle>; icon?: keyof typeof Ionicons.glyphMap; small?: boolean; busy?: boolean }) {
-  const bg = disabled ? hm.chip : { teal: hm.orange, black: "#111", white: hm.card, orange: hm.rust, red: hm.red, purple: hm.purple, navy: hm.navy }[tone];
-  const fg = disabled ? hm.faint : tone === "white" ? hm.ink : tone === "teal" || tone === "orange" ? "#212121" : tone === "red" || tone === "purple" ? hm.card : "#fff";
+  const bg = disabled ? hm.chip : { teal: "#ffffff", black: "rgba(8,24,29,0.72)", white: hm.card, orange: "#ffffff", red: hm.red, purple: hm.purple, navy: hm.navy }[tone];
+  const fg = disabled ? hm.faint : tone === "white" ? hm.ink : tone === "black" || tone === "navy" ? "#fff" : hm.onDark;
   return (
     <Pressable
       onPress={() => {
@@ -121,15 +110,15 @@ export function Btn({ label, onPress, disabled, tone = "teal", style, icon, smal
 /** Pinned footer for a primary action. */
 export function Footer({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
-  return <View style={[{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: hm.card, borderTopWidth: 1, borderTopColor: hm.line }, style]}>{children}</View>;
+  return <View style={[{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: "rgba(12,34,41,0.94)", borderTopWidth: 1, borderTopColor: hm.line }, style]}>{children}</View>;
 }
 
 /** The orange outlined "+" next to every meal and food. */
-export function PlusBtn({ onPress, label, color = hm.orange, filled, size = 22 }: { onPress: () => void; label: string; color?: string; filled?: boolean; size?: number }) {
+export function PlusBtn({ onPress, label, color = "#ffffff", filled, size = 22 }: { onPress: () => void; label: string; color?: string; filled?: boolean; size?: number }) {
   return (
     <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={label} hitSlop={10} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
       <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: filled ? 0 : 1.5, borderColor: color, backgroundColor: filled ? color : "transparent", alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name="add" size={size - 6} color={filled ? "#212121" : color} />
+        <Ionicons name="add" size={size - 6} color={filled ? "#15414e" : color} />
       </View>
     </Pressable>
   );
@@ -161,7 +150,7 @@ export function Divider({ style, color = hm.line }: { style?: StyleProp<ViewStyl
 /** Floating mint sparkle — "ask the coach" on every tracker page. */
 export function SparkleFab({ onPress, bottom = 24 }: { onPress: () => void; bottom?: number }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel="Ask F7 Coach" style={({ pressed }) => [{ position: "absolute", right: 16, bottom, width: 54, height: 54, borderRadius: 27, backgroundColor: "#111", alignItems: "center", justifyContent: "center" }, hmShadow, { shadowOpacity: 0.2 }, pressed && { transform: [{ scale: 0.96 }] }]}>
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityLabel="Ask F7 Coach" style={({ pressed }) => [{ position: "absolute", right: 16, bottom, width: 54, height: 54, borderRadius: 27, backgroundColor: "rgba(8,24,29,0.72)", alignItems: "center", justifyContent: "center" }, hmShadow, { shadowOpacity: 0.2 }, pressed && { transform: [{ scale: 0.96 }] }]}>
       <Ionicons name="sparkles" size={24} color="#fff" />
     </Pressable>
   );
@@ -182,7 +171,7 @@ export function HMSheet({ open, onClose, children, title, scroll, maxHeight = 0.
       },
     }),
   ).current;
-  const bg = dark ? hm.navy2 : hm.card;
+  const bg = hm.solid;
   const ink = dark ? "#fff" : hm.ink;
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -333,7 +322,7 @@ export function WeightChart({ points, goal, band, width, height = 250, unit }: {
       {points.map((p, i) => (
         <Circle key={i} cx={X(i)} cy={Y(p.y)} r={i === points.length - 1 ? 5 : 3.5} fill={i === points.length - 1 ? hm.ink : hm.orange} stroke="#fff" strokeWidth={i === points.length - 1 ? 2 : 0} />
       ))}
-      <Rect x={Math.min(lx - 36, width - 80)} y={ly + 12} width={72} height={34} rx={12} fill={hm.card} stroke={hm.line} />
+      <Rect x={Math.min(lx - 36, width - 80)} y={ly + 12} width={72} height={34} rx={12} fill={hm.solid} stroke={hm.line} />
       <SvgText fontFamily="Urbanist_600SemiBold" x={Math.min(lx - 36, width - 80) + 36} y={ly + 27} fontSize={11} fontWeight="700" fill={hm.ink} textAnchor="middle">{`${last.y} ${unit}`}</SvgText>
       <SvgText fontFamily="Urbanist_600SemiBold" x={Math.min(lx - 36, width - 80) + 36} y={ly + 40} fontSize={8} fill={hm.sub} textAnchor="middle">{last.x}</SvgText>
       {labels.map((l) => (
@@ -403,7 +392,7 @@ export function LockedRows({ title, line, rows = 4 }: { title: string; line?: st
           <View style={{ width: 28, height: 10, borderRadius: 5, backgroundColor: hm.chip }} />
         </View>
       ))}
-      <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: hm.card + "a8" }]}>
+      <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(23,58,68,0.72)" }]}>
         <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: hm.ink, alignItems: "center", justifyContent: "center", backgroundColor: hm.card }}>
           <Ionicons name="lock-closed" size={16} color={hm.ink} />
         </View>
@@ -414,15 +403,15 @@ export function LockedRows({ title, line, rows = 4 }: { title: string; line?: st
   );
 }
 
-/** Tabs under a header: All Meals · Breakfast · … with a red underline. */
-export function UnderlineTabs<T extends string>({ items, value, onChange, color = hm.red }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; color?: string }) {
+/** Pills under a header: All meals, Breakfast, … The one you are on is white. */
+export function UnderlineTabs<T extends string>({ items, value, onChange }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: hm.line, backgroundColor: hm.card }} contentContainerStyle={{ paddingHorizontal: 8 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
       {items.map((it) => {
         const on = it.id === value;
         return (
-          <Pressable key={it.id} onPress={() => { tap(); onChange(it.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={it.label} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, borderBottomWidth: 3, borderBottomColor: on ? color : "transparent" }}>
-            <HT size={14} weight={on ? "600" : "400"} color={on ? hm.ink : hm.sub}>{it.label}</HT>
+          <Pressable key={it.id} onPress={() => { tap(); onChange(it.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={it.label} style={{ height: 44, borderRadius: 22, paddingHorizontal: 17, justifyContent: "center", backgroundColor: on ? "#fff" : hm.card, borderWidth: 1, borderColor: on ? "#fff" : hm.line }}>
+            <HT size={14.5} weight={on ? "600" : "400"} color={on ? hm.onDark : hm.ink}>{it.label}</HT>
           </Pressable>
         );
       })}
@@ -437,7 +426,7 @@ export function Toggle<T extends string>({ items, value, onChange, tint = hm.tea
       {items.map((it) => {
         const on = it.id === value;
         return (
-          <Pressable key={it.id} onPress={() => { tap(); onChange(it.id); }} accessibilityRole="button" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={it.label} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 7, backgroundColor: on ? tint : "transparent", minWidth: 48, alignItems: "center" }}>
+          <Pressable key={it.id} onPress={() => { tap(); onChange(it.id); }} accessibilityRole="button" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={it.label} style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 17, backgroundColor: on ? tint : "transparent", minWidth: 48, alignItems: "center" }}>
             <HT size={12} weight="600" color={on ? hm.onDark : hm.sub}>{it.label}</HT>
           </Pressable>
         );
@@ -449,8 +438,8 @@ export function Toggle<T extends string>({ items, value, onChange, tint = hm.tea
 /** Single-select radio row or multi-select pill. */
 export function OptionPill({ label, on, onPress, square }: { label: string; on: boolean; onPress: () => void; square?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole={square ? "checkbox" : "radio"} accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: on ? 1.5 : 1, borderColor: on ? hm.teal : "#e3e5ea", backgroundColor: on ? hm.tealSoft : hm.card }}>
-      <View style={{ width: 18, height: 18, borderRadius: square ? 4 : 9, borderWidth: 1.5, borderColor: on ? hm.teal : "#9aa0a6", alignItems: "center", justifyContent: "center" }}>
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole={square ? "checkbox" : "radio"} accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: on ? 1.5 : 1, borderColor: on ? hm.teal : hm.line, backgroundColor: on ? hm.tealSoft : hm.card }}>
+      <View style={{ width: 18, height: 18, borderRadius: square ? 4 : 9, borderWidth: 1.5, borderColor: on ? hm.teal : hm.faint, alignItems: "center", justifyContent: "center" }}>
         {on ? <Ionicons name="checkmark" size={12} color={hm.teal} /> : null}
       </View>
       <HT size={13} weight="500" color={hm.ink}>{label}</HT>
@@ -462,7 +451,7 @@ export function OptionPill({ label, on, onPress, square }: { label: string; on: 
 export function LetterCircle({ letter, color, size = 84 }: { letter: string; color: string; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
-      <HT size={size * 0.34} weight="500" color="#212121">{letter.toUpperCase()}</HT>
+      <HT size={size * 0.34} weight="500" color="#15414e">{letter.toUpperCase()}</HT>
     </View>
   );
 }

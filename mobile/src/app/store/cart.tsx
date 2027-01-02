@@ -35,7 +35,7 @@ function Rail({ title, items, sponsored, sub, heart }: { title: string; items: t
     <StorePane padding={0} style={{ marginTop: 12, paddingVertical: 14 }}>
       <View style={{ paddingHorizontal: 14, marginBottom: 10, flexDirection: "row", alignItems: "center", gap: 8 }}>
         {sponsored ? (
-          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: "#111", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(8,24,29,0.72)", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "600" }}>F7</Text>
           </View>
         ) : null}
@@ -73,8 +73,8 @@ export default function CartPage() {
 
   if (cart.ready && items.length === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: sc.bg }}>
-        <StatusBar style="dark" />
+      <View style={{ flex: 1, backgroundColor: "transparent" }}>
+        <StatusBar style="light" />
         <BackHeader title="Cart" />
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 }}>
           <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: sc.bg2, alignItems: "center", justifyContent: "center" }}>
@@ -90,9 +90,9 @@ export default function CartPage() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg2 }}>
-      <StatusBar style="dark" />
-      <View style={{ backgroundColor: sc.bg }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
+      <View>
         <BackHeader
           title={
             <View>
@@ -241,7 +241,7 @@ export default function CartPage() {
               <Pressable key={o.t} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: o.id } })} accessibilityRole="button" accessibilityLabel={o.t} style={{ width: 200, height: 80, borderRadius: 16, backgroundColor: o.c, padding: 12, justifyContent: "center" }}>
                 <ST size={15} weight="600">{o.t}</ST>
                 <ST size={10} weight="600" muted>{o.s}</ST>
-                <View style={{ position: "absolute", right: 10, top: 10, backgroundColor: "#111", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><ST size={10} weight="600" color="#fff">Select</ST></View>
+                <View style={{ position: "absolute", right: 10, top: 10, backgroundColor: "rgba(8,24,29,0.72)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><ST size={10} weight="600" color="#fff">Select</ST></View>
               </Pressable>
             ))}
           </ScrollView>
@@ -313,7 +313,7 @@ export default function CartPage() {
       </ScrollView>
 
       {/* Sticky footer */}
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopWidth: 1, borderTopColor: sc.line, paddingBottom: Math.max(insets.bottom, 10) }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: sc.line, paddingBottom: Math.max(insets.bottom, 10) }}>
         <Pressable onPress={() => cart.setNoBag(!cart.noBag)} accessibilityRole="checkbox" accessibilityState={{ checked: cart.noBag }} accessibilityLabel="I don't need a bag" style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: sc.greenSoft, paddingHorizontal: 14, paddingVertical: 8 }}>
           <View style={{ width: 16, height: 16, borderRadius: 3, backgroundColor: cart.noBag ? sc.pink : sc.bg, borderWidth: 1, borderColor: sc.pink, alignItems: "center", justifyContent: "center" }}>
             {cart.noBag ? <Ionicons name="checkmark" size={12} color="#fff" /> : null}

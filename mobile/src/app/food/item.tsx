@@ -68,7 +68,7 @@ export default function FoodItem() {
 
   if (!food && !combo) {
     return (
-      <View style={{ flex: 1, backgroundColor: hm.bg, paddingTop: insets.top + 60, alignItems: "center", paddingHorizontal: 24 }}>
+      <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: insets.top + 60, alignItems: "center", paddingHorizontal: 24 }}>
         <HT size={16} weight="500" center>We couldn't find that food.</HT>
         <Btn label="Back to search" onPress={() => router.back()} style={{ marginTop: 18, alignSelf: "stretch" }} />
       </View>
@@ -120,8 +120,8 @@ export default function FoodItem() {
   const servings = food ? (food.servings.length ? food.servings : [food.portion]) : [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: hm.card }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-back" size={24} color={hm.ink} />
         </Pressable>
@@ -132,7 +132,7 @@ export default function FoodItem() {
 
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 30 }}>
         <View style={{ height: 112, borderRadius: 22, overflow: "hidden", justifyContent: "flex-end", padding: 14 }}>
-          <LinearGradient colors={["#ff9a4a", "#c9460f"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient colors={["rgba(64,154,186,0.9)", "rgba(36,98,126,0.84)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           <HT size={17} weight="600" color="#fff" numberOfLines={2}>{title}</HT>
           {food?.brand ? <HT size={12} color="rgba(255,255,255,0.75)">{food.brand}</HT> : null}
         </View>

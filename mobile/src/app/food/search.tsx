@@ -10,7 +10,7 @@ import { useFood } from "@/state/food";
 import { HT, hm, hmShadow, tap } from "@/components/hm";
 import { RecentList } from "@/components/extras";
 import { FoodFeature } from "@/components/FoodFeature";
-import { Mist } from "@/components/look";
+
 import { draftFromFood } from "@/lib/food-picks";
 import { useRecents } from "@/lib/recents";
 
@@ -68,8 +68,7 @@ export default function FoodSearch() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <Mist tone="orange" height={240} />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8, height: 50, borderRadius: 25, backgroundColor: hm.card, paddingHorizontal: 18 }}>
           <Ionicons name="search" size={18} color={hm.sub} />

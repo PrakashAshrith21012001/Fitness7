@@ -151,7 +151,7 @@ function SignIn() {
   });
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.black }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "transparent" }}>
       <StatusBar style="light" />
       <Image source={photo("fitedit-strength-coach")} style={{ position: "absolute", left: 0, right: 0, top: 0, width: "100%", height: height * 0.72 }} resizeMode="cover" contentPosition="top" eager accessibilityIgnoresInvertColors />
       <LinearGradient pointerEvents="none" colors={["rgba(16,12,10,0.5)", "rgba(16,12,10,0)", "rgba(23,17,14,0.75)", "#17110e"]} locations={[0, 0.2, 0.52, 0.72]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />

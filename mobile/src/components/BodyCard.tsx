@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Text } from "@/components/Text";
 import { BodyFigure } from "@/components/BodyFigure";
+import { PaneFill } from "@/components/look";
 import { DrinkBar } from "@/components/DrinkBar";
 import { litOn } from "@/lib/body";
 import { useLifts } from "@/lib/lifts";
@@ -24,25 +24,25 @@ export function BodyCard() {
   const lit = litOn(book, t, attendedIn(t, t).filter((b) => !b.id.startsWith("seed")).map((b) => b.classId));
   const say = glasses >= goal && sets ? "Full of water and worked hard." : glasses >= goal ? "Full of water. Now make it glow." : sets ? "It glows where you trained." : "Drink and it fills. Train and it glows.";
   const go = (icon: keyof typeof Ionicons.glyphMap, name: string, sub: string, tab: string) => (
-    <Pressable onPress={() => router.push(`/body?tab=${tab}` as never)} accessibilityRole="button" accessibilityLabel={`${name}, ${sub}`} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.09)" }, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={icon} size={18} color="#ffb27a" />
+    <Pressable onPress={() => router.push(`/body?tab=${tab}` as never)} accessibilityRole="button" accessibilityLabel={`${name}, ${sub}`} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.14)" }, pressed && { opacity: 0.7 }]}>
+      <Ionicons name={icon} size={18} color="#fff" />
       <View style={{ flex: 1 }}>
         <Text style={{ color: "#fff", fontSize: 14.5, fontWeight: "600" }}>{name}</Text>
-        <Text style={{ color: "rgba(255,255,255,0.72)", fontSize: 12.5 }}>{sub}</Text>
+        <Text style={{ color: "rgba(255,255,255,0.88)", fontSize: 12.5 }}>{sub}</Text>
       </View>
       <Ionicons name="chevron-forward" size={15} color="#fff" />
     </Pressable>
   );
   return (
-    <View style={{ marginHorizontal: 16, marginTop: 20, borderRadius: 30, borderCurve: "continuous", overflow: "hidden", backgroundColor: "#1a1e20", padding: 14 }}>
-      <LinearGradient pointerEvents="none" colors={["#2b3135", "#1a1e20", "#131516"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+    <View style={{ marginHorizontal: 16, marginTop: 12, borderRadius: 30, borderCurve: "continuous", overflow: "hidden", padding: 14 }}>
+      <PaneFill tone="blue" radius={30} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Pressable onPress={() => router.push("/body")} accessibilityRole="button" accessibilityLabel="Open your body today" style={{ width: 138, alignItems: "center" }}>
           <BodyFigure height={276} water={glasses / goal} lit={lit} />
         </Pressable>
         <View style={{ flex: 1, gap: 9 }}>
-          <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 21, lineHeight: 26, fontWeight: "600" }}>Your body today</Text>
-          <Text accessibilityLiveRegion="polite" style={{ color: "rgba(255,255,255,0.8)", fontSize: 14, lineHeight: 19, marginBottom: 4 }}>{say}</Text>
+          <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 25, lineHeight: 29, fontWeight: "600" }}>Your body today</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 19, marginBottom: 4 }}>{say}</Text>
           {go("barbell", "Train", sets ? `${sets} ${sets === 1 ? "set" : "sets"} today` : "Light it up", "train")}
           {go("calendar", "Your week", "One body a day", "week")}
         </View>

@@ -112,7 +112,7 @@ export default function BookingPage() {
 
   if (!booking || !cls || !workout) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.black }}>
+      <View style={{ flex: 1, backgroundColor: "transparent" }}>
         <NavyHeader title="Class" onBack={back} />
         <P style={{ padding: 16 }}>This booking is no longer here.</P>
       </View>
@@ -145,7 +145,7 @@ export default function BookingPage() {
   const openMaps = () => Linking.openURL(contact.mapsUrl).catch(() => {});
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <LinearGradient pointerEvents="none" colors={[colors.navyDeep, colors.black, colors.black]} locations={[0, 0.45, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <NavyHeader title={cls.name} onBack={back} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
@@ -192,7 +192,7 @@ export default function BookingPage() {
                     <View key={r.label} style={{ flex: 1 }}>
                       {r.top ? (
                         <View style={{ position: "absolute", top: -12, alignSelf: "center", zIndex: 2, backgroundColor: "#ffe08a", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
-                          <Text style={{ color: "#212121", fontSize: 11.5, fontWeight: "600" }}>Most opted</Text>
+                          <Text style={{ color: "#15414e", fontSize: 11.5, fontWeight: "600" }}>Most opted</Text>
                         </View>
                       ) : null}
                       <Pressable
@@ -203,9 +203,9 @@ export default function BookingPage() {
                         accessibilityRole="button"
                         accessibilityLabel={`Remind ${r.label.replace("\n", " ")}`}
                         accessibilityState={{ selected: on }}
-                        style={{ minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : colors.surface2, borderWidth: 1, borderColor: on ? "#ff8127" : colors.line }}
+                        style={{ minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : colors.surface2, borderWidth: 1, borderColor: on ? "#ffffff" : colors.line }}
                       >
-                        <Text style={{ color: on ? "#212121" : colors.white, fontSize: 13, fontWeight: "600", textAlign: "center", lineHeight: 17 }}>{r.label}</Text>
+                        <Text style={{ color: on ? "#15414e" : colors.white, fontSize: 13, fontWeight: "600", textAlign: "center", lineHeight: 17 }}>{r.label}</Text>
                       </Pressable>
                     </View>
                   );
@@ -324,7 +324,7 @@ export default function BookingPage() {
       </ScrollView>
 
       {/* sticky action */}
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: colors.line }}>
         {attended ? (
           <CultButton label="Attended ✓" variant="green" icon="checkmark" onPress={() => router.push("/activities")} />
         ) : booking.status === "confirmed" ? (

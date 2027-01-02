@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Switch, View, useWindowDimensions } from "react-native";
 import { Text, TextInput } from "@/components/Text";
-import { ArcRuler, Mist } from "@/components/look";
+import { ArcRuler } from "@/components/look";
 import { Image } from "@/components/Img";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -68,8 +68,7 @@ export default function WeightTracker() {
   const photos = Object.entries(state.weightPhotos).sort(([a], [b]) => b.localeCompare(a));
 
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <Mist tone="blue" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <View>
         <HMHeader
           title="Weight Tracker"

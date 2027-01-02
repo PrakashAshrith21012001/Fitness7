@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
-import { TextInput } from "@/components/Text";
+import { Text, TextInput } from "@/components/Text";
+import { IconBtn, Pane } from "@/components/look";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -234,8 +235,17 @@ export default function AddFood() {
   );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.black }}>
-      <ScreenHeader title="Add food" onBack={onBack} />
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "transparent" }}>
+      <ScreenHeader title="What did you eat?" onBack={onBack} />
+      <View style={{ flexDirection: "row", marginHorizontal: 20, marginBottom: 14 }}>
+        <View style={{ flexDirection: "row", gap: 7, padding: 6, borderRadius: 32, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: colors.line }}>
+          <IconBtn dark icon="add" label="Type a food" onPress={() => inputRef.current?.focus()} />
+          <IconBtn icon="camera-outline" label="Snap a photo instead" onPress={() => router.push("/food/snap")} />
+          <IconBtn icon="time-outline" label="Recent foods" onPress={() => router.push("/food/recent")} />
+          <IconBtn icon="bookmark-outline" label="My meals" onPress={() => router.push("/food/meals")} />
+          <IconBtn icon="book-outline" label="Recipes" onPress={() => router.push("/food/recipes")} />
+        </View>
+      </View>
 
       <View style={{ marginHorizontal: 20 }}>
         <Segmented value={slot} options={MEALS} onChange={setSlot} />
@@ -251,13 +261,12 @@ export default function AddFood() {
       </View>
 
       {/* The one box */}
-      <View style={{ marginTop: 12, marginHorizontal: 20, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, borderRadius: radius.pill, borderWidth: 1, borderColor: query ? colors.accentBorder : colors.line, backgroundColor: colors.surface, paddingLeft: 16, paddingRight: 6 }}>
-        <Ionicons name="search" size={18} color={colors.muted} />
+      <View style={{ marginTop: 14, marginHorizontal: 20, flexDirection: "row", alignItems: "center", gap: 6, minHeight: 64, borderRadius: 32, borderWidth: 1, borderColor: query ? "rgba(255,255,255,0.55)" : colors.line, backgroundColor: colors.surface, paddingLeft: 22, paddingRight: 10 }}>
         <TextInput
           ref={inputRef}
           value={q}
           onChangeText={setQ}
-          placeholder="What did you eat?"
+          placeholder="2 idli, sambar, one coffee"
           placeholderTextColor={colors.muted}
           autoFocus={!!params.text}
           autoCorrect={false}
@@ -270,26 +279,25 @@ export default function AddFood() {
             else if (noMatch) { setAskedModel(true); void runRead(query, true); }
           }}
           accessibilityLabel="What did you eat"
-          style={{ flex: 1, color: colors.white, ...type.title, paddingVertical: 12 }}
+          style={{ flex: 1, color: colors.white, fontSize: 21, fontWeight: "300", paddingVertical: 14 }}
         />
         {q ? (
           <Pressable onPress={() => setQ("")} accessibilityRole="button" accessibilityLabel="Clear" hitSlop={6} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close-circle" size={20} color={colors.muted} />
           </Pressable>
-        ) : (
-          <Pressable onPress={() => router.push("/food/snap")} accessibilityRole="button" accessibilityLabel="Snap a photo instead" style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface2 }}>
-            <Ionicons name="camera-outline" size={18} color={colors.lime} />
-          </Pressable>
-        )}
+        ) : null}
       </View>
-      {!query ? <Body size="micro" style={{ marginHorizontal: 20, marginTop: 8 }}>Type a dish, a brand or a whole meal — “2 idli sambar, oru coffee”, “mcaloo”, “high protein snacks”. Spelling doesn't have to be right.</Body> : null}
+      {!query ? <Body size="micro" style={{ marginHorizontal: 20, marginTop: 8 }}>Type a dish, a brand or a whole meal. Spelling doesn't have to be right.</Body> : null}
 
       <GlassTarget targetRef={blurTarget}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: plate.length ? 150 : insets.bottom + 40 }} keyboardShouldPersistTaps="always" keyboardDismissMode="on-drag">
         {/* Plate */}
         {plate.length ? (
           <Animated.View entering={FadeInDown.duration(220)} exiting={FadeOut.duration(150)} layout={LinearTransition.duration(220)}>
-            {section(`Your plate · ${plate.length}`, hide ? undefined : `${fmtKcal(total)} kcal · ${Math.round(protein)} g protein`)}
+            <Pane tone="blue" style={{ marginTop: 18, marginBottom: 12, paddingVertical: 16 }}>
+              <Text accessibilityLiveRegion="polite" style={{ color: "#fff", fontSize: 25, lineHeight: 30, fontWeight: "300" }}>{hide ? <>{plate.length} on <Text style={{ fontWeight: "600" }}>your plate</Text></> : <>That's <Text style={{ fontWeight: "600" }}>{fmtKcal(total)}</Text> calories</>}</Text>
+              <Body size="small" muted={false} style={{ marginTop: 4 }}>{plate.length} {plate.length === 1 ? "food" : "foods"}, {Math.round(protein)} g protein. Change the size below.</Body>
+            </Pane>
             <View style={[listBox, { borderColor: colors.accentBorder }]}>
               {plate.map((it, i) => (
                 <Animated.View key={`${it.foodId ?? it.name}`} entering={FadeInDown.duration(200)} layout={LinearTransition.duration(200)}>

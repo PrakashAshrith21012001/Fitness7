@@ -83,8 +83,8 @@ export default function PayPage() {
   const dimmed = cancelAsk || phase === "gpay" || phase === "failed";
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
       <View style={{ paddingTop: insets.top, height: insets.top + 48, justifyContent: "center", paddingHorizontal: 4 }}>
         <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="chevron-back" size={24} color={sc.ink} />
@@ -115,7 +115,7 @@ export default function PayPage() {
 
       {/* GPay bottom sheet */}
       {phase === "gpay" ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1, borderTopColor: sc.line }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.solid, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 16, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1, borderTopColor: sc.line }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: sc.bg2, alignItems: "center", justifyContent: "center" }}>
@@ -134,11 +134,11 @@ export default function PayPage() {
 
       {/* Payment failed sheet */}
       {phase === "failed" ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8, borderTopWidth: 1, borderTopColor: sc.line }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.solid, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8, borderTopWidth: 1, borderTopColor: sc.line }}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: sc.pinkSoft, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="alert-circle" size={40} color="#ff7a1a" />
+            <Ionicons name="alert-circle" size={40} color="#ffcf9a" />
           </View>
-          <ST size={15} weight="600" color="#ff7a1a" center>Payment Failed</ST>
+          <ST size={15} weight="600" color="#ffcf9a" center>Payment Failed</ST>
           <ST size={14} weight="700" center>Place your order now. Pay online while we deliver your order.</ST>
           <StoreButton label="Place Order Now" onPress={() => void finish("cod")} style={{ alignSelf: "stretch", marginTop: 10 }} />
           <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Not now" style={{ minHeight: 44, justifyContent: "center" }}>
@@ -150,9 +150,9 @@ export default function PayPage() {
       {/* Go back and cancel? */}
       <Modal visible={cancelAsk} transparent animationType="fade" onRequestClose={() => setCancelAsk(false)}>
         <Pressable onPress={() => setCancelAsk(false)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }} accessibilityLabel="Dismiss">
-          <Pressable onPress={() => {}} style={{ backgroundColor: sc.bg, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: sc.solid, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: Math.max(insets.bottom, 20), alignItems: "center", gap: 8 }}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: sc.pinkSoft, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="alert-circle" size={40} color="#ff7a1a" />
+              <Ionicons name="alert-circle" size={40} color="#ffcf9a" />
             </View>
             <ST size={17} weight="600" center>Go back and cancel payment?</ST>
             <ST size={12} muted center>If you go back now, your payment will be cancelled if it's not yet completed</ST>

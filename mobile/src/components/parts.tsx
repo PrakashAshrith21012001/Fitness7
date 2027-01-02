@@ -8,7 +8,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 import { runOnJS } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 
 /**
  * The twelve app parts, each used where it does a job:
@@ -183,9 +183,8 @@ export type Action = { label: string; icon: Icon; onPress: () => void; danger?: 
 
 export function ActionSheet({ open, title, actions, onClose }: { open: boolean; title: string; actions: Action[]; onClose: () => void }) {
   const colors = useColors();
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const solid = theme === "dark" ? "#1d2340" : "#ffffff";
+  const solid = "#173a44";
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: "flex-end" }}>
@@ -223,8 +222,7 @@ function MenuRow({ a, onDone, center, first }: { a: Action; onDone: () => void; 
 
 export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number }) {
   const colors = useColors();
-  const { theme } = useTheme();
-  const ring = theme === "dark" ? "#1f243a" : "#ffffff";
+  const ring = "#1f243a";
   const tints = ["#3b6fd4", "#a8541f", "#7a3fb0", "#1d7f63"];
   const extra = names.length - max;
   const dot = { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: ring, alignItems: "center" as const, justifyContent: "center" as const };
@@ -313,13 +311,12 @@ export function Slider({ value, min, max, onChange, label }: { value: number; mi
 /* ---------------- 2 modal ---------------- */
 
 export function Dialog({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: ReactNode; label: string }) {
-  const { theme } = useTheme();
   const still = useReducedMotion();
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(4,6,16,0.72)" }]} />
-        <Animated.View entering={still ? undefined : ZoomIn.springify().damping(16)} accessibilityViewIsModal accessibilityLabel={label} style={{ width: "100%", maxWidth: 380, borderRadius: 24, padding: 24, backgroundColor: theme === "dark" ? "#1d2340" : "#ffffff" }}>{children}</Animated.View>
+        <Animated.View entering={still ? undefined : ZoomIn.springify().damping(16)} accessibilityViewIsModal accessibilityLabel={label} style={{ width: "100%", maxWidth: 380, borderRadius: 24, padding: 24, backgroundColor: "#173a44" }}>{children}</Animated.View>
       </View>
     </Modal>
   );
@@ -329,7 +326,6 @@ export function Dialog({ open, onClose, children, label }: { open: boolean; onCl
 
 /** Press and hold: the card lifts over a blurred page with its actions under it. */
 export function HoldMenu({ children, actions, style, label }: { children: (open: () => void) => ReactNode; actions: Action[]; style?: StyleProp<ViewStyle>; label: string }) {
-  const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const still = useReducedMotion();
   const close = () => setOpen(false);
@@ -337,11 +333,11 @@ export function HoldMenu({ children, actions, style, label }: { children: (open:
     <>
       <View style={style}>{children(() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); setOpen(true); })}</View>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-        <BlurView intensity={50} tint={theme === "dark" ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+        <BlurView intensity={50} tint={"dark"} style={StyleSheet.absoluteFill} />
         <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close menu" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(4,6,16,0.55)" }]} />
         <View pointerEvents="box-none" style={{ flex: 1, justifyContent: "center", padding: 20, gap: 12 }} accessibilityViewIsModal accessibilityLabel={label}>
-          <Animated.View pointerEvents="none" entering={still ? undefined : ZoomIn.springify().damping(17)} style={{ borderRadius: 24, backgroundColor: theme === "dark" ? "#1d2340" : "#ffffff" }}>{children(() => {})}</Animated.View>
-          <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ width: 250, borderRadius: 24, overflow: "hidden", backgroundColor: theme === "dark" ? "#262d4d" : "#ffffff" }}>
+          <Animated.View pointerEvents="none" entering={still ? undefined : ZoomIn.springify().damping(17)} style={{ borderRadius: 24, backgroundColor: "#173a44" }}>{children(() => {})}</Animated.View>
+          <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ width: 250, borderRadius: 24, overflow: "hidden", backgroundColor: "#173a44" }}>
             {actions.map((a, i) => <MenuRow key={a.label} a={a} onDone={close} first={i === 0} />)}
           </Animated.View>
         </View>

@@ -134,8 +134,8 @@ export default function Transform() {
       </NavyPage>
 
       {/* ---------- sticky bar ---------- */}
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, backgroundColor: colors.navyDeep, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: "row", gap: 12 }}>
-        <CultButton label="Talk to us" variant="dark" onPress={talk} style={{ flex: 1 }} />
+      <View style={{ position: "absolute", left: 16, right: 16, bottom: Math.max(insets.bottom, 14) + 82, flexDirection: "row", gap: 10 }}>
+        <CultButton label="Talk to us" variant="dark" onPress={talk} style={{ flex: 1, backgroundColor: "rgba(12,34,41,0.94)" }} />
         <CultButton label="Explore plans" variant="pink" onPress={() => router.push("/membership")} style={{ flex: 1 }} />
       </View>
     </View>

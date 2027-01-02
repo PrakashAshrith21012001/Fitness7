@@ -8,7 +8,7 @@ import { Sheet } from "@/components/Sheet";
  */
 export function ActivitySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} full bg="#1d2342">
+    <Sheet open={open} onClose={onClose} full bg="#14404f">
       <FitnessProfile sheet onLeave={onClose} />
     </Sheet>
   );

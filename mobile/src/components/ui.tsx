@@ -3,10 +3,10 @@ import { Linking, Pressable, StyleSheet, View, type StyleProp, type TextStyle, t
 import { Text } from "@/components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { radius, type, font, shadow } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
-import { elevation } from "@/components/motion";
+import { radius, type, font } from "@/theme";
+import { useColors } from "@/theme/ThemeProvider";
 import { useTr } from "@/lib/lang";
+import { PaneFill } from "@/components/look";
 
 export function Display({
   children,
@@ -74,8 +74,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 }
 
 /**
- * Card — the app's one raised surface. Soft elevation instead of a hard
- * border in light mode, a hairline plus a deeper shadow in dark. `accent`
+ * Card — the app's one raised surface. A pane of glass. `accent`
  * is the single green-washed card a screen is allowed. With `onPress` the
  * whole card is the target and presses with the shared spring.
  */
@@ -93,19 +92,18 @@ export function Card({
   accessibilityLabel?: string;
 }) {
   const colors = useColors();
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   const base = [
     styles.card,
-    elevation(dark),
-    { backgroundColor: colors.surface, borderColor: "transparent" },
+        { borderColor: "transparent" },
     accent && { borderColor: colors.accentBorder, backgroundColor: colors.limeSoft },
     style,
   ];
-  if (!onPress) return <View style={base}>{children}</View>;
+  const own = StyleSheet.flatten(base) as ViewStyle;
+  const pane = own.backgroundColor ? null : <PaneFill radius={Number(own.borderRadius)} />;
+  if (!onPress) return <View style={base}>{pane}{children}</View>;
   return (
     <SpringPressable onPress={onPress} accessibilityLabel={accessibilityLabel} style={base}>
-      {children}
+      {pane}{children}
     </SpringPressable>
   );
 }
@@ -207,7 +205,7 @@ export function LimeButton({
         style={[
           styles.button,
           a,
-          isLime ? [{ backgroundColor: colors.green }, shadow.lime] : variant === "soft" ? { backgroundColor: colors.surface2 } : { backgroundColor: colors.surface },
+          isLime ? [{ backgroundColor: colors.green }] : variant === "soft" ? { backgroundColor: colors.surface2 } : { backgroundColor: colors.surface },
           disabled && { opacity: 0.5 },
           style,
         ]}

@@ -11,7 +11,7 @@ import { OnPhoto, useColors } from "@/theme/ThemeProvider";
 import { useContent } from "@/state/content";
 import { Chip, CultButton, H, NavyPage, P, Pane, SectionHead, T } from "@/components/cult";
 import { Glass, PressScale } from "@/components/motion";
-import { IconBtn, Mist, PageHead } from "@/components/look";
+import { IconBtn, PageHead } from "@/components/look";
 import { GAP, GhostSmall, PickerHead, QuickLinks, SCREEN_W, Scrim } from "@/components/FitnessShared";
 import { gymPhotos, photo, trekPhoto } from "@/lib/photos";
 
@@ -54,9 +54,9 @@ export default function Treks() {
   const star = upcoming[0];
 
   return (
-    <NavyPage top={false} mist="none">
+    <NavyPage top={false}>
       {/* ---------- the next trek, its name behind the hills ---------- */}
-      {star ? <NextTrek trek={star} height={Math.max(640, Math.min(height, 960))} top={insets.top} onOpen={() => router.push(`/trek/${star.id}`)} onPlace={() => router.push("/visit")} /> : <View style={{ paddingTop: insets.top + 8 }}><Mist tone="orange" /><PageHead title="Treks" sub="The next date is being planned. Ask us on WhatsApp and we will tell you first." /></View>}
+      {star ? <NextTrek trek={star} height={Math.max(640, Math.min(height, 960))} top={insets.top} onOpen={() => router.push(`/trek/${star.id}`)} onPlace={() => router.push("/visit")} /> : <View style={{ paddingTop: insets.top + 8 }}><PageHead title="Treks" sub="The next date is being planned. Ask us on WhatsApp and we will tell you first." /></View>}
 
       {/* ---------- Try for Free ---------- */}
       <View style={{ paddingHorizontal: 16, marginTop: 26 }}>
@@ -68,7 +68,7 @@ export default function Treks() {
             ["ridge", "trail-sign-outline", "ridge\nwalk", colors.success],
           ] as const).map(([k, icon, label, tint]) => (
             <Pressable key={k} onPress={() => setKind((v) => (v === k ? null : k))} accessibilityRole="button" accessibilityState={{ selected: kind === k }} accessibilityLabel={label.replace("\n", " ")} style={{ width: 90, alignItems: "center", gap: 8 }}>
-              <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2, borderColor: kind === k ? "#ff8127" : "transparent", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 2, borderColor: kind === k ? "#ffffff" : "transparent", alignItems: "center", justifyContent: "center" }}>
                 <Ionicons name={icon} size={26} color={tint} />
               </View>
               <Text style={{ color: kind === k ? colors.white : colors.muted, fontSize: 11, lineHeight: 14, textAlign: "center" }}>{label}</Text>
@@ -245,8 +245,8 @@ function NextTrek({ trek, height, top, onOpen, onPlace }: { trek: Trek; height: 
               {fact(days, days === "1" ? "day" : "days")}{fact(String(trek.distanceKm), "km")}{fact(String(trek.slotsLeft), "places left")}
             </View>
             <PressScale onPress={onOpen} accessibilityRole="button" accessibilityLabel={`See the trek, ${trek.title}`} style={{ height: 56, borderRadius: 28, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
-              <Text style={{ color: "#212121", fontSize: 17, fontWeight: "600" }}>See the trek</Text>
-              <Ionicons name="arrow-forward" size={18} color="#212121" />
+              <Text style={{ color: "#15414e", fontSize: 17, fontWeight: "600" }}>See the trek</Text>
+              <Ionicons name="arrow-forward" size={18} color="#15414e" />
             </PressScale>
           </Glass>
         </View>

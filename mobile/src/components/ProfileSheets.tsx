@@ -87,7 +87,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
   }, [open, thisWeek.target]);
   const step = (d: number) => setN((x) => Math.max(1, Math.min(7, x + d)));
   return (
-    <Sheet open={open} onClose={onClose} bg="#141a33">
+    <Sheet open={open} onClose={onClose} bg="#173a44">
       <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
         <Text style={{ color: W, fontSize: 20, fontWeight: "600" }}>Weekly goal</Text>
         <Text style={{ color: MUTED, fontSize: 13, lineHeight: 19, marginTop: 8 }}>How many workouts do you want to do every week? Your streak counts any week with at least one.</Text>
@@ -108,7 +108,7 @@ export function GoalSheet({ open, onClose }: { open: boolean; onClose: () => voi
           }}
           accessibilityRole="button"
           accessibilityLabel="Save weekly goal"
-          style={{ marginTop: 22, minHeight: 48, borderRadius: 14, backgroundColor: "#ff3e6c", alignItems: "center", justifyContent: "center" }}
+          style={{ marginTop: 22, minHeight: 48, borderRadius: 14, backgroundColor: "#2f86a6", alignItems: "center", justifyContent: "center" }}
         >
           <Text style={{ color: W, fontWeight: "600" }}>SAVE</Text>
         </Pressable>

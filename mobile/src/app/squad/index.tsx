@@ -86,8 +86,7 @@ export default function SquadScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#18432f" }}>
-      <LinearGradient pointerEvents="none" colors={["#2d6a4d", "#225a40", "#1a4834", "#173f2e"]} locations={[0, 0.3, 0.7, 1]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+    <View style={{ flex: 1 }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 100 }} stickyHeaderIndices={[1]}>
         {/* ---------- header over the forest ridge ---------- */}
         <View style={{ paddingTop: insets.top }}>
@@ -124,7 +123,7 @@ export default function SquadScreen() {
         </View>
 
         {/* ---------- sticky squad tabs ---------- */}
-        <View style={{ backgroundColor: "#1f5139", paddingTop: 18 }}>
+        <View style={{ backgroundColor: "#22452d", paddingTop: 18 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, gap: 6 }}>
             {tabs.map((x) => {
               const on = x.id === tab;
@@ -291,7 +290,7 @@ export default function SquadScreen() {
       {/* ---------- sticky add friends ---------- */}
       <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 12 }}>
         <PressScale onPress={() => shareText(`Join my squad at ${brand.name}! ${referText(member?.name)}`)} scale={0.98} accessibilityRole="button" accessibilityLabel={squadCopy.addFriends} style={{ height: 52, borderRadius: 14, backgroundColor: W, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: "#212121", fontSize: 14, fontWeight: "600" }}>{squadCopy.addFriends}</Text>
+          <Text style={{ color: "#15414e", fontSize: 14, fontWeight: "600" }}>{squadCopy.addFriends}</Text>
         </PressScale>
       </View>
 

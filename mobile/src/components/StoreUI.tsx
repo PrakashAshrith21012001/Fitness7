@@ -2,11 +2,11 @@ import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
+import { TopBar } from "@/components/look";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { store as sc } from "@/theme/ThemeProvider";
-import { isDark } from "@/theme/mode";
 import { useCart } from "@/state/cart";
 import { PressScale } from "@/components/motion";
 
@@ -49,7 +49,7 @@ export function IconButton({ icon, onPress, label, badge, size = 22, color = sc.
 
 export function FreeDeliveryStrip() {
   return (
-    <View style={{ backgroundColor: "#111", paddingVertical: 6, alignItems: "center" }}>
+    <View style={{ backgroundColor: "rgba(8,24,29,0.72)", paddingVertical: 6, alignItems: "center" }}>
       <Text style={{ color: "#fff", fontSize: 13, fontWeight: "500" }}>Free delivery above ₹999</Text>
     </View>
   );
@@ -61,13 +61,13 @@ export function StoreHeader({ onMenu, onSearch, top = true }: { onMenu?: () => v
   const insets = useSafeAreaInsets();
   const { bill } = useCart();
   return (
-    <View style={{ backgroundColor: sc.bg, paddingTop: top ? insets.top : 0 }}>
+    <View style={{ paddingTop: top ? insets.top : 0 }}>
       <FreeDeliveryStrip />
       <View style={{ height: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: sc.line }}>
         <IconButton icon="menu-outline" size={26} label="Menu" onPress={onMenu ?? (() => router.push("/store/menu"))} />
         <IconButton icon="search-outline" label="Search" onPress={onSearch ?? (() => router.push("/(tabs)/store"))} />
         <Pressable style={{ flex: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 }} onPress={() => router.push("/(tabs)/store")} accessibilityRole="button" accessibilityLabel="Fitness 7 store home">
-          <Image source={isDark() ? require("@/assets/brand/logo-dark.png") : require("@/assets/brand/logo-light.png")} style={{ width: 46, height: 22 }} resizeMode="contain" />
+          <Image source={require("@/assets/brand/logo-dark.png")} style={{ width: 46, height: 22 }} resizeMode="contain" />
           <Text style={{ fontSize: 17, fontWeight: "600", color: sc.ink, letterSpacing: -0.3 }}>store</Text>
         </Pressable>
         <View style={{ width: 44 }} />
@@ -81,11 +81,13 @@ export function StoreHeader({ onMenu, onSearch, top = true }: { onMenu?: () => v
 export function BackHeader({ title, right, dark, children }: { title?: ReactNode; right?: ReactNode; dark?: boolean; children?: ReactNode }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const ink = dark ? "#fff" : sc.ink;
+  const ink = "#fff";
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/store"));
+  if (typeof title === "string" && !dark) return <TopBar top={insets.top} title={title} onBack={back} right={right} />;
   return (
-    <View style={{ paddingTop: insets.top, backgroundColor: dark ? "transparent" : sc.bg }}>
-      <View style={{ height: 48, flexDirection: "row", alignItems: "center", paddingHorizontal: 4 }}>
-        <IconButton icon="chevron-back" size={24} label="Back" color={ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/store"))} />
+    <View style={{ paddingTop: insets.top, }}>
+      <View style={{ height: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: 4 }}>
+        <IconButton icon="chevron-back" size={24} label="Back" color={ink} onPress={back} />
         <View style={{ flex: 1, justifyContent: "center" }}>{typeof title === "string" ? <ST size={16} weight="700" color={ink} center>{title}</ST> : title ?? children}</View>
         {right ?? <View style={{ width: 44 }} />}
       </View>
@@ -94,8 +96,8 @@ export function BackHeader({ title, right, dark, children }: { title?: ReactNode
 }
 
 export function StoreButton({ label, onPress, tone = "pink", style, small, disabled, icon }: { label: string; onPress: () => void; tone?: "pink" | "outline" | "black" | "grey"; style?: StyleProp<ViewStyle>; small?: boolean; disabled?: boolean; icon?: keyof typeof Ionicons.glyphMap }) {
-  const bg = { pink: "#ff8127", outline: sc.bg, black: "#111", grey: "#b9bcc6" }[tone];
-  const fg = tone === "outline" ? sc.ink : tone === "pink" ? "#212121" : "#fff";
+  const bg = { pink: "#ffffff", outline: sc.bg, black: "rgba(8,24,29,0.72)", grey: "rgba(255,255,255,0.3)" }[tone];
+  const fg = tone === "outline" ? sc.ink : tone === "pink" ? "#15414e" : "#fff";
   return (
     <PressScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[{ backgroundColor: bg, borderRadius: 27, minHeight: small ? 40 : 54, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6, borderWidth: tone === "outline" ? 1 : 0, borderColor: sc.pink }, style]}>
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
@@ -126,7 +128,7 @@ export function StoreBar({ active, onDeals, tab }: { active?: "home" | "deals" |
     { id: "express", label: "F7 Express", icon: "flash-outline", onPress: () => go("/store/express") },
   ];
   return (
-    <View style={{ flexDirection: "row", backgroundColor: sc.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 8, paddingBottom: tab ? 4 : Math.max(insets.bottom, 8), paddingTop: 6 }}>
+    <View style={{ flexDirection: "row", backgroundColor: "rgba(12,34,41,0.94)", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 8, paddingBottom: tab ? 4 : Math.max(insets.bottom, 8), paddingTop: 6 }}>
       {items.map((it) => {
         const on = active === it.id;
         return (
@@ -141,6 +143,4 @@ export function StoreBar({ active, onDeals, tab }: { active?: "home" | "deals" |
   );
 }
 
-export const shadow = StyleSheet.create({
-  card: { shadowColor: "#000", shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-});
+export const shadow = { card: {} } as const;

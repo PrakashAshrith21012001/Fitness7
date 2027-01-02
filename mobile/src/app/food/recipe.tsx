@@ -20,7 +20,7 @@ export default function Recipe() {
 
   if (!r) {
     return (
-      <View style={{ flex: 1, backgroundColor: hm.card, paddingTop: insets.top + 60, paddingHorizontal: 24 }}>
+      <View style={{ flex: 1, paddingTop: insets.top + 60, paddingHorizontal: 24 }}>
         <HT size={16} weight="500" center>Recipe not found.</HT>
         <Btn label="All recipes" onPress={() => router.replace("/food/recipes")} style={{ marginTop: 16 }} />
       </View>
@@ -45,7 +45,7 @@ export default function Recipe() {
     <View style={{ flex: 1, backgroundColor: hm.card }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={{ height: 230 + insets.top, justifyContent: "center", alignItems: "center" }}>
-          <LinearGradient colors={[cat.tint, "#2b2b2e"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient colors={[`${cat.tint}aa`, "rgba(8,24,20,0.5)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           {r.photo && hasPhoto(r.photo) ? (
             <Image source={photo(r.photo)} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, width: "100%", height: "100%" }} resizeMode="cover" accessibilityLabel={r.name} />
           ) : (
@@ -123,7 +123,7 @@ export default function Recipe() {
               {s.photo && hasPhoto(s.photo) ? (
                 <Image source={photo(s.photo)} style={{ width: 76, height: 76, borderRadius: 26 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               ) : (
-                <View style={{ width: 76, height: 76, borderRadius: 26, backgroundColor: cat.tint, alignItems: "center", justifyContent: "center" }}>
+                <View style={{ width: 76, height: 76, borderRadius: 26, backgroundColor: `${cat.tint}88`, borderWidth: 1, borderColor: hm.line, alignItems: "center", justifyContent: "center" }}>
                   <Ionicons name={RECIPE_ICON[s.category]} size={32} color="rgba(255,255,255,0.92)" />
                 </View>
               )}

@@ -43,7 +43,7 @@ export default function Fitness() {
   );
 
   return (
-    <NavyPage mist="red" scroll={false} header={header} contentStyle={{ flex: 1, paddingBottom: 0 }}>
+    <NavyPage scroll={false} header={header} contentStyle={{ flex: 1, paddingBottom: 0 }}>
       {tab === "center" ? <FitnessCenter /> : tab === "home" ? <FitnessHome /> : <FitnessProfile />}
     </NavyPage>
   );

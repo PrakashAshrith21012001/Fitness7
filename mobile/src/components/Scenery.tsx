@@ -8,9 +8,9 @@ import Svg, { Path, Polygon } from "react-native-svg";
  */
 
 const PALETTES = {
-  sunset: { far: "#e7a3ad", mid: "#c98a9f", near: "#4b5b7c", trees: "#2c3a58", base: "#283152" },
+  sunset: { far: "#4f93a3", mid: "#3a7a80", near: "#2c6050", trees: "#1c4336", base: "#1d4a3c" },
   forest: { far: "#4f8f7a", mid: "#3f7c66", near: "#2d634e", trees: "#1f4a39", base: "#1d4636" },
-  footer: { far: "#456f8f", mid: "#3c5f80", near: "#5f9a8a", trees: "#2a3f5a", base: "#5a9884" },
+  footer: { far: "#3f7f78", mid: "#336b5c", near: "#2b5c48", trees: "#1b4032", base: "#245240" },
 } as const;
 
 // pine positions (x in 0–100) and heights; two rows

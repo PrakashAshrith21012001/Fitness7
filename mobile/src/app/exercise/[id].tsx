@@ -63,7 +63,7 @@ function Player() {
     <View style={{ flex: 1 }}>
       <VideoView player={player} style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />
       {status !== "readyToPlay" ? (
-        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "#7a1d08" }]}>
+        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "#0d2c38" }]}>
           <ActivityIndicator color="#9aa1b8" />
         </View>
       ) : null}
@@ -138,13 +138,13 @@ function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: {
     </PressScale>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: "#7a1d08" }}>
+    <View style={{ flex: 1, backgroundColor: "#0d2c38" }}>
       <StatusBar style="light" />
       <View style={StyleSheet.absoluteFill}>
         {poster}
         <VideoBoundary fallback={null}><Player /></VideoBoundary>
       </View>
-      <LinearGradient pointerEvents="none" colors={["rgba(120,18,4,0.6)", "rgba(255,90,30,0.2)", "rgba(150,28,6,0.88)", "rgba(110,16,2,0.97)"]} locations={[0, 0.36, 0.66, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={["rgba(10,44,60,0.86)", "rgba(26,92,116,0.5)", "rgba(12,48,64,0.9)", "rgba(6,22,30,0.97)"]} locations={[0, 0.36, 0.66, 1]} style={StyleSheet.absoluteFill} />
       <OnPhoto>
         <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 12 }}>
           <IconBtn glass icon="chevron-down" label="Close" onPress={onClose} />
@@ -158,7 +158,7 @@ function Set({ poster, exercise, title, part, onPrev, onNext, last, onClose }: {
           {/* every set you finish lights the muscle you worked */}
           {tall >= 700 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 14 }}>
-              <LinearGradient colors={["rgba(24,8,4,0)", "rgba(24,8,4,0.62)", "rgba(24,8,4,0)"]} style={{ position: "absolute", left: -20, right: -20, top: -30, bottom: -10 }} pointerEvents="none" />
+              <LinearGradient colors={["rgba(6,22,30,0)", "rgba(6,22,30,0.5)", "rgba(6,22,30,0)"]} style={{ position: "absolute", left: -20, right: -20, top: -30, bottom: -10 }} pointerEvents="none" />
               <BodyFigure height={Math.min(330, tall - insets.top - insets.bottom - 540)} back={fromBehind(exercise.muscles)} lit={{ ...litFrom(exercise.muscles.slice(1), done ? 0.3 + 0.3 * (done / sets) : 0), ...litFrom(exercise.muscles.slice(0, 1), done ? 0.65 + 0.35 * (done / sets) : 0) }} label={`${done} of ${sets} sets, ${MUSCLE_LABEL[exercise.muscles[0]].toLowerCase()} ${done ? "lit" : "not lit yet"}`} />
             </View>
           ) : null}

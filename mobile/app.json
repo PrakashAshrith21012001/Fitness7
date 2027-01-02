@@ -8,7 +8,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "fitness7",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0f1428",
+    "backgroundColor": "#0d242a",
     "primaryColor": "#8cba3d",
     "ios": {
       "supportsTablet": true,
@@ -18,7 +18,7 @@
     "android": {
       "package": "in.fitness7gym.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0f1428",
+        "backgroundColor": "#0d242a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -43,7 +43,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0f1428",
+          "backgroundColor": "#0d242a",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220
         }
@@ -70,15 +70,15 @@
           "androidIcons": {
             "shortcut_scan": {
               "foregroundImage": "./assets/images/shortcuts/scan.png",
-              "backgroundColor": "#0f1428"
+              "backgroundColor": "#0d242a"
             },
             "shortcut_food": {
               "foregroundImage": "./assets/images/shortcuts/food.png",
-              "backgroundColor": "#0f1428"
+              "backgroundColor": "#0d242a"
             },
             "shortcut_weight": {
               "foregroundImage": "./assets/images/shortcuts/weight.png",
-              "backgroundColor": "#0f1428"
+              "backgroundColor": "#0d242a"
             }
           }
         }

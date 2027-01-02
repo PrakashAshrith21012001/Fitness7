@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { inr, longDate, waLink } from "@f7/content";
 import { Text } from "@/components/Text";
 import { LimeButton, Body, Card } from "@/components/ui";
-import { IconBtn, Mist, PageHead } from "@/components/look";
+import { IconBtn, PageHead } from "@/components/look";
 import { useColors } from "@/theme/ThemeProvider";
 import { useContent } from "@/state/content";
 import { useSession } from "@/state/session";
@@ -27,7 +27,7 @@ export default function PickDates() {
   // every upcoming trip, by the days it covers: a two-day trek ends on its date
   const trips = useMemo(() => (trek && !upcoming.some((t) => t.id === trek.id) ? [trek, ...upcoming] : upcoming).map((t) => ({ t, days: /2 days/i.test(t.durationText) ? [addDays(t.date, -1), t.date] : [t.date] })), [upcoming, trek]);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/treks"));
-  if (!trek) return <View style={{ flex: 1, backgroundColor: colors.black, justifyContent: "center", padding: 24 }}><Body>No treks are open for booking right now.</Body><LimeButton label="Back" variant="soft" onPress={back} style={{ marginTop: 16 }} /></View>;
+  if (!trek) return <View style={{ flex: 1, backgroundColor: "transparent", justifyContent: "center", padding: 24 }}><Body>No treks are open for booking right now.</Body><LimeButton label="Back" variant="soft" onPress={back} style={{ marginTop: 16 }} /></View>;
 
   const [y, m] = month.split("-").map(Number);
   const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -58,8 +58,7 @@ export default function PickDates() {
     </View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <Mist tone="orange" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 18 }}><IconBtn icon="chevron-back" label="Back" onPress={back} style={{ alignSelf: "flex-start" }} /></View>
       <PageHead title="Pick your trek" sub={trek.title} style={{ paddingTop: 16 }} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 140 }}>
@@ -78,8 +77,8 @@ export default function PickDates() {
                 const on = !!iso && mine.includes(iso);
                 const [a, z] = trip ? [trip.days[0] === iso, trip.days.at(-1) === iso] : [false, false];
                 return (
-                  <Pressable key={c} disabled={!trip} onPress={() => { Haptics.selectionAsync().catch(() => {}); setPick(trip!.t.id); }} accessibilityRole={trip ? "button" : undefined} accessibilityLabel={trip ? `${trip.t.title}, ${longDate(trip.t.date)}, ${trip.t.slotsLeft} places left` : undefined} accessibilityState={trip ? { selected: on } : undefined} style={{ flex: 1, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : trip ? colors.surface2 : "transparent", borderTopLeftRadius: a ? 22 : 0, borderBottomLeftRadius: a ? 22 : 0, borderTopRightRadius: z ? 22 : 0, borderBottomRightRadius: z ? 22 : 0 }}>
-                    <Text style={{ color: on ? "#212121" : trip ? colors.white : colors.muted, opacity: trip ? 1 : 0.85, fontSize: 16, fontWeight: trip ? "700" : "500" }}>{iso ? d : ""}</Text>
+                  <Pressable key={c} disabled={!trip} onPress={() => { Haptics.selectionAsync().catch(() => {}); setPick(trip!.t.id); }} accessibilityRole={trip ? "button" : undefined} accessibilityLabel={trip ? `${trip.t.title}, ${longDate(trip.t.date)}, ${trip.t.slotsLeft} places left` : undefined} accessibilityState={trip ? { selected: on } : undefined} style={{ flex: 1, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : trip ? colors.surface2 : "transparent", borderTopLeftRadius: a ? 22 : 0, borderBottomLeftRadius: a ? 22 : 0, borderTopRightRadius: z ? 22 : 0, borderBottomRightRadius: z ? 22 : 0 }}>
+                    <Text style={{ color: on ? "#15414e" : trip ? colors.white : colors.muted, opacity: trip ? 1 : 0.85, fontSize: 16, fontWeight: trip ? "700" : "500" }}>{iso ? d : ""}</Text>
                   </Pressable>
                 );
               })}
@@ -97,7 +96,7 @@ export default function PickDates() {
         {small("Leaves from the gym", trek.includes.slice(0, 2).join(", ") + " included", <Text style={{ color: colors.white, fontSize: 17, fontWeight: "600" }}>{/\d{1,2}:\d{2} [AP]M/.exec(trek.meetingPoint)?.[0] ?? ""}</Text>)}
         {isMember && n > 1 ? <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 18, paddingHorizontal: 6 }}>The member price is for you. If someone with you isn't a member, the gym will confirm the total.</Text> : null}
       </ScrollView>
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 12) + 10, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#3c4b5a", shadowOpacity: 0.14, shadowRadius: 26, shadowOffset: { width: 0, height: -8 }, elevation: 12 }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(12,34,41,0.96)", borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 12) + 10, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#3c4b5a", shadowOpacity: 0.14, shadowRadius: 26, shadowOffset: { width: 0, height: -8 }, elevation: 12 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.white, fontSize: 27, lineHeight: 32, fontWeight: "600" }}>{inr(each * n)}</Text>
           <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 13.5 }}>{n} place{n === 1 ? "" : "s"}, {hold ? "pay at the desk" : "book on WhatsApp"}</Text>

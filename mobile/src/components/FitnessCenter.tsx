@@ -71,9 +71,9 @@ export function FitnessCenter() {
             const dt = new Date(d + "T12:00:00");
             const on = d === day;
             return (
-              <Pressable key={d} onPress={() => setDay(d)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${dt.getDate()} ${WD[dt.getDay()]}`} style={{ width: 50, height: 62, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ff8127" : "transparent" }}>
-                <Text style={{ color: on ? "#212121" : colors.white, fontSize: 16, fontWeight: "600" }}>{dt.getDate()}</Text>
-                <Text style={{ color: on ? "#212121" : colors.muted, fontSize: 12, fontWeight: "500" }}>{WD[dt.getDay()].charAt(0) + WD[dt.getDay()].slice(1).toLowerCase()}</Text>
+              <Pressable key={d} onPress={() => setDay(d)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${dt.getDate()} ${WD[dt.getDay()]}`} style={{ width: 50, height: 62, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#ffffff" : "transparent" }}>
+                <Text style={{ color: on ? "#15414e" : colors.white, fontSize: 16, fontWeight: "600" }}>{dt.getDate()}</Text>
+                <Text style={{ color: on ? "#15414e" : colors.muted, fontSize: 12, fontWeight: "500" }}>{WD[dt.getDay()].charAt(0) + WD[dt.getDay()].slice(1).toLowerCase()}</Text>
               </Pressable>
             );
           })}
@@ -141,8 +141,8 @@ export function FitnessCenter() {
       {/* ---------- Your smart workout plan ---------- */}
       <View style={{ marginTop: GAP, paddingHorizontal: 16 }}>
         <H size={20} style={{ marginBottom: 12 }}>Your smart workout plan</H>
-        <Pane padding={0} style={{ overflow: "hidden", backgroundColor: "#d8421a" }}>
-          <LinearGradient colors={["#ff8a3c", "#d8421a", "#8f1d08"]} style={{ alignItems: "center", paddingTop: 22, paddingBottom: 24, paddingHorizontal: 20 }}>
+        <Pane padding={0} style={{ overflow: "hidden", backgroundColor: "#24627e" }}>
+          <LinearGradient colors={["#4aa3c2", "#2f86a6", "#1d5870"]} style={{ alignItems: "center", paddingTop: 22, paddingBottom: 24, paddingHorizontal: 20 }}>
             <PhoneMock />
             <Text style={{ color: "#fff", fontSize: 20, lineHeight: 24, fontWeight: "600", textAlign: "center", marginTop: 18 }}>You focus on your goals.{"\n"}We'll workout a plan for you.</Text>
             <P style={{ color: "rgba(255,255,255,0.8)", marginTop: 8 }}>Trainer certified workouts at the gym</P>
@@ -292,9 +292,9 @@ function PhoneMock() {
   const colors = useColors();
   const rows = ["Plank", "Side Lunges · Right", "Side Lunges · Left", "Barbell Bench Press"];
   return (
-    <View style={{ width: 150, height: 250, borderRadius: 22, backgroundColor: "#111", borderWidth: 4, borderColor: "#2a2f45", overflow: "hidden" }}>
+    <View style={{ width: 150, height: 250, borderRadius: 22, backgroundColor: "rgba(8,24,29,0.72)", borderWidth: 4, borderColor: "#2a2f45", overflow: "hidden" }}>
       <LinearGradient colors={["#6a5cff", "#3d2fb8"]} style={{ height: 78, paddingTop: 14, paddingHorizontal: 10 }}>
-        <View style={{ alignSelf: "center", width: 44, height: 8, borderRadius: 4, backgroundColor: "#111", marginTop: -10, marginBottom: 6 }} />
+        <View style={{ alignSelf: "center", width: 44, height: 8, borderRadius: 4, backgroundColor: "rgba(8,24,29,0.72)", marginTop: -10, marginBottom: 6 }} />
         <Text style={{ color: "#fff", fontSize: 8, fontWeight: "600" }}>‹ My Workout Plan</Text>
         <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 6 }}>Lose Weight • 5 Days</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8 }}>

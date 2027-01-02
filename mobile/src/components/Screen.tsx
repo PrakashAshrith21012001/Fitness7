@@ -5,9 +5,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius } from "@/theme";
 import { useColors } from "@/theme/ThemeProvider";
-import { Body, Display } from "@/components/ui";
+import { Body } from "@/components/ui";
 import { useTr } from "@/lib/lang";
-import { IconBtn, Mist, type MistTone } from "@/components/look";
+import { PaneFill, TopBar } from "@/components/look";
 
 /**
  * Stack-screen chrome: a 44pt back target on the left (Fitts), the title,
@@ -23,33 +23,11 @@ export function ScreenHeader({
   right?: ReactNode;
   onBack?: () => void;
 }) {
-  const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const back = () => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace("/(tabs)"));
 
-  return (
-    <View
-      style={{
-        paddingTop: insets.top + 8,
-        paddingHorizontal: 18,
-        paddingBottom: 10,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-      }}
-    >
-      <IconBtn icon="chevron-back" label="Back" onPress={back} />
-      <View style={{ flex: 1 }}>
-        {title ? (
-          <Display size="h2" style={{ textTransform: "none", letterSpacing: -0.3 }}>
-            {title}
-          </Display>
-        ) : null}
-      </View>
-      {right}
-    </View>
-  );
+  return <TopBar top={insets.top} title={title} onBack={back} right={right} />;
 }
 
 export function Screen({
@@ -58,23 +36,19 @@ export function Screen({
   right,
   contentStyle,
   scroll = true,
-  mist = "green",
 }: {
   children: ReactNode;
   title?: string;
   right?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   scroll?: boolean;
-  mist?: MistTone;
 }) {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const body = (
     <View style={[{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }, contentStyle]}>{children}</View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
-      <Mist tone={mist} />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScreenHeader title={title} right={right} />
       {scroll ? (
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -136,7 +110,6 @@ export function Row({
 
 /** Rounded group of Rows with a small caption above — the grouped-list pattern from iOS/Android settings (Proximity). */
 export function Group({ title, children }: { title?: string; children: ReactNode }) {
-  const colors = useColors();
   return (
     <View style={{ marginTop: 22 }}>
       {title ? (
@@ -148,10 +121,10 @@ export function Group({ title, children }: { title?: string; children: ReactNode
         style={{
           borderRadius: radius.lg,
           borderCurve: "continuous",
-          backgroundColor: colors.surface,
           overflow: "hidden",
         }}
       >
+        <PaneFill radius={radius.lg} />
         {children}
       </View>
     </View>

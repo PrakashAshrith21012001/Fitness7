@@ -36,7 +36,7 @@ export default function ExpressPage() {
 
   if (splash) {
     return (
-      <LinearGradient colors={["#7a3fb0", "#e6215f", "#ff5a7a"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <LinearGradient colors={["#2f86a6", "#24627e", "#173a44"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <StatusBar style="light" />
         <Ionicons name="stopwatch-outline" size={64} color="#fff" />
         <Text style={{ color: "#fff", fontSize: 28, fontWeight: "600", fontStyle: "italic", marginTop: 10 }}>F7 Express</Text>
@@ -46,8 +46,8 @@ export default function ExpressPage() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
       <StoreHeader />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Change city" style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, minHeight: 44 }}>
@@ -67,18 +67,18 @@ export default function ExpressPage() {
           );
         }) : null}
 
-        <LinearGradient colors={["#1b1240", "#3b1a5a", "#1b1240"]} style={{ height: 150, marginTop: 8, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-          <View style={{ position: "absolute", bottom: -80, left: -40, right: -40, height: 160, borderRadius: 300, backgroundColor: "#0f0a2a" }} />
+        <LinearGradient colors={["rgba(64,154,186,0.9)", "rgba(44,118,148,0.86)", "rgba(36,98,126,0.84)"]} style={{ height: 150, marginTop: 8, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+          <View style={{ position: "absolute", bottom: -80, left: -40, right: -40, height: 160, borderRadius: 300, backgroundColor: "rgba(8,30,40,0.5)" }} />
           {[[30, 20], [90, 60], [300, 30], [340, 80], [200, 15]].map(([x, y]) => <View key={`${x}-${y}`} style={{ position: "absolute", left: x, top: y, width: 3, height: 3, borderRadius: 2, backgroundColor: sc.bg }} />)}
           <Ionicons name="bus-outline" size={34} color="#fff" />
           <Text style={{ color: "#fff", fontSize: 22, fontWeight: "600", marginTop: 4 }}>Next day delivery</Text>
           <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 11 }}>{city === "Other" ? "Available soon in your city" : `Order by 6 PM · at your door in ${city} tomorrow`}</Text>
         </LinearGradient>
 
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12, marginTop: 12, backgroundColor: sc.bg }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12, marginTop: 12 }}>
           {items.map((p) => (
             <Pressable key={p.id} onPress={() => router.push({ pathname: "/store/product/[id]", params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name} style={({ pressed }) => [{ width: tile }, pressed && { opacity: 0.8 }]}>
-              <View style={{ width: tile, height: tile * 1.1, borderRadius: 4, overflow: "hidden", backgroundColor: sc.bg2 }}>
+              <View style={{ width: tile, height: tile * 1.1, borderRadius: 22, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.28)" }}>
                 <Image source={productImage(p.image)} style={{ width: tile, height: tile * 1.1 }} resizeMode="cover" />
                 <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)", paddingHorizontal: 6, paddingVertical: 4 }}>
                   <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "700" }} numberOfLines={1}>{p.name}</Text>

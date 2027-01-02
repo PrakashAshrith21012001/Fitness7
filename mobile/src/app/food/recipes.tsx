@@ -41,7 +41,7 @@ export default function Recipes() {
     r.photo && hasPhoto(r.photo) ? (
       <Image source={photo(r.photo)} style={{ width: size, height: size, borderRadius: round }} resizeMode="cover" accessibilityIgnoresInvertColors />
     ) : (
-      <View style={{ width: size, height: size, borderRadius: round, backgroundColor: TINT[r.category], alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: size, height: size, borderRadius: round, backgroundColor: `${TINT[r.category]}88`, borderWidth: 1, borderColor: hm.line, alignItems: "center", justifyContent: "center" }}>
         <Ionicons name={RECIPE_ICON[r.category]} size={size * 0.42} color="rgba(255,255,255,0.92)" />
       </View>
     );
@@ -136,7 +136,7 @@ export default function Recipes() {
                     </>
                   ) : (
                     <>
-                      <LinearGradient colors={[c.tint, "#1c1c1e"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+                      <LinearGradient colors={[`${c.tint}aa`, "rgba(8,24,20,0.75)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
                       <Ionicons name={RECIPE_ICON[c.id]} size={64} color="rgba(255,255,255,0.22)" style={{ position: "absolute", right: 12, top: 14 }} />
                     </>
                   )}

@@ -40,7 +40,7 @@ export default function Success() {
         : "Your plan starts today. Walk in, the desk has your name.";
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black, paddingTop: insets.top + 60, paddingHorizontal: 24, paddingBottom: insets.bottom + 24 }}>
+    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: insets.top + 60, paddingHorizontal: 24, paddingBottom: insets.bottom + 24 }}>
       <View style={{ alignItems: "center" }}>
         <Animated.View
           style={{

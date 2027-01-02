@@ -38,8 +38,8 @@ export default function ProductPage() {
   ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
       <BackHeader right={<View style={{ flexDirection: "row" }}><IconButton icon="share-social-outline" label="Share" onPress={share} /><IconButton icon="cart-outline" label="Cart" badge={bill.count} onPress={() => router.push("/store/cart")} /></View>} />
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
         <View style={{ width, height: width * 0.9, backgroundColor: sc.bg2, alignItems: "center", justifyContent: "center" }}>
@@ -93,7 +93,7 @@ export default function ProductPage() {
         <ProductRail items={also} />
       </ScrollView>
 
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: sc.bg, borderTopWidth: 1, borderTopColor: sc.line, padding: 12, paddingBottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: sc.line, padding: 12, paddingBottom: Math.max(insets.bottom, 12), flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
           <ST size={11} muted>{n > 0 ? `${n} in cart` : "Price"}</ST>
           <ST size={18} weight="600">{inr(p.priceINR * Math.max(1, n))}</ST>

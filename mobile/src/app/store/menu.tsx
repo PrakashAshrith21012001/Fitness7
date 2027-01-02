@@ -61,11 +61,11 @@ export default function MenuPage() {
 
   return (
     <View style={{ flex: 1 }}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Animated.View style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", opacity: dim }}>
         <Pressable onPress={() => close()} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Close menu" />
       </Animated.View>
-      <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: panelW, backgroundColor: sc.bg, transform: [{ translateX: x }] }}>
+      <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: panelW, backgroundColor: "rgba(12,34,41,0.96)", transform: [{ translateX: x }] }}>
         <View style={{ paddingTop: insets.top + 4, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Pressable onPress={() => close(() => router.push("/(tabs)/store"))} accessibilityRole="button" accessibilityLabel="Store home" style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
             <ST size={16} weight="600">Fitness 7 store</ST>

@@ -51,7 +51,7 @@ export default function ScanScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace("/checkin"));
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#05070f" }}>
+    <View style={{ flex: 1 }}>
       {permission?.granted && state !== "failed" ? (
         <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={state === "looking" ? (r) => void onCode(r.data) : undefined} />
       ) : null}

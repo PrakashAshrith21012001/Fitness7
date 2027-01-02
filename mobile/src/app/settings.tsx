@@ -46,7 +46,6 @@ const slots: { id: Slot; label: string }[] = [
 export default function Settings() {
   const colors = useColors();
   const router = useRouter();
-  const { pref, setTheme } = useTheme();
   const { member, update, signOut, logWeight } = useSession();
   const { entries } = useFood();
   const { lang, setLang } = useLang();
@@ -190,23 +189,6 @@ export default function Settings() {
           value="A week before your plan ends"
           right={sw(member.notifications.renewals, toggle("renewals"), "Renewal reminders")}
         />
-      </Group>
-
-      <Group title="Appearance">
-        <View style={{ padding: 16 }}>
-          <Segmented
-            value={pref}
-            options={[
-              { id: "light", label: "Light" },
-              { id: "dark", label: "Dark" },
-              { id: "system", label: "System" },
-            ]}
-            onChange={(t) => setTheme(t)}
-          />
-          <Body size="small" style={{ marginTop: 10 }}>
-            System follows your phone's setting.
-          </Body>
-        </View>
       </Group>
 
       <Group title="Language">

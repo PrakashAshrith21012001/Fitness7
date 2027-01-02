@@ -18,9 +18,9 @@ export default function OrdersPage() {
     return `${d.getDate()} ${d.toLocaleString("en-IN", { month: "short" })}, ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
   };
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg2 }}>
-      <StatusBar style="dark" />
-      <View style={{ backgroundColor: sc.bg }}><BackHeader title="Your Orders" /></View>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style="light" />
+      <View><BackHeader title="Your Orders" /></View>
       {orders.length === 0 ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 10 }}>
           <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: sc.bg, alignItems: "center", justifyContent: "center" }}>

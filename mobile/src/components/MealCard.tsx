@@ -4,9 +4,9 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { fmtKcal, type MealSlot } from "@f7/content";
 import { radius } from "@/theme";
-import { useColors, useTheme } from "@/theme/ThemeProvider";
+import { useColors } from "@/theme/ThemeProvider";
 import { Body } from "@/components/ui";
-import { PressScale, elevation } from "@/components/motion";
+import { PressScale } from "@/components/motion";
 import type { FoodEntry } from "@/state/food";
 import { Kcal } from "@/components/Kcal";
 
@@ -28,8 +28,6 @@ const META: Record<MealSlot, { icon: keyof typeof Ionicons.glyphMap; hint: strin
  */
 export function MealCard({ slot, label, entries, target, hideCalories, onRemove }: { slot: MealSlot; label: string; entries: FoodEntry[]; target: number | null; hideCalories?: boolean; onRemove: (id: string) => void }) {
   const colors = useColors();
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const m = META[slot];
@@ -39,7 +37,7 @@ export function MealCard({ slot, label, entries, target, hideCalories, onRemove 
   const filled = entries.length > 0;
 
   return (
-    <View style={[{ borderRadius: radius.lg, borderWidth: dark ? 1 : 0, borderColor: colors.line, backgroundColor: colors.surface, overflow: "hidden" }, elevation(dark)]}>
+    <View style={[{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: "hidden" }]}>
       <Pressable
         onPress={() => filled && setOpen((o) => !o)}
         accessibilityRole={filled ? "button" : undefined}

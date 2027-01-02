@@ -41,7 +41,7 @@ export default function PlanResult() {
 
   if (!plan) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.black, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator color={colors.white} />
       </View>
     );
@@ -58,7 +58,7 @@ export default function PlanResult() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.black }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <NavyPage top={false} header={<NavyHeader title={plan.title} onBack={back} />} contentStyle={{ paddingBottom: insets.bottom + 140 }}>
         <View style={{ paddingHorizontal: 16 }}>
           <P>{plan.sub}</P>
@@ -110,7 +110,7 @@ export default function PlanResult() {
         </View>
       </NavyPage>
 
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: colors.black, borderTopWidth: 1, borderTopColor: colors.line, gap: 8 }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: "rgba(12,34,41,0.96)", borderTopWidth: 1, borderTopColor: colors.line, gap: 8 }}>
         {firstEx ? <CultButton label="Start workout" variant="pink" onPress={() => router.push(`/exercise/${firstEx.id}`)} /> : <CultButton label="Rest day — see tomorrow" variant="dark" onPress={() => setSel((sel + 1) % 7)} />}
         <CultButton label="Rebuild plan" variant="ghost" onPress={rebuild} />
       </View>

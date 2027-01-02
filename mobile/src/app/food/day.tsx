@@ -8,11 +8,10 @@ import { TRACKER_MEALS, macrosFor, mealIdeas, pct, type MealSlot } from "@f7/con
 import { today } from "@/state/session";
 import { useFood, type DraftItem, type FoodEntry } from "@/state/food";
 import { useTracker } from "@/state/tracker";
-import { LinearGradient } from "expo-linear-gradient";
 import { Text } from "@/components/Text";
 import { Image } from "@/components/Img";
-import { IconBtn, PETAL } from "@/components/look";
-import { ArcRing, Btn, Card, Divider, HMSheet, HT, PlusBtn, Wash, hm, hmShadow, tap } from "@/components/hm";
+import { IconBtn, Pane, WhiteBar } from "@/components/look";
+import { ArcRing, Btn, Divider, HMSheet, HT, PlusBtn, Wash, hm, hmShadow, tap } from "@/components/hm";
 import { DateSheet, MealPickerSheet, TrackerTabBar, useMealPicker } from "@/components/TrackerKit";
 import { foodPhoto } from "@/lib/photos";
 import { dayLabel, fmt, useTrackerDay } from "@/lib/tracker-day";
@@ -66,10 +65,10 @@ export default function DietDay() {
   const hour = new Date().getHours();
   const now: MealSlot = hour < 10 ? "breakfast" : hour < 12 ? "morning_snack" : hour < 16 ? "lunch" : hour < 19 ? "snacks" : "dinner";
   const [openMeal, setOpenMeal] = useState<MealSlot | null>(now);
-  const macros: [string, number, number, readonly [string, string]][] = [
-    ["Protein", t.proteinG, day.targets.proteinG, PETAL.green],
-    ["Carbs", t.carbsG, day.targets.carbsG, PETAL.orange],
-    ["Fat", t.fatG, day.targets.fatG, PETAL.violet],
+  const macros: [string, number, number, string][] = [
+    ["Protein", t.proteinG, day.targets.proteinG, "#7fd0ea"],
+    ["Carbs", t.carbsG, day.targets.carbsG, "#c3dc74"],
+    ["Fat", t.fatG, day.targets.fatG, "#cdbcf5"],
   ];
   const link = (icon: keyof typeof Ionicons.glyphMap, label: string, go: () => void) => (
     <Pressable key={label} onPress={() => { tap(); go(); }} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: hm.card }, hmShadow, pressed && { opacity: 0.8 }]}>
@@ -84,40 +83,41 @@ export default function DietDay() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingBottom: 16 }}>
           <IconBtn icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
           <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={{ color: hm.ink, fontSize: 25, lineHeight: 29, fontWeight: "600", letterSpacing: -0.4 }}>Calories</Text>
-            <Pressable onPress={() => { tap(); setDateOpen(true); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <HT size={14} color={hm.sub}>{dayLabel(date)}</HT>
-              <Ionicons name="chevron-down" size={13} color={hm.sub} />
+            <Pressable onPress={() => { tap(); setDateOpen(true); }} accessibilityRole="button" accessibilityLabel={`Date: ${dayLabel(date)}. Change`} hitSlop={6} style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: hm.card, borderWidth: 1, borderColor: hm.line }}>
+              <HT size={14.5}>{dayLabel(date)}</HT>
+              <Ionicons name="chevron-down" size={13} color={hm.ink} />
             </Pressable>
           </View>
           <IconBtn icon="stats-chart-outline" label="Open insights" onPress={() => router.push(`/food/insights${q}` as never)} />
           <IconBtn icon="ellipsis-horizontal" label="More options" onPress={() => setMore(true)} />
         </View>
 
-        <Card style={{ marginHorizontal: 16 }} padding={20}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <View style={{ flex: 1 }}>
-              <HT size={15} color={hm.sub}>Eaten</HT>
-              <Text style={{ color: hm.ink, fontSize: 48, lineHeight: 54, fontWeight: "600", letterSpacing: -1.6 }}>{fmt(t.kcal)}</Text>
-              <HT size={15} color={hm.sub}>of {fmt(day.targets.kcal)} Cal</HT>
-            </View>
-            <ArcRing size={132} stroke={16} progress={pct(t.kcal, day.targets.kcal)} over={past}>
-              <Text style={{ color: hm.ink, fontSize: 25, lineHeight: 28, fontWeight: "600" }}>{past ? `+${fmt(Math.round(t.kcal - day.targets.kcal))}` : fmt(left)}</Text>
-              <HT size={13} color={hm.sub}>{past ? "over" : "left"}</HT>
-            </ArcRing>
+        <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 43, lineHeight: 47, fontWeight: "200", letterSpacing: -0.8, paddingHorizontal: 18, marginBottom: 20 }}>Your <Text style={{ fontWeight: "600" }}>food</Text>{"\n"}{date === today() ? "today" : "that day"}</Text>
+
+        <Pane tone="blue" radius={30} onPress={() => router.push(`/food/insights${q}` as never)} label={`${fmt(t.kcal)} of ${fmt(day.targets.kcal)} calories. Open insights`} style={{ marginHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 18, paddingVertical: 18, paddingHorizontal: 20 }}>
+          <ArcRing size={98} stroke={11} color="#fff" progress={pct(t.kcal, day.targets.kcal)}>
+            <Text style={{ color: "#fff", fontSize: 20, fontWeight: "600" }}>{Math.round(pct(t.kcal, day.targets.kcal) * 100)}%</Text>
+          </ArcRing>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: "#fff", fontSize: 29, lineHeight: 34, fontWeight: "300" }}><Text style={{ fontWeight: "600" }}>{past ? fmt(Math.round(t.kcal - day.targets.kcal)) : fmt(left)}</Text> {past ? "over" : "left"}</Text>
+            <HT size={14.5} style={{ marginTop: 5 }}>{fmt(t.kcal)} of {fmt(day.targets.kcal)} calories</HT>
+            <HT size={14.5}>{Math.round(t.proteinG)} of {Math.round(day.targets.proteinG)} g protein</HT>
           </View>
-        </Card>
+        </Pane>
         <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, marginTop: 12 }}>
           {macros.map(([name, have, goal, c]) => (
-            <View key={name} accessible accessibilityLabel={`${name}, ${Math.round(have)} of ${Math.round(goal)} grams`} style={[{ flex: 1, backgroundColor: hm.card, borderRadius: 22, padding: 14 }, hmShadow]}>
-              <HT size={13} color={hm.sub}>{name}</HT>
-              <HT size={18} weight="600">{Math.round(have)} g</HT>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: hm.track, marginTop: 8, overflow: "hidden" }}>
-                <LinearGradient colors={[c[1], c[0]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.min(100, goal ? (have / goal) * 100 : 0)}%`, height: 8, borderRadius: 4 }} />
+            <Pane key={name} radius={24} style={{ flex: 1, padding: 14 }}>
+              <View accessible accessibilityLabel={`${name}, ${Math.round(have)} of ${Math.round(goal)} grams`}>
+                <HT size={13}>{name}</HT>
+                <HT size={19} weight="600">{Math.round(have)} g</HT>
+                <View style={{ height: 8, borderRadius: 4, backgroundColor: hm.track, marginTop: 8, overflow: "hidden" }}>
+                  <View style={{ width: `${Math.min(100, goal ? (have / goal) * 100 : 0)}%`, height: 8, borderRadius: 4, backgroundColor: c }} />
+                </View>
               </View>
-            </View>
+            </Pane>
           ))}
         </View>
+        <WhiteBar text={`Add ${(TRACKER_MEALS.find((m) => m.id === now)?.label ?? "food").toLowerCase()}`} icon="add" onPress={() => meal.go(now)} style={{ marginHorizontal: 16, marginTop: 12 }} />
 
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 20, paddingRight: 16, marginTop: 22, marginBottom: 12 }}>
           <HT size={20} weight="600" style={{ flex: 1 }}>Meals</HT>
@@ -145,8 +145,8 @@ export default function DietDay() {
                   </View>
                   {list.length ? <Text style={{ color: over ? hm.red : hm.ink, fontSize: 17, fontWeight: "600", marginRight: 10 }}>{fmt(mt.kcal)}<Text style={{ fontSize: 12.5, fontWeight: "400", color: over ? hm.red : hm.sub }}> Cal</Text></Text> : null}
                 </Pressable>
-                <Pressable onPress={() => { tap(); meal.go(m.id); }} accessibilityRole="button" accessibilityLabel={`Add to ${m.label}`} hitSlop={6} style={({ pressed }) => [{ width: 42, height: 42, borderRadius: 21, backgroundColor: list.length ? hm.chip : hm.orange, alignItems: "center", justifyContent: "center" }, pressed && { opacity: 0.8 }]}>
-                  <Ionicons name="add" size={21} color={list.length ? hm.ink : "#212121"} />
+                <Pressable onPress={() => { tap(); meal.go(m.id); }} accessibilityRole="button" accessibilityLabel={`Add to ${m.label}`} hitSlop={6} style={({ pressed }) => [{ width: 42, height: 42, borderRadius: 21, backgroundColor: list.length ? hm.chip : "#fff", alignItems: "center", justifyContent: "center" }, pressed && { opacity: 0.8 }]}>
+                  <Ionicons name="add" size={21} color={list.length ? hm.ink : "#15414e"} />
                 </Pressable>
               </View>
               {open && list.length ? (
@@ -154,7 +154,7 @@ export default function DietDay() {
                   {list.map((e) => (
                     <View key={e.id}>
                       <Divider style={{ marginLeft: 14 }} />
-                      <SwipeRow label={e.name} bg={hm.card} onDelete={() => del(e)}>
+                      <SwipeRow label={e.name} bg="transparent" onDelete={() => del(e)}>
                         <Pressable onPress={() => { tap(); setMenu(e); }} accessibilityRole="button" accessibilityLabel={`${e.name}, ${e.portionLabel ?? ""}, ${e.kcal} calories. Options`} style={{ flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingRight: 2, minHeight: 56 }}>
                           <View style={{ flex: 1 }}>
                             <HT size={15} weight="500" numberOfLines={1}>{e.name}</HT>
@@ -178,7 +178,7 @@ export default function DietDay() {
                   <HT size={13} color={hm.sub} style={{ marginHorizontal: 20, marginTop: 4, marginBottom: 8 }}>A few ideas. One tap adds the plate.</HT>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14 }}>
                     {ideas.map((idea) => (
-                      <View key={idea.title} style={{ width: 216, backgroundColor: hm.bg, borderRadius: 22, padding: 14 }}>
+                      <View key={idea.title} style={{ width: 216, backgroundColor: "rgba(8,24,29,0.28)", borderRadius: 22, padding: 14 }}>
                         <HT size={14.5} weight="600" numberOfLines={1}>{idea.title}</HT>
                         <HT size={12.5} color={hm.sub} numberOfLines={2} style={{ marginTop: 3, minHeight: 34 }}>{idea.items.map((x) => `${x.food.name} (${x.label})`).join(", ")}</HT>
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
@@ -253,7 +253,7 @@ export default function DietDay() {
       </HMSheet>
 
       {removed ? (
-        <View accessibilityLiveRegion="polite" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#111", borderRadius: 20, paddingLeft: 16, flexDirection: "row", alignItems: "center" }}>
+        <View accessibilityLiveRegion="polite" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "rgba(8,24,29,0.72)", borderRadius: 20, paddingLeft: 16, flexDirection: "row", alignItems: "center" }}>
           <HT size={14} color="#fff" numberOfLines={1} style={{ flex: 1 }}>{removed.name} removed</HT>
           <Pressable onPress={() => { const e = removed; setRemoved(null); void addItems([toDraft(e)], e.meal, e.date); }} accessibilityRole="button" accessibilityLabel={`Undo removing ${removed.name}`} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 18 }}>
             <HT size={14} weight="700" color="#7fe0c4">Undo</HT>
@@ -262,7 +262,7 @@ export default function DietDay() {
       ) : null}
 
       {savedNote ? (
-        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "#111", borderRadius: 16, padding: 12 }}>
+        <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 130, backgroundColor: "rgba(8,24,29,0.72)", borderRadius: 16, padding: 12 }}>
           <HT size={13} color="#fff" center>{savedNote}</HT>
         </View>
       ) : null}

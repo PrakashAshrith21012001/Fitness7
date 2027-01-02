@@ -3,7 +3,6 @@ import { Platform, Pressable, StyleSheet, View, type PressableProps, type StyleP
 import { BlurTargetView, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import type { RefObject } from "react";
-import { useTheme } from "@/theme/ThemeProvider";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
@@ -68,11 +67,6 @@ export function Enter({ children, index = 0, style }: { children: ReactNode; ind
   );
 }
 
-/** Soft elevation shared by cards and floating bars; tuned per theme by the caller's colours. */
-export const elevation = (dark: boolean) =>
-  dark
-    ? { shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }
-    : { shadowColor: "#1a2a1f", shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 4 };
 
 /* ---------------- glass ---------------- */
 
@@ -104,8 +98,6 @@ export function Glass({
   /** Sitting on a photo: always a dark smoked glass with white content, in both themes. */
   onPhoto?: boolean;
 }) {
-  const { theme } = useTheme();
-  const dark = theme === "dark";
   // Real backdrop blur happens on iOS, web, and Android when a target is wired.
   const blurs = Platform.OS !== "android" || !!target;
   let overlay: string;
@@ -120,9 +112,9 @@ export function Glass({
     // Frosted panel. Without a real blur the tint has to be nearly opaque, or
     // the text scrolling underneath shows through and it reads as a smudge.
     const alpha = blurs ? { light: 0.35, regular: 0.55, strong: 0.78 }[strength] : { light: 0.86, regular: 0.9, strong: 0.94 }[strength];
-    overlay = dark ? `rgba(30,35,30,${alpha})` : `rgba(255,255,255,${alpha})`;
-    edge = dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.95)";
-    border = dark ? "rgba(255,255,255,0.10)" : "rgba(27,30,26,0.08)";
+    overlay = `rgba(12,34,41,${alpha})`;
+    edge = "rgba(255,255,255,0.2)";
+    border = "rgba(255,255,255,0.16)";
   }
   return (
     <View style={[{ borderRadius: r, overflow: "hidden", borderWidth: 1, borderColor: border }, style]}>
@@ -130,7 +122,7 @@ export function Glass({
         <BlurView
           pointerEvents="none"
           intensity={intensity}
-          tint={onPhoto || dark ? "dark" : "light"}
+          tint={"dark"}
           blurMethod={target ? "dimezisBlurViewSdk31Plus" : "none"}
           blurTarget={target}
           blurReductionFactor={3}
@@ -139,7 +131,7 @@ export function Glass({
       ) : null}
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: overlay }} />
       {/* sheen: light catching the top of the pane */}
-      <LinearGradient pointerEvents="none" colors={[onPhoto || dark ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.7)", "rgba(255,255,255,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: "55%" }} />
+      <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: "55%" }} />
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 1, backgroundColor: edge }} />
       {children}
     </View>

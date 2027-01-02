@@ -11,10 +11,10 @@ import { productImage } from "@/lib/storeImages";
 import { CartPill, DealCard, ProductCard } from "@/components/ProductCard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dot, GoButton, IconBtn, Mist, PillRow, softShadow } from "@/components/look";
+import { photo } from "@/lib/photos";
+import { Dot, GoButton, IconBtn, Pane, PhotoTile, PillRow, WhiteBar, softShadow } from "@/components/look";
 import { Glass } from "@/components/motion";
 import { useCart } from "@/state/cart";
-import { isDark } from "@/theme/mode";
 import { SectionTitle, ST } from "@/components/StoreUI";
 import { RecentList } from "@/components/extras";
 import { useRecents } from "@/lib/recents";
@@ -62,6 +62,7 @@ export default function StoreHome() {
       <ST size={14.5} weight="500">{label}</ST>
     </Pressable>
   );
+  const cat = (id: string) => router.push({ pathname: "/store/category/[id]", params: { id } });
   const openSearch = () => {
     setSearching(true);
     scroller.current?.scrollTo({ y: 0, animated: true });
@@ -70,23 +71,24 @@ export default function StoreHome() {
   const whatsapp = () => Linking.openURL(waLink("Hi Fitness 7! I want to order from the store. Could you help me with availability and delivery?")).catch(() => {});
 
   return (
-    <View style={{ flex: 1, backgroundColor: sc.bg2 }}>
-      <StatusBar style={isDark() ? "light" : "dark"} />
-      <Mist tone="blue" />
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <StatusBar style={"light"} />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <Text accessibilityRole="header" style={{ flex: 1, color: sc.ink, fontSize: 29, fontWeight: "600", letterSpacing: -0.4 }}>For you</Text>
-        <IconBtn icon="search-outline" label="Search" onPress={openSearch} />
+        <Pressable onPress={() => router.push("/store/orders")} accessibilityRole="button" accessibilityLabel="My orders" style={{ height: 44, borderRadius: 22, paddingHorizontal: 17, justifyContent: "center", backgroundColor: sc.bg, borderWidth: 1, borderColor: sc.line }}><ST size={14.5}>My orders</ST></Pressable>
+        <View style={{ flex: 1 }} />
         <IconBtn icon="menu-outline" label="Menu" onPress={() => router.push("/store/menu")} />
         <IconBtn icon="bag-outline" label="Cart" badge={bill.count} onPress={() => router.push("/store/cart")} />
       </View>
       <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: 200 }} keyboardShouldPersistTaps="handled">
+        <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 43, lineHeight: 48, fontWeight: "600", letterSpacing: -0.8, paddingHorizontal: 18, marginTop: 6, marginBottom: 16 }}>Gear up</Text>
+        {!searching ? <WhiteBar text="Search protein, shoes, bottles" label="Search" icon="search" onPress={openSearch} style={{ marginHorizontal: 16, marginBottom: 14 }} /> : null}
         {searching ? (
-          <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: sc.line, borderRadius: 16, paddingHorizontal: 12, height: 44, backgroundColor: sc.bg2 }}>
-              <Ionicons name="search-outline" size={18} color={sc.muted} />
-              <TextInput ref={input} value={query} onChangeText={setQuery} placeholder='Search "whey protein"' placeholderTextColor={sc.muted} style={{ flex: 1, fontSize: 15, color: sc.ink }} accessibilityLabel="Search products" returnKeyType="search" onSubmitEditing={() => results.length && past.keep(query)} />
+          <View style={{ paddingHorizontal: 16, paddingBottom: 14 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 29, paddingHorizontal: 20, height: 58, backgroundColor: "#fff" }}>
+              <Ionicons name="search-outline" size={18} color="#17687f" />
+              <TextInput ref={input} value={query} onChangeText={setQuery} placeholder='Search "whey protein"' placeholderTextColor="#4e6166" style={{ flex: 1, fontSize: 16.5, color: "#15414e" }} accessibilityLabel="Search products" returnKeyType="search" onSubmitEditing={() => results.length && past.keep(query)} />
               <Pressable onPress={() => { setQuery(""); setSearching(false); }} accessibilityRole="button" accessibilityLabel="Close search" hitSlop={8}>
-                <Ionicons name="close-circle" size={18} color={sc.muted} />
+                <Ionicons name="close-circle" size={21} color="#4e6166" />
               </Pressable>
             </View>
             {query.trim() ? (
@@ -105,9 +107,23 @@ export default function StoreHome() {
           {([["Protein", "nutrition"], ["Recovery", "recovery"], ["Weights", "weights"], ["Yoga", "yoga"]] as const).map(([label, id]) => pill(label, () => router.push({ pathname: "/store/category/[id]", params: { id } })))}
           {pill("Deals", () => scroller.current?.scrollTo({ y: dealsY, animated: true }))}
           {pill("F7 Express", () => router.push("/store/express"))}
-          {pill("My orders", () => router.push("/store/orders"))}
           {pill("Account", () => router.push("/store/account"))}
         </ScrollView>
+
+        {/* three ways in, and a person to ask */}
+        <View style={{ paddingHorizontal: 16, marginBottom: 14, gap: 12 }}>
+          <View style={{ flexDirection: "row", gap: 12, height: 306 }}>
+            <PhotoTile photo={photo("discover-shoes")} title="Trainers" sub="Footwear" onPress={() => cat("footwear")} style={{ flex: 1, height: 306 }} />
+            <View style={{ flex: 1, gap: 12 }}>
+              <PhotoTile photo={photo("discover-accessories")} title="Accessories" onPress={() => cat("bottles")} style={{ height: 147 }} />
+              <Pane onPress={whatsapp} label="Ask what's in stock on WhatsApp" style={{ height: 147, padding: 16, justifyContent: "space-between" }}>
+                <Text style={{ color: "#fff", fontSize: 22, lineHeight: 26, fontWeight: "300" }}>Ask what's{"\n"}<Text style={{ fontWeight: "600" }}>in stock</Text></Text>
+                <View style={{ height: 42, borderRadius: 21, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" }}><Ionicons name="logo-whatsapp" size={17} color="#fff" /><ST size={14.5}>On WhatsApp</ST></View>
+              </Pane>
+            </View>
+          </View>
+          <PhotoTile photo={photo("discover-apparel")} title="Training clothes" sub="T-shirts, shorts, leggings" onPress={() => cat("mens")} style={{ height: 176 }} />
+        </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} onScroll={(e) => setSlide(Math.max(0, Math.min(heroes.length - 1, Math.round(e.nativeEvent.contentOffset.x / (heroW + 12)))))} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 12 }} snapToInterval={heroW + 12} decelerationRate="fast">
           {heroes.map((p) => <HeroProduct key={p.id} p={p} width={heroW} />)}
@@ -123,7 +139,7 @@ export default function StoreHome() {
             if (!p) return null;
             return (
               <Pressable key={id} onPress={() => router.push({ pathname: "/store/product/[id]", params: { id } })} accessibilityRole="button" accessibilityLabel={`${name}, ${inr(p.priceINR)}`} style={({ pressed }) => [{ width: 122, height: 212, borderRadius: 61, overflow: "hidden", backgroundColor: sc.bg }, softShadow, pressed && { opacity: 0.85 }]}>
-                <LinearGradient colors={isDark() ? ["#3a4144", "#1e2122"] : [tint, "#ffffff"]} locations={[0.1, 0.9]} style={{ flex: 1, alignItems: "center", paddingTop: 24, paddingHorizontal: 10 }}>
+                <LinearGradient colors={["rgba(255,255,255,0.2)", "rgba(255,255,255,0.05)"]} locations={[0.1, 0.9]} style={{ flex: 1, alignItems: "center", paddingTop: 24, paddingHorizontal: 10 }}>
                   <Image source={productImage(p.image)} style={{ width: 98, height: 98 }} resizeMode="contain" />
                   <ST size={15} weight="600" center numberOfLines={1} style={{ marginTop: 10 }}>{name}</ST>
                   <ST size={14} muted center>{inr(p.priceINR)}</ST>
@@ -138,8 +154,8 @@ export default function StoreHome() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16 }}>
           {storeCategories.map((c) => (
             <Pressable key={c.id} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: c.id } })} accessibilityRole="button" accessibilityLabel={c.name} style={({ pressed }) => [{ width: tile }, pressed && { opacity: 0.8 }]}>
-              <View style={{ width: tile, height: tile, borderRadius: 24, overflow: "hidden", backgroundColor: c.tint }}>
-                <Image source={productImage(c.image)} style={{ width: tile, height: tile }} resizeMode="cover" />
+              <View style={{ width: tile, height: tile, borderRadius: 24, overflow: "hidden", backgroundColor: GLASS }}>
+                <Image source={productImage(productsIn(c.id)[0]?.image ?? c.image)} style={{ width: tile, height: tile }} resizeMode="contain" />
               </View>
               <ST size={13} weight="500" center style={{ marginTop: 6 }} numberOfLines={1}>{c.name}</ST>
             </Pressable>
@@ -163,9 +179,9 @@ export default function StoreHome() {
                   const c = cats[Math.min(i, cats.length - 1)];
                   const img = items[i * 2]?.image ?? c.image;
                   return (
-                    <Pressable key={label} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: c.id } })} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1, height: 200, borderRadius: 24, overflow: "hidden", backgroundColor: c.tint }, pressed && { opacity: 0.85 }]}>
+                    <Pressable key={label} onPress={() => router.push({ pathname: "/store/category/[id]", params: { id: c.id } })} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1, height: 200, borderRadius: 24, overflow: "hidden", backgroundColor: GLASS }, pressed && { opacity: 0.85 }]}>
                       <Image source={productImage(img)} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
-                      <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: sc.bg, paddingHorizontal: 13, paddingVertical: 6, borderRadius: 16 }}>
+                      <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: "rgba(8,30,38,0.6)", paddingHorizontal: 13, paddingVertical: 6, borderRadius: 16 }}>
                         <ST size={13.5} weight="600">{label}</ST>
                       </View>
                     </Pressable>
@@ -188,30 +204,32 @@ export default function StoreHome() {
   );
 }
 
+/** Behind drawn products: light enough for the dark ones to show. */
+const GLASS = "rgba(255,255,255,0.3)";
+
 /** One product on its own card: a glass panel with what matters, and one button. */
 function HeroProduct({ p, width }: { p: Product; width: number }) {
   const router = useRouter();
   const { qty, add } = useCart();
   const n = qty(p.id);
   const [name, kind] = p.name.replace("Fitness 7 ", "").split(" · ");
-  const dark = isDark();
   return (
-    <Pressable onPress={() => router.push({ pathname: "/store/product/[id]", params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={`${p.name}, ${inr(p.priceINR)}`} style={[{ width, height: 330, borderRadius: 32, borderCurve: "continuous", overflow: "hidden", backgroundColor: dark ? "#2a3033" : "#cfdae1" }, softShadow]}>
-      <LinearGradient colors={dark ? ["#3a4347", "#23282a"] : ["#c9d5dd", "#e6edf1"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+    <Pressable onPress={() => router.push({ pathname: "/store/product/[id]", params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={`${p.name}, ${inr(p.priceINR)}`} style={[{ width, height: 330, borderRadius: 32, borderCurve: "continuous", overflow: "hidden", backgroundColor: "transparent" }, softShadow]}>
+      <LinearGradient colors={["rgba(64,154,186,0.9)", "rgba(36,98,126,0.84)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <Image source={productImage(p.image)} style={{ position: "absolute", right: -26, top: 62, width: 226, height: 226 }} resizeMode="contain" />
-      <Glass radius={24} intensity={28} strength="light" style={{ position: "absolute", left: 12, top: 12, bottom: 12, width: Math.min(208, width * 0.66), padding: 16, justifyContent: "space-between" }}>
+      <View style={{ position: "absolute", left: 6, top: 6, bottom: 6, width: Math.min(208, width * 0.66), padding: 16, justifyContent: "space-between" }}>
         <View>
           <ST size={22} weight="600" numberOfLines={2}>{name}</ST>
           <ST size={14} muted style={{ marginTop: 2 }}>{[kind, p.unit].filter(Boolean).join(", ")}</ST>
           <View style={{ gap: 7, marginTop: 12, alignItems: "flex-start" }}>
-            {(p.notes ?? []).slice(0, 2).map((x) => <View key={x} style={{ backgroundColor: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.85)", borderRadius: 14, paddingHorizontal: 11, paddingVertical: 5 }}><ST size={12.5}>{x}</ST></View>)}
+            {(p.notes ?? []).slice(0, 2).map((x) => <View key={x} style={{ backgroundColor: "rgba(255,255,255,0.16)", borderRadius: 14, paddingHorizontal: 11, paddingVertical: 5 }}><ST size={12.5}>{x}</ST></View>)}
           </View>
         </View>
         <View>
           <ST size={23} weight="600" style={{ marginBottom: 10 }}>{inr(p.priceINR)}</ST>
           <GoButton label={n ? `In bag, ${n}` : "Add to bag"} icon={n ? "bag-check-outline" : "add"} onPress={() => (n ? router.push("/store/cart") : add(p.id))} />
         </View>
-      </Glass>
+      </View>
     </Pressable>
   );
 }

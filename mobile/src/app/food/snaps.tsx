@@ -14,8 +14,8 @@ export default function Snaps() {
   const { state } = useTracker();
   const w = (width - 36) / 2;
   return (
-    <View style={{ flex: 1, backgroundColor: hm.bg }}>
-      <View style={{ backgroundColor: hm.card }}>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
+      <View>
         <HMHeader title="Your Snaps" onBack={() => router.back()} />
       </View>
       {state.snaps.length ? (
